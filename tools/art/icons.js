@@ -23,18 +23,18 @@ module.exports = {
 		k.glint('M100,112 L100,128', 9);
 		k.ground(128, 226, 56, 10);
 	},
-	rope_of_repair(k) { // a coil of rope with a green patch
-		k.path(ring(120, 124, 78, 36), P.rope, { evenodd: true });
-		for (let i = 0; i < 12; i++) {
-			const a = (i / 12) * Math.PI * 2, r1 = 42, r2 = 74;
-			k.mark(`M${120 + Math.cos(a) * r1},${124 + Math.sin(a) * r1} L${120 + Math.cos(a + 0.35) * r2},${124 + Math.sin(a + 0.35) * r2}`, 6, P.ink_soft);
-		}
-		k.circle(180, 182, 36, P.heal);
-		k.mark('M180,164 L180,200 M162,182 L198,182', 12, P.paper_hi);
-		k.ground(128, 226, 78, 11);
+	rope_of_repair(k) { // one rope in a figure of 8 (the right loop over the left at the crossing), with a green patch
+		const d1 = 'M128,118 C128,66 56,62 56,118 C56,174 128,170 128,118';
+		const d2 = 'M128,118 C128,66 200,62 200,118 C200,174 128,170 128,118';
+		const twist = d => { if (!k.sil) k.raw(`<path d="${d}" fill="none" stroke="${P.ink_soft}" stroke-width="26" stroke-dasharray="3 15" stroke-linecap="butt"/>`); };
+		k.line(d1, P.rope, 28); twist(d1);
+		k.line(d2, P.rope, 28); twist(d2);
+		k.circle(192, 186, 30, P.heal);
+		k.mark('M192,170 L192,202 M176,186 L208,186', 11, P.paper_hi);
+		k.ground(128, 226, 84, 11);
 	},
 	lantern_of_patience(k) { // a brass lantern with a small flame
-		k.line('M104,66 A24,24 0 0 1 152,66', P.steel, 8);
+		k.mark('M104,88 L104,70 A24,24 0 0 1 152,70 L152,88', 11, P.ink); // the bail: one outline's weight
 		k.poly([[96, 86], [160, 86], [172, 108], [84, 108]], P.brass);
 		k.rect(84, 106, 88, 90, 8, P.gold);
 		k.path('M128,186 C108,176 112,150 128,132 C144,150 148,176 128,186 Z', P.attack, { shade: false });
@@ -79,8 +79,9 @@ module.exports = {
 	deckhands_token(k) { // a brass coin stamped with an anchor
 		k.circle(128, 122, 84, P.brass);
 		k.mark('M128,122 m-62,0 a62,62 0 1,0 124,0 a62,62 0 1,0 -124,0', 7, P.ink_soft);
-		k.mark('M128,82 L128,160 M108,102 L148,102 M92,138 C96,166 160,166 164,138', 11, P.ink);
-		k.circle(128, 76, 10, P.brass, { shade: false });
+		const at = 'translate(0 12) translate(128 120) scale(0.88) translate(-128 -120)'; // down and a little smaller, clear of the inner ring
+		k.mark('M128,82 L128,160 M108,102 L148,102 M92,138 C96,166 160,166 164,138', 11, P.ink, { transform: at });
+		k.circle(128, 76, 10, P.brass, { shade: false, transform: at });
 		k.ground(128, 224, 76, 10);
 	},
 	black_purse(k) { // a dark leather pouch tied at the neck with a coin on it

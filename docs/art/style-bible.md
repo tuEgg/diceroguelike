@@ -57,4 +57,4 @@ The approved pieces new work is compared with. Currently: the ten icons from the
 
 ## Cores
 
-Each core is a faceted geometric block with its own outline (hexagon, octagon, diamond, bell, dome, triangle, square, pentagon, tall slab, heptagon, star), lit from the top left, with brass weights set on the side the dice favour, like lead drilled into a die. Blue-grey for neutral cores, teal for alignment ones. Source: `tools/art/cores.js`.
+Each core is a faceted geometric block with its own outline (hexagon, octagon, diamond, bell, dome, triangle, square, pentagon, tall slab, heptagon, star), lit from the top left, with brass weights set on the side the dice favour, like lead drilled into a die. A weight always sits on a corner of the block (or the middle, where the facet lines meet), never loose on a face. Blue-grey for neutral cores, teal for alignment ones. Source: `tools/art/cores.js`.

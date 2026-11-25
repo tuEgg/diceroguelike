@@ -3,6 +3,8 @@
 // ones (as in the game's rarity-free core icons). Drawn from kit.js; build.js puts them on their own contact sheet.
 const { P, mix, shade, light, OUTLINE } = require('./kit');
 
+// a weight on corner i of the block (weights always sit where the facet lines meet, never loose on a face)
+const at = (pts, i, r) => [pts[i][0], pts[i][1], r];
 const NEUTRAL = mix(P.block, P.slate, 0.38);
 const TEAL = P.heal;
 
@@ -33,16 +35,16 @@ function gem(k, pts, base, weights = []) {
 }
 
 module.exports = {
-	core_weighted(k) { gem(k, rp(6, 82, 74, -60), NEUTRAL, [[158, 150, 22]]); k.ground(128, 214, 76, 10); },
-	core_loaded(k) { gem(k, rp(8, 82, 82, -67.5), TEAL, [[170, 122, 20], [172, 166, 26]]); k.ground(128, 214, 76, 10); },
-	core_edge(k) { gem(k, rp(6, 96, 58, 0), NEUTRAL, [[60, 120, 20], [196, 120, 20]]); k.ground(128, 190, 80, 10); },
-	core_binary(k) { gem(k, [[128, 30], [192, 120], [128, 210], [64, 120]], TEAL, [[88, 120, 18], [168, 120, 18]]); k.ground(128, 224, 62, 10); },
+	core_weighted(k) { const p = rp(6, 82, 74, -60); gem(k, p, NEUTRAL, [at(p, 2, 22)]); k.ground(128, 214, 76, 10); },
+	core_loaded(k) { const p = rp(8, 82, 82, -67.5); gem(k, p, TEAL, [at(p, 1, 20), at(p, 2, 26)]); k.ground(128, 214, 76, 10); },
+	core_edge(k) { const p = rp(6, 96, 58, 0); gem(k, p, NEUTRAL, [at(p, 0, 20), at(p, 3, 20)]); k.ground(128, 190, 80, 10); },
+	core_binary(k) { const p = [[128, 30], [192, 120], [128, 210], [64, 120]]; gem(k, p, TEAL, [at(p, 1, 18), at(p, 3, 18)]); k.ground(128, 224, 62, 10); },
 	core_bell(k) { gem(k, [[128, 36], [160, 68], [174, 138], [204, 190], [52, 190], [82, 138], [96, 68]], NEUTRAL, [[128, 176, 24]]); k.ground(128, 216, 80, 10); },
 	core_dome(k) { gem(k, [[52, 178], [52, 128], [68, 84], [128, 50], [188, 84], [204, 128], [204, 178]], TEAL, [[128, 118, 26]]); k.ground(128, 206, 80, 10); },
-	core_odd(k) { gem(k, rp(3, 92, 92, -90, 128, 136), NEUTRAL, [[128, 92, 15], [80, 176, 15], [176, 176, 15]]); k.ground(128, 214, 80, 10); },
-	core_even(k) { gem(k, rp(4, 76, 76, -45), TEAL, [[88, 90, 15], [168, 90, 15], [128, 164, 15]]); k.ground(128, 208, 70, 10); },
-	core_dual(k) { gem(k, rp(5, 82, 78, -90), NEUTRAL, [[98, 96, 18], [158, 96, 18]]); k.ground(128, 208, 74, 10); },
-	core_tower(k) { gem(k, [[88, 30], [168, 30], [182, 46], [182, 200], [168, 214], [88, 214], [74, 200], [74, 46]], TEAL, [[128, 78, 16], [128, 164, 16]]); k.ground(128, 226, 60, 10); },
+	core_odd(k) { const p = rp(3, 92, 92, -90, 128, 136); gem(k, p, NEUTRAL, [at(p, 0, 15), at(p, 1, 15), at(p, 2, 15)]); k.ground(128, 214, 80, 10); },
+	core_even(k) { const p = rp(4, 76, 76, -45); gem(k, p, TEAL, [at(p, 1, 15), at(p, 2, 15), at(p, 3, 15)]); k.ground(128, 208, 70, 10); },
+	core_dual(k) { const p = rp(5, 82, 78, -90); gem(k, p, NEUTRAL, [at(p, 4, 18), at(p, 1, 18)]); k.ground(128, 208, 74, 10); },
+	core_tower(k) { const p = [[88, 30], [168, 30], [182, 46], [182, 200], [168, 214], [88, 214], [74, 200], [74, 46]]; gem(k, p, TEAL, [at(p, 2, 16), at(p, 6, 16)]); k.ground(128, 226, 60, 10); },
 	core_lodestone(k) {
 		gem(k, rp(7, 84, 84, -90), TEAL);
 		k.line('M100,88 L100,126 A28,28 0 0 0 156,126 L156,88', P.attack, 18);
