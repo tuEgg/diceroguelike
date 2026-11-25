@@ -7,6 +7,7 @@ const P = {
 	brass: '#C9A060', bone: '#E9E0CC', slate: '#1A1E28',
 	attack: '#B33A22', block: '#6FA8E8', heal: '#3C9A68', gold: '#F2D24A', ink_dark: '#2A2E4C',
 	// derived neutrals, mixed from the palette: wood and leather from brass and ink, steel from slate and bone
+	purple: '#8A5CC2', purple_dark: '#4E2F78', // boss relics (Jared: the purple of his first ideas, so they stand out as rare)
 	wood: '#9A6A3E', leather: '#6E4B30', steel: '#8C939B', rope: '#D2B47C',
 };
 const OUTLINE = 11;   // one weight for everything (about 2 px at 48 px, 2.8 px at 64; was 14, which ate small shapes)
@@ -22,7 +23,18 @@ const light = c => mix(c, P.paper_hi, 0.55); // the one highlight tone
 
 let uid = 0;
 class Kit {
-	constructor(sil = false) { this.sil = sil; this.parts = []; }
+	constructor(sil = false) { this.sil = sil; this.parts = []; this.h = 256; this.stack = []; this.maskId = null; }
+	// a tall canvas (256 wide, h high) for big pieces such as the workbench tools: call first in the icon
+	tall(h = 512) { this.h = h; return this; }
+	// the places earlier shapes' ink sits, in draw order, so a mark never paints over an outline (details sit under strokes)
+	markMask() {
+		if (this.stack.length === 0) return null;
+		if (this.maskId) return this.maskId;
+		const id = 'k' + (uid++);
+		this.parts.push(`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="500" height="${this.h + 200}"><rect x="-100" y="-100" width="500" height="${this.h + 200}" fill="white"/>${this.stack.join('')}</mask></defs>`);
+		this.maskId = id;
+		return id;
+	}
 	raw(s) { this.parts.push(s); return this; }
 	// a filled shape with its shadow crescent and ink outline; tag is any svg shape ('rect', 'circle', 'path', 'polygon', 'ellipse')
 	el(tag, attrs, fill, o = {}) {
@@ -40,6 +52,8 @@ class Kit {
 		s += `<${tag} ${attrs}${evenodd} fill="none" stroke="${P.ink}" stroke-width="${OUTLINE}" stroke-linejoin="round" stroke-linecap="round"/>`;
 		s += '</g>';
 		this.parts.push(s);
+		this.stack.push(`<g${tr}><${tag} ${attrs}${evenodd} fill="white"/><${tag} ${attrs}${evenodd} fill="none" stroke="black" stroke-width="${OUTLINE}" stroke-linejoin="round"/></g>`);
+		this.maskId = null;
 		return this;
 	}
 	rect(x, y, w, h, r, fill, o) { return this.el('rect', `x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"`, fill, o); }
@@ -52,13 +66,17 @@ class Kit {
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
 		if (this.sil) { this.parts.push(`<path d="${d}"${tr} fill="none" stroke="#000" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/>`); return this; }
 		this.parts.push(`<g${tr}><path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+		this.stack.push(`<g${tr}><path d="${d}" fill="none" stroke="black" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="white" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+		this.maskId = null;
 		return this;
 	}
 	// a thin ink mark (ribs, glints, contour lines): no outline
 	mark(d, w = 7, color = P.ink, o = {}) {
 		if (this.sil) return this;
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
-		this.parts.push(`<path d="${d}"${tr} fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
+		const mk = this.markMask();
+		const p = `<path d="${d}"${tr} fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+		this.parts.push(mk ? `<g mask="url(#${mk})">${p}</g>` : p);
 		return this;
 	}
 	// the one small highlight, in the light tone, top left of a shape
@@ -69,7 +87,7 @@ class Kit {
 		this.parts.unshift(`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${P.ink}" opacity="0.28"/>`);
 		return this;
 	}
-	svg(size = 256) { return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256">${this.parts.join('')}</svg>`; }
+	svg(size = 256) { return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${Math.round(size * this.h / 256)}" viewBox="0 0 256 ${this.h}">${this.parts.join('')}</svg>`; }
 	inner() { return this.parts.join(''); }
 }
 module.exports = { P, Kit, mix, shade, light, OUTLINE };

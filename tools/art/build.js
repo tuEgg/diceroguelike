@@ -31,7 +31,7 @@ function sheet(set, icons, file) {
 		const x = pad + (i % cols) * cw, y = pad + 20 + Math.floor(i / cols) * ch;
 		s += `<rect x="${x + 4}" y="${y}" width="${cw - 8}" height="${ch - 8}" rx="10" fill="${P.paper}"/>`;
 		s += `<text x="${x + cw / 2}" y="${y + 24}" font-size="17" font-family="serif" text-anchor="middle" fill="${P.ink}">${n.replace(/_/g, ' ')}</text>`;
-		const place = (sil, px, py, size) => `<svg x="${px}" y="${py}" width="${size}" height="${size}" viewBox="0 0 256 256">${draw(n, sil).inner()}</svg>`;
+		const place = (sil, px, py, size) => { const k = draw(n, sil), m = Math.max(256, k.h), w = size * 256 / m, h = size * k.h / m; return `<svg x="${px + (size - w) / 2}" y="${py + (size - h) / 2}" width="${w}" height="${h}" viewBox="0 0 256 ${k.h}">${k.inner()}</svg>`; };
 		s += place(false, x + 25, y + 34, 200);
 		s += place(false, x + 16, y + 252, 48);
 		s += `<rect x="${x + 90}" y="${y + 244}" width="72" height="72" rx="6" fill="${P.paper_hi}"/>` + place(true, x + 102, y + 256, 48);
