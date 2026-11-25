@@ -14,14 +14,14 @@ const darksteel = mix(P.steel, P.ink, 0.3);
 const glass = mix(P.block, P.paper_hi, 0.55);
 
 module.exports = {
-	chainmasters_anchor(k) { // a steel anchor with a heavy chain looping off the ring
-		// chain: links along a curve from the ring down the right side
-		const pts = [[158, 58], [194, 82], [208, 126], [190, 168]];
-		pts.forEach((p, i) => {
-			const a = i % 2 ? 0 : 90;
-			k.ellipse(p[0], p[1], 20, 13, P.steel, { shade: false, transform: `rotate(${a + i * 22} ${p[0]} ${p[1]})` });
-			k.ellipse(p[0], p[1], 6, 2, P.slate, { shade: false, transform: `rotate(${a + i * 22} ${p[0]} ${p[1]})` });
-		});
+	chainmasters_anchor(k) { // a steel anchor with two big chain links hanging off the ring
+		const link = (cx, cy, rx, ry, rot) => {
+			const t = `rotate(${rot} ${cx} ${cy})`;
+			const e = (x, y) => `M${cx - x},${cy} a${x},${y} 0 1,0 ${2 * x},0 a${x},${y} 0 1,0 ${-2 * x},0 Z`;
+			k.path(e(rx, ry) + ' ' + e(rx - 14, ry - 14), P.steel, { evenodd: true, transform: t });
+		};
+		link(206, 120, 32, 22, 90);
+		link(180, 56, 34, 24, 20);
 		k.path('M52,150 C54,222 202,222 204,150 L176,150 C172,184 84,184 80,150 Z', darksteel);
 		k.poly([[38, 134], [86, 134], [62, 168]], darksteel);
 		k.poly([[170, 134], [218, 134], [194, 168]], darksteel);
@@ -41,15 +41,15 @@ module.exports = {
 		k.mark('M96,152 C108,158 128,156 138,148', 8, P.ink);
 		k.ground(130, 228, 66, 9);
 	},
-	lead_line(k) { // a coil of rope and the lead weight hanging off it
-		k.line('M110,92 C110,40 178,30 178,86', P.rope, 14);
-		k.path(ring(92, 152, 62, 22), P.rope, { evenodd: true });
-		k.mark('M92,152 m-42,0 a42,42 0 1,0 84,0 a42,42 0 1,0 -84,0', 7, P.ink_soft);
-		k.path('M178,84 C204,100 214,156 210,200 L146,200 C142,156 152,100 178,84 Z', darksteel);
-		k.rect(140, 192, 76, 22, 8, P.steel);
-		k.circle(178, 86, 12, P.steel, { shade: false });
-		k.glint('M164,116 L158,166', 8);
-		k.ground(128, 228, 82, 10);
+	lead_line(k) { // a coil of rope, and the lead weight hanging on its own line below and apart
+		k.path(ring(82, 90, 54, 20), P.rope, { evenodd: true });
+		k.mark('M82,90 m-37,0 a37,37 0 1,0 74,0 a37,37 0 1,0 -74,0', 7, P.ink_soft);
+		k.line('M134,84 C196,72 206,110 184,140', P.rope, 12);
+		k.path('M184,150 C208,164 216,192 214,212 L154,212 C152,192 160,164 184,150 Z', darksteel);
+		k.rect(148, 204, 72, 20, 8, P.steel);
+		k.circle(184, 146, 11, P.steel);
+		k.glint('M172,172 L168,198', 8);
+		k.ground(128, 230, 82, 10);
 	},
 	friendship_bracelet(k) { // a woven band tied in a loop, a gold star bead on top
 		k.line('M112,186 L96,222', P.attack, 14);
@@ -115,8 +115,8 @@ module.exports = {
 		k.path('M48,50 L208,50 L208,126 C208,184 164,210 128,230 C92,210 48,184 48,126 Z', steelblue);
 		k.rect(48, 92, 160, 34, 4, mix(steelblue, P.paper_hi, 0.4));
 		k.rect(112, 50, 32, 150, 4, mix(steelblue, P.paper_hi, 0.4));
-		[[74, 70], [182, 70], [74, 109], [182, 109], [128, 190]].forEach(p => k.circle(p[0], p[1], 10, P.brass, { shade: false }));
 		k.circle(128, 109, 16, P.brass);
+		[[74, 72], [182, 72], [74, 109], [182, 109], [128, 184]].forEach(p => k.mark(`M${p[0]},${p[1]} l0.1,0`, 18, P.brass));
 		k.glint('M64,58 L64,76', 7);
 		k.ground(128, 232, 66, 8);
 	},
@@ -154,15 +154,16 @@ module.exports = {
 		k.circle(130, 120, 22, P.gold, { shade: false });
 		k.circle(130, 120, 9, P.ink, { shade: false });
 		k.rect(180, 96, 28, 48, 8, P.brass);
-		k.circle(194, 120, 5, P.ink, { shade: false });
+		k.mark('M194,120 l0.1,0', 11, P.ink);
 		k.glint('M96,48 L150,48', 8);
 		k.ground(128, 230, 80, 9);
 	},
-	lucky_coin(k) { // a toothed gold coin stamped with a four-leaf clover
+	lucky_coin(k) { // a toothed gold coin stamped with a four-leaf clover on a curved stem
 		k.poly(star(128, 122, 14, 90, 80, -90).flatMap((p, i, a) => [p]), P.gold);
 		k.mark('M128,122 m-62,0 a62,62 0 1,0 124,0 a62,62 0 1,0 -124,0', 7, P.ink_soft);
-		[[-20, -20], [20, -20], [-20, 20], [20, 20]].forEach(d => k.circle(128 + d[0], 118 + d[1], 21, P.heal, { shade: false }));
-		k.mark('M128,118 C130,146 142,160 156,166', 9, P.ink);
+		const stem = mix(P.heal, P.ink, 0.4);
+		k.mark('M128,114 C124,146 138,164 154,176', 12, stem);
+		[45, 135, 225, 315].forEach(a => k.path('M0,0 C-8,-10 -26,-14 -24,-30 C-22,-42 -6,-42 0,-30 C6,-42 22,-42 24,-30 C26,-14 8,-10 0,0 Z', P.heal, { shade: false, transform: `translate(128 112) rotate(${a}) translate(0 -12) scale(0.9)` }));
 		k.ground(128, 228, 76, 10);
 	},
 };

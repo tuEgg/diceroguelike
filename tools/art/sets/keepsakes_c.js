@@ -41,7 +41,7 @@ module.exports = {
 		k.line('M146,116 C170,100 170,90 176,80', P.rope, 12);
 		k.rect(150, 22, 52, 74, 18, P.wood, { transform: 'rotate(14 176 60)' });
 		k.circle(176, 52, 14, P.brass, { transform: 'rotate(14 176 60)' });
-		k.circle(176, 52, 5, P.ink, { shade: false, transform: 'rotate(14 176 60)' });
+		k.mark('M176,52 l0.1,0', 11, P.ink, { transform: 'rotate(14 176 60)' });
 		k.ground(128, 224, 80, 11);
 	},
 	captains_ledger(k) { // a fat ledger with a brass corner, a ribbon and coins behind it
@@ -62,21 +62,21 @@ module.exports = {
 		k.circle(192, 34, 13, P.brass, { shade: false });
 		k.path('M100,78 L160,78 L174,196 C150,222 106,222 82,196 Z', P.wood);
 		k.path('M106,130 C100,150 120,168 142,150 C156,138 140,118 106,130 Z', rust, { shade: false });
-		k.circle(98, 192, 14, rust, { shade: false });
+		k.mark('M112,184 l0.1,0', 22, rust);
 		k.rect(86, 100, 84, 16, 6, P.steel);
 		k.rect(80, 164, 94, 16, 6, P.steel);
 		k.mark('M132,126 L132,150', 7, P.ink_soft);
 		k.ground(128, 228, 54, 9);
 	},
 	eye_patch(k) { // a black patch on a looped strap
-		k.line('M76,134 C36,128 20,104 18,70 M180,134 C220,128 236,104 238,70', P.leather, 14);
+		k.line('M72,142 C-4,120 6,16 128,16 C250,16 260,120 184,142', P.leather, 9);
 		k.ellipse(128, 142, 66, 54, P.slate, { transform: 'rotate(-10 128 142)' });
 		k.mark('M88,126 C98,106 122,98 140,100', 8, P.ink_soft);
 		k.glint('M84,150 L90,164', 9);
 		k.ground(128, 218, 70, 10);
 	},
 	krakens_grasp(k) { // a tentacle curling up, with suckers down its inside
-		const body = mix(P.ink_dark, P.heal, 0.35);
+		const body = P.purple;
 		const c = smooth([[78, 216], [92, 178], [140, 150], [170, 110], [156, 66], [118, 54], [98, 80], [118, 100], [134, 88]]);
 		k.path(taper(c, 60, 12), body);
 		if (!k.sil) {
@@ -86,25 +86,29 @@ module.exports = {
 		k.ground(128, 226, 66, 10);
 	},
 	deep_lens(k) { // a round brass lens with a deep blue glass, a handle and a sparkle
-		k.rect(150, 150, 30, 82, 12, P.wood, { transform: 'rotate(-40 165 190)' });
-		k.path(ring(112, 108, 84, 62), P.brass, { evenodd: true });
-		k.circle(112, 108, 62, mix(P.block, P.ink_dark, 0.6), { shade: false });
+		k.rect(150, 150, 30, 82, 12, P.brass, { transform: 'rotate(-40 165 190)' });
+		k.path(ring(112, 108, 84, 62), P.purple, { evenodd: true });
+		k.circle(112, 108, 62, mix(P.purple_dark, P.block, 0.25), { shade: false });
 		k.poly([[84, 66], [93, 90], [117, 99], [93, 108], [84, 132], [75, 108], [51, 99], [75, 90]], P.paper_hi, { shade: false, transform: 'translate(24 -8) scale(0.8)' });
 		k.ground(128, 228, 74, 10);
 	},
-	scavengers_tear(k) { // one teardrop gem
-		const gem = mix(P.block, P.bone, 0.2);
-		k.path('M122,24 C144,78 200,108 200,152 C200,196 166,216 128,216 C90,216 56,196 56,152 C56,108 104,78 122,24 Z', gem);
-		k.mark('M100,150 C98,170 108,186 124,192', 10, P.paper_hi);
-		k.mark('M128,84 L150,140', 7, mix(gem, P.ink, 0.28));
-		k.ground(128, 228, 62, 10);
+	scavengers_tear(k) { // a flat-bottomed purple sack with a wide rip in its side, a die and a coin spilling out
+		k.poly([[62, 56], [150, 56], [186, 76], [186, 210], [44, 210], [44, 76]], P.purple);
+		k.rect(56, 44, 100, 20, 10, P.rope);
+		k.poly([[186, 98], [160, 112], [176, 128], [148, 140], [170, 158], [142, 170], [164, 192], [186, 188]], P.slate, { shade: false });
+		k.rect(194, 112, 38, 38, 9, P.paper_hi, { transform: 'rotate(14 213 131)' });
+		k.mark('M205,122 l0.1,0 M221,140 l0.1,0 M213,131 l0.1,0', 9, P.ink, { transform: 'rotate(14 213 131)' });
+		k.circle(204, 196, 22, P.gold);
+		k.mark('M204,184 L204,208', 8, P.ink_soft);
+		k.mark('M62,96 L62,150', 9, light(P.purple));
+		k.ground(128, 228, 84, 10);
 	},
 	medallion_of_the_sea(k) { // a medal on a v of ribbon, a wave stamped on it
-		k.poly([[66, 18], [108, 18], [158, 112], [118, 122]], P.block);
-		k.poly([[190, 18], [148, 18], [98, 112], [138, 122]], mix(P.block, P.ink_dark, 0.3));
-		k.circle(128, 160, 62, P.brass);
-		k.mark(circ(128, 160, 44), 7, P.ink_soft);
-		k.mark('M92,164 C104,140 116,140 128,164 C140,188 152,188 164,164', 11, P.ink);
+		k.poly([[66, 18], [108, 18], [158, 112], [118, 122]], P.purple);
+		k.poly([[190, 18], [148, 18], [98, 112], [138, 122]], P.purple_dark);
+		k.circle(128, 160, 62, P.purple);
+		k.mark(circ(128, 160, 46), 8, P.brass);
+		k.mark('M92,164 C104,140 116,140 128,164 C140,188 152,188 164,164', 11, P.brass);
 		k.ground(128, 228, 62, 10);
 	},
 	sounding_line(k) { // a reel with a knotted line running down to a lead weight
@@ -129,8 +133,8 @@ module.exports = {
 	captains_logbook(k) { // a small dark logbook with a brass anchor and a ribbon
 		const t = 'rotate(-8 128 120)';
 		k.rect(76, 36, 110, 168, 12, P.paper_hi, { transform: t });
-		k.rect(64, 30, 110, 168, 12, P.ink_dark, { transform: t });
-		k.rect(64, 30, 22, 168, 12, mix(P.ink_dark, P.ink, 0.4), { transform: t });
+		k.rect(64, 30, 110, 168, 12, P.purple, { transform: t });
+		k.rect(64, 30, 22, 168, 12, P.purple_dark, { transform: t });
 		k.path('M138,188 L138,236 L150,226 L162,236 L162,188 Z', P.attack, { transform: t });
 		k.mark('M130,84 L130,150 M112,102 L148,102 M102,134 C108,162 152,162 158,134', 10, P.brass, { transform: t });
 		k.circle(130, 76, 9, P.brass, { shade: false, transform: t });
@@ -143,7 +147,7 @@ module.exports = {
 		for (const x of [88, 118, 148, 176]) k.circle(x, 78, 20, light(P.steel));
 		k.mark('M104,100 L104,138 M134,100 L134,138 M162,100 L162,138', 8, P.ink_soft);
 		k.rect(54, 116, 76, 38, 19, P.steel, { transform: 'rotate(-12 92 135)' });
-		k.circle(86, 138, 6, P.brass, { shade: false });
+		k.mark('M86,138 l0.1,0', 12, P.brass);
 		k.ground(128, 230, 68, 9);
 	},
 	heavy_rigging(k) { // a heavy knot of rope hung from an iron shackle
@@ -161,9 +165,9 @@ module.exports = {
 		k.ground(128, 228, 72, 9);
 	},
 	cursed_heart(k) { // a dark heart with a crack, tinted toward violet
-		const body = mix(P.ink_dark, P.attack, 0.3);
+		const body = P.purple;
 		k.path('M128,210 C60,162 40,124 40,88 C40,54 70,38 94,38 C112,38 124,50 128,62 C132,50 144,38 162,38 C186,38 216,54 216,88 C216,124 196,162 128,210 Z', body);
-		k.mark('M128,66 L114,100 L142,120 L120,156 L132,182', 10, P.attack);
+		k.mark('M128,66 L114,100 L142,120 L120,156 L132,182', 10, P.purple_dark);
 		k.glint('M66,84 C64,70 76,62 88,62', 9);
 		k.ground(128, 228, 64, 10);
 	},

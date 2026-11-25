@@ -112,15 +112,15 @@ module.exports = {
 		k.glint('M66,44 L80,40', 8);
 		k.ground(128, 228, 74, 11);
 	},
-	tool_drill(k) { // a hand-crank brace drill, bit pointing down
-		k.line('M150,56 L150,166', P.steel, 22);
-		k.line('M150,90 L80,90 L80,130 L150,130', P.brass, 18);
-		k.circle(150, 40, 28, P.wood);
-		k.rect(62, 78, 36, 64, 14, P.wood);
-		k.rect(118, 156, 64, 38, 8, P.brass);
-		k.poly([[134, 192], [166, 192], [150, 232]], P.steel);
-		k.mark('M130,166 L130,184 M170,166 L170,184', 7, P.ink);
-		k.ground(128, 236, 60, 9);
+	tool_drill(k) { // a brace drill: round head on top, a long U crank with a grip, chuck and bit pointing down
+		k.line('M96,72 L208,72 L208,150 L96,150', P.brass, 12);
+		k.line('M96,56 L96,170', P.steel, 22);
+		k.rect(194, 84, 28, 58, 13, P.wood);
+		k.circle(96, 38, 28, P.wood);
+		k.rect(64, 160, 64, 36, 8, P.brass);
+		k.poly([[80, 194], [112, 194], [96, 234]], P.steel);
+		k.mark('M78,170 L78,186 M114,170 L114,186', 7, P.ink);
+		k.ground(128, 238, 62, 9);
 	},
 	tool_cutters(k) { // shears with the blades open
 		const blade = (a) => {

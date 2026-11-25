@@ -52,9 +52,9 @@ module.exports = {
 		k.ground(128, 230, 40, 8);
 	},
 	war_drum(k) { // a red drum with rope lacing and two sticks
-		k.path('M60,104 L60,184 A68,24 0 0 0 196,184 L196,104 Z', P.attack);
+		k.path('M60,104 L60,184 A68,24 0 0 0 196,184 L196,104 Z', P.purple);
 		k.ellipse(128, 104, 68, 24, P.paper_hi);
-		k.mark('M72,122 L100,196 L128,128 L156,196 L184,122', 8, P.paper_hi);
+		k.mark('M72,122 L100,196 L128,128 L156,196 L184,122', 9, P.brass);
 		k.rect(110, 14, 22, 100, 11, P.wood, { transform: 'rotate(24 120 100)' });
 		k.rect(126, 14, 22, 100, 11, P.wood, { transform: 'rotate(-24 136 100)' });
 		k.ground(128, 228, 72, 11);

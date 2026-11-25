@@ -7,15 +7,19 @@ const IRON = mix(P.slate, P.steel, 0.4);
 const BALL = mix(P.slate, P.steel, 0.55);
 
 module.exports = {
-	lime_juice(k) { // a lime half, flat side up, with a leaf
-		const t = 'rotate(-10 128 130)';
-		k.path('M44,126 A84,84 0 0 0 212,126 Z', LIME, { transform: t });
-		k.path('M64,126 A64,64 0 0 0 192,126 Z', LIME_HI, { transform: t, shade: false });
-		k.ellipse(128, 126, 84, 16, LIME_HI, { transform: t, shade: false });
-		k.mark('M128,136 L128,182 M92,138 L82,170 M164,138 L174,170', 8, P.heal, { transform: t });
-		k.path('M168,100 C170,60 200,44 226,48 C226,80 200,102 168,100 Z', P.heal);
-		k.glint('M70,150 L84,172', 9);
-		k.ground(128, 222, 80, 11);
+	lime_juice(k) { // a lime half face-on: rind, pith, radial segments, and a leaf
+		const cx = 116, cy = 136;
+		k.circle(cx, cy, 86, mix(P.heal, P.ink, 0.1));
+		k.mark(`M${cx - 68},${cy} a68,68 0 1,0 136,0 a68,68 0 1,0 -136,0`, 16, P.paper_hi);
+		k.mark(`M${cx},${cy} l0.1,0`, 118, LIME);
+		for (let i = 0; i < 8; i++) {
+			const a = (i * 45 + 22.5) * Math.PI / 180;
+			k.mark(`M${(cx + 10 * Math.cos(a)).toFixed(1)},${(cy + 10 * Math.sin(a)).toFixed(1)} L${(cx + 56 * Math.cos(a)).toFixed(1)},${(cy + 56 * Math.sin(a)).toFixed(1)}`, 9, LIME_HI);
+		}
+		k.mark(`M${cx},${cy} l0.1,0`, 22, LIME_HI);
+		k.path('M168,70 C170,30 200,14 232,18 C232,52 202,72 168,70 Z', P.heal);
+		k.mark('M172,66 C190,50 208,38 224,26', 7, P.ink_soft);
+		k.ground(128, 226, 84, 11);
 	},
 	salted_pork(k) { // a ham on the bone, tied with twine
 		const t = 'rotate(-12 128 124)';
@@ -29,14 +33,15 @@ module.exports = {
 		k.mark('M118,114 L126,174', 11, P.rope, { transform: t });
 		k.ground(128, 222, 84, 11);
 	},
-	pickled_cucumber(k) { // a glass jar with a pickle in it
+	pickled_cucumber(k) { // a wide, short glass jar with a wide screw lid and a pickle in it
 		const glass = mix(P.block, P.paper_hi, 0.6);
-		k.rect(64, 56, 128, 30, 8, P.brass);
-		k.rect(72, 80, 112, 134, 30, glass);
-		k.rect(104, 70, 50, 150, 25, mix(P.heal, P.ink, 0.15), { transform: 'rotate(22 128 140)' });
-		k.mark('M112,116 L112,116 M128,160 L128,160 M144,126 L144,126 M122,190 L122,190 M148,176 L148,176', 10, light(P.heal));
-		k.glint('M88,106 L88,164', 9);
-		k.ground(128, 226, 66, 10);
+		k.rect(36, 108, 184, 108, 34, glass);
+		k.rect(26, 76, 204, 40, 10, P.brass);
+		k.mark('M60,86 L60,106 M92,86 L92,106 M124,86 L124,106 M156,86 L156,106 M188,86 L188,106 M218,86 L218,106', 7, P.ink_soft);
+		k.rect(54, 138, 150, 44, 22, mix(P.heal, P.ink, 0.15), { transform: 'rotate(-12 128 160)' });
+		k.mark('M88,152 l0.1,0 M118,162 l0.1,0 M150,150 l0.1,0 M178,164 l0.1,0', 10, light(P.heal));
+		k.glint('M54,132 L54,184', 9);
+		k.ground(128, 228, 96, 10);
 	},
 	toolbelt(k) { // a leather belt with a buckle, a pouch and a hammer hanging from it
 		k.rect(22, 66, 212, 46, 10, P.leather);
@@ -60,13 +65,13 @@ module.exports = {
 		k.mark('M170,80 L170,80 M190,82 L190,82 M180,100 L180,100', 9, P.ink_soft);
 		k.ground(128, 228, 84, 10);
 	},
-	water_barrel(k) { // a small barrel with iron hoops and a drop
-		k.path('M72,64 C44,108 44,172 72,216 L184,216 C212,172 212,108 184,64 Z', P.wood);
-		k.ellipse(128, 64, 56, 16, mix(P.wood, P.paper_hi, 0.35));
-		k.mark('M54,106 Q128,124 202,106 M54,176 Q128,194 202,176', 22, P.ink);
-		k.mark('M54,106 Q128,124 202,106 M54,176 Q128,194 202,176', 11, P.steel);
-		k.path('M128,126 C110,148 110,172 128,172 C146,172 146,148 128,126 Z', P.block, { shade: false });
-		k.ground(128, 228, 72, 10);
+	water_barrel(k) { // a tall barrel with a full bulge, iron hoops and a drop
+		k.path('M88,30 C28,84 28,172 88,224 L168,224 C228,172 228,84 168,30 Z', P.wood);
+		k.ellipse(128, 30, 40, 12, mix(P.wood, P.paper_hi, 0.35));
+		k.mark('M50,86 Q128,104 206,86 M50,176 Q128,194 206,176', 22, P.ink);
+		k.mark('M50,86 Q128,104 206,86 M50,176 Q128,194 206,176', 11, P.steel);
+		k.path('M128,112 C110,134 110,158 128,158 C146,158 146,134 128,112 Z', P.block, { shade: false });
+		k.ground(128, 230, 74, 10);
 	},
 	small_sail(k) { // a short mast with a triangular sail and a boom, on a block of deck
 		k.rect(70, 196, 116, 24, 8, P.wood);
