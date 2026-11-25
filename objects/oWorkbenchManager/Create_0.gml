@@ -29,10 +29,10 @@ wb_tools = [];
 for (var i = 0; i < ds_list_size(oRunManager.tools); i++) {
 	var _tl = oRunManager.tools[| i];
 	var _kind = variable_struct_exists(_tl, "kind") ? _tl.kind : ((_tl.object == oDrill) ? "drill" : ((_tl.object == oHammer) ? "hammer" : "cutters"));
-	var _home = [1660, 560];
+	var _home = [1665, 540];
 	switch (_kind) {
-		case "hammer": _home = [1800, 330]; break;
-		case "cutters": _home = [1770, 690]; break;
+		case "hammer": _home = [1790, 290]; break;
+		case "cutters": _home = [1745, 680]; break;
 		case "bin": _home = [1640, 800]; break;
 	}
 	array_push(wb_tools, {
@@ -58,10 +58,11 @@ wb_in_bin = function(_x, _y) { return wb_has_bin && _x > bin_area.x1 && _x < bin
 ///       the cutters in the middle). Everything turns about the grip.
 wb_tool_vec = function(_kind) {
 	switch (_kind) {
-		case "drill": return { wx: 0, wy: 309, ox: 0, oy: 40 }; // just above the chuck (Jared, 2026-11-23)
-		case "hammer": return { wx: 2, wy: -450, ox: 5, oy: -47 };
+		// the sprites' origin is the grip (art pass, 2026-11-25), so ox and oy are 0; wx, wy: the working point from the grip, in sprite px
+		case "drill": return { wx: 0, wy: 270, ox: 0, oy: 0 }; // gripped just above the chuck; works at the bit's tip
+		case "hammer": return { wx: 0, wy: -421, ox: 0, oy: 0 }; // low on the handle; works at the head
 		case "bin": return { wx: 0, wy: 0, ox: 0, oy: 0 }; // held and working at its middle, drawn there (draw_bin_icon)
-		default: return { wx: 0, wy: 0, ox: 28, oy: 178 };
+		default: return { wx: 0, wy: 0, ox: 0, oy: 0 }; // the cutters: gripped and working at the pivot
 	}
 }
 /// @func wb_rot_x(_x, _y, _a) / wb_rot_y: a vector turned by _a degrees (anticlockwise on screen, like image_angle)
@@ -96,10 +97,10 @@ wb_tool_origin = function(_t) {
 wb_tool_box = function(_t) {
 	var _o = wb_tool_origin(_t), _k = wb_tool_k;
 	switch (_t.kind) {
-		case "drill": return { x1: _o.x - 210 * _k, y1: _o.y - 440 * _k, x2: _o.x + 40 * _k, y2: _o.y + 269 * _k };
-		case "hammer": return { x1: _o.x - 133 * _k, y1: _o.y - 553 * _k, x2: _o.x + 127 * _k, y2: _o.y + 136 * _k };
+		case "drill": return { x1: _o.x - 145 * _k, y1: _o.y - 373 * _k, x2: _o.x + 77 * _k, y2: _o.y + 276 * _k };
+		case "hammer": return { x1: _o.x - 135 * _k, y1: _o.y - 518 * _k, x2: _o.x + 134 * _k, y2: _o.y + 133 * _k };
 		case "bin": return { x1: _o.x - 46, y1: _o.y - 58, x2: _o.x + 46, y2: _o.y + 48 };
-		default: return { x1: _o.x - 223 * _k, y1: _o.y - 423 * _k, x2: _o.x + 246 * _k, y2: _o.y + 92 * _k };
+		default: return { x1: _o.x - 125 * _k, y1: _o.y - 379 * _k, x2: _o.x + 124 * _k, y2: _o.y + 238 * _k };
 	}
 }
 
@@ -107,7 +108,7 @@ wb_tool_box = function(_t) {
 /// @desc The drill's chuck, where a core goes.
 wb_socket = function(_t) {
 	var _o = wb_tool_origin(_t);
-	return { x: _o.x, y: _o.y + 20 * wb_tool_k };
+	return { x: _o.x, y: _o.y + 90 * wb_tool_k }; // the chuck, 90 px below the grip
 }
 
 /// @func wb_tool_of(_object)

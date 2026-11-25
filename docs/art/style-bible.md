@@ -55,6 +55,10 @@ Characters and creatures may add **skin and fur tones, plus up to two accent col
 
 The approved pieces new work is compared with. Currently: the ten icons from the first test batch (`tools/art/out/icons/`) once approved, plus the enemy pieces you pick from the first Midjourney round. Keep them in `docs/art/golden/`.
 
+## Getting art into the game
+
+`node tools/art/build.js` redraws the contact sheets (tools/art/out). `node tools/art/export.js` renders the icons into the GameMaker sprites (sKeepsake 65 px, sCores 81 px, sConsumables 76 px, sToolSilhouettes, the big tools sHammer/sDrill/sScissors with the origin at the grip, sWorkbenchBin) and rewrites each keepsake's `sub_image` in scKeepsakes.gml (frame order = definition order). Run it with GameMaker closed, then reopen the project. Edit the drawing code (icons.js, cores.js, sets/), never the PNGs.
+
 ## Cores
 
 Each core is a faceted geometric block with its own outline (hexagon, octagon, diamond, bell, dome, triangle, square, pentagon, tall slab, heptagon, star), lit from the top left, with brass weights set on the side the dice favour, like lead drilled into a die. A weight always sits on a corner of the block (or the middle, where the facet lines meet), never loose on a face. Blue-grey for neutral cores, teal for alignment ones. Source: `tools/art/cores.js`.

@@ -263,11 +263,11 @@ tool_scissors = {
 	object: oScissors
 }
 
-// the Bin (2026-11-24): throws a die out of your bag for good. Drawn in code (draw_bin_icon) until Jared's sprite
+// the Bin (2026-11-24): throws a die out of your bag for good. Small icon: sToolSilhouettes frame 3; on the workbench: sWorkbenchBin
 tool_bin = {
 	name: "The Bin",
 	desc: "Remove a die from your bag.",
-	index: -1, // no silhouette frame: drawn in code
+	index: 3, // the small tool icon (sToolSilhouettes frame 3)
 	sprite: -1,
 	price: 100,
 	object: noone,

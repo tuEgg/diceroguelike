@@ -230,6 +230,7 @@
     {"id":{"name":"sToolbag","path":"sprites/sToolbag/sToolbag.yy",},},
     {"id":{"name":"sToolButton","path":"sprites/sToolButton/sToolButton.yy",},},
     {"id":{"name":"sToolSilhouettes","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},},
+    {"id":{"name":"sWorkbenchBin","path":"sprites/sWorkbenchBin/sWorkbenchBin.yy",},},
     {"id":{"name":"sTopBar","path":"sprites/sTopBar/sTopBar.yy",},},
     {"id":{"name":"sTopBarSlot","path":"sprites/sTopBarSlot/sTopBarSlot.yy",},},
     {"id":{"name":"sWorldBook","path":"sprites/sWorldBook/sWorldBook.yy",},},

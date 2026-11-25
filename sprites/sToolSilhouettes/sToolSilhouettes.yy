@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"sToolSilhouettes",
   "bboxMode":0,
-  "bbox_bottom":74,
+  "bbox_bottom":75,
   "bbox_left":0,
-  "bbox_right":74,
+  "bbox_right":75,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -12,9 +12,10 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"8a18ecfa-e45f-48a6-951c-a0ddd43244b3","name":"8a18ecfa-e45f-48a6-951c-a0ddd43244b3","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"96233671-c4ef-4d53-abde-c294e7480e01","name":"96233671-c4ef-4d53-abde-c294e7480e01","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"bb80d6ee-2a0b-4c6c-8204-ba63ed091b59","name":"bb80d6ee-2a0b-4c6c-8204-ba63ed091b59","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"0240283d-99c3-4487-b40c-c8cb6ed0b8f3","name":"0240283d-99c3-4487-b40c-c8cb6ed0b8f3","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"60bd655b-bc67-4c6f-9ebf-37c488189379","name":"60bd655b-bc67-4c6f-9ebf-37c488189379","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"947ffffa-6178-40e3-bc62-bea7a69a143b","name":"947ffffa-6178-40e3-bc62-bea7a69a143b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"f85a8b4d-b9b1-4f4f-9b52-0b5ade1fde2f","name":"f85a8b4d-b9b1-4f4f-9b52-0b5ade1fde2f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -51,7 +52,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":3.0,
+    "length":4.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -71,14 +72,17 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8a18ecfa-e45f-48a6-951c-a0ddd43244b3","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"c5c53fe7-4290-4e11-9a63-ec736b7bb7da","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0240283d-99c3-4487-b40c-c8cb6ed0b8f3","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a85915ab-39d4-4df4-8149-64913feacc22","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"96233671-c4ef-4d53-abde-c294e7480e01","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"bd40c8ee-8984-40bd-9141-58d60e68f88a","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"60bd655b-bc67-4c6f-9ebf-37c488189379","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"02967d6a-00de-489a-b218-75487c0bd324","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"bb80d6ee-2a0b-4c6c-8204-ba63ed091b59","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"be0e0266-eac4-4438-a5ec-1840c3ad9661","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"947ffffa-6178-40e3-bc62-bea7a69a143b","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"be00c335-6a09-4552-aaf5-05429492ad74","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f85a8b4d-b9b1-4f4f-9b52-0b5ade1fde2f","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"8a73e165-8556-4d59-9d17-25b95330db5c","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

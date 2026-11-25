@@ -31,6 +31,7 @@
 | Batch | Cards | Branch / commit | Status |
 |---|---|---|---|
 | 57: Giant Conch update (still v0.3.0) | F320 | `dev` | **Not yet play-tested.** The Conch shows the damage left on this layer; layers break at 8 / 10 / 12; hits lose 2 (1 on the last layer). |
+| 58: art pass wired in (2026-11-25) | F321-F324 | `dev` | **Not yet play-tested; GameMaker needs reopening.** New code-drawn icons for every keepsake, core, potion and tool; big workbench tools with a closed-cutters frame; the Bin as a sprite. |
 | 56: keepsake changes (Jared, 2026-11-24) | F316-F327 | `dev` | **Not yet play-tested.** Twelve keepsakes reworked (see docs/keepsakes.md). |
 | 55: map glitch, Topographic Map, event font | F313-F315 | `dev` | **Not yet play-tested.** Nothing should shift when you embark; Topographic Map is "when a die rolls its max, it gains +1"; event options in ftTipBold. |
 | 54: playtest feedback 5 and v0.3 (version 0.3.0) | F306-F312 | `dev` | **Not yet play-tested.** Workbench Bin area and 2-action Hammer/Bin, Kraken 28 HP, Bind/Rot on slot 1-2, debuff moves last, Lodestone, Eye patch, Bilge-Purge, one Drop Anchor before the boss, boss item rewards a level up. |
@@ -85,6 +86,10 @@
 - F318 Navigation Chart: a die that rolls its minimum gets +2 (a d6 rolling 1 shows 3). Spirit Level: +2 on a middle face. Sounding Line: a die one below its max gives 1 ink and 1 block.
 - F319 Lantern of Patience: plays left unused carry to the next turn (they stack if you keep leaving them; a new fight starts clean). Iron Grip: each potion drunk in a fight gives 3 Might this turn. War Drum: each slot with 4+ dice at the end of your turn gives 3 Might next turn. Weathervane: alignment below 30 or above 70 starts a combat with 3 Might and 3 Balance for turn 1.
 - F320 Giant Conch: its shell icon shows the damage left before the current layer breaks (bottom left, gold) and the layers left (bottom right). Layers break at 8, 10 and 12 total damage; each hit loses 2 damage (1 on the last layer), where the first layer used to take 3. The tooltip says both numbers.
+- F321 Open the project (reopen GameMaker first). Check the keepsake bar, shop, treasure chest, bounty rewards and tooltips show the right art for each keepsake (51 frames, indexes rewritten in scKeepsakes.gml); boss relics are purple.
+- F322 Cores: the items, the core on a die's tooltip, the drill's chuck and the delete-item popup show the new faceted cores (12 frames; Compass is frame 10 and Lodestone 11 now, no longer sharing Odd and Even's). Potions in the top bar, shop and bounty show the new bottles (potion order unchanged).
+- F323 Workbench: the tools are the big new art, grabbed by the grip. Check each is held where it looks right, the hammer swings onto the gap between dice, the drill's bit sits over the die (its crank flutes animate through 6 frames) and the core shows in its chuck, the cutters snip with the closed frame, and the rack layout and grab boxes don't overlap badly. Tweak wb_tool_vec / wb_tool_box in oWorkbenchManager Create if anything is off.
+- F324 The Bin: its area on the workbench shows the sWorkbenchBin art (full after use); the toolbag and shop show the small tool icons in colour (hammer, cutters, drill, bin).
 - F303 Hover a die that has a core (bag, hand, queue, workbench): the core is the first box under its tip, with its icon, name and what it does. Check an alignment core at neutral.
 
 **Batch 51 test list (playtest feedback 3)**

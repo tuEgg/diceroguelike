@@ -21,7 +21,7 @@ function define_keepsakes() {
 	    _id: "looking_glass",
 	    name: "Looking Glass",
 	    desc: "Start each combat with 6 ink.",
-		sub_image: 5,
+		sub_image: 0,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (oCombat.turn_count == 1) {
@@ -40,7 +40,7 @@ function define_keepsakes() {
 	    _id: "lime_juice",
 	    name: "Lime Juice",
 	    desc: "Gain 10 max health.",
-		sub_image: 28,
+		sub_image: 1,
 		price: 80,
 	    trigger: function(event, data) {
 	        if (event == "on_keepsake_acquired" && data.keepsake_id == _id) { // make sure we only trigger when we acquire THIS keepsake, not all keepsakes
@@ -55,7 +55,7 @@ function define_keepsakes() {
 	    _id: "salted_pork",
 	    name: "Salted Pork",
 	    desc: "Heal 15% more when you rest.",
-		sub_image: 29,
+		sub_image: 2,
 		price: 90,
 	    trigger: function(event, data) {
 	        if (event == "on_rest") { // make sure we only trigger when we acquire THIS keepsake, not all keepsakes
@@ -72,7 +72,7 @@ function define_keepsakes() {
 	    _id: "pickled_cucumber",
 	    name: "Pickled Cucumber",
 	    desc: "+1 play and draw 1 more on the first turn of combat.",
-		sub_image: 33,
+		sub_image: 3,
 		price: 100,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
@@ -92,7 +92,7 @@ function define_keepsakes() {
 	    _id: "toolbelt",
 	    name: "Toolbelt",
 	    desc: "+2 item slots.",
-		sub_image: 25,
+		sub_image: 4,
 		price: 100,
 	    trigger: function(event, data) {
 	        if (event == "on_keepsake_acquired" && data.keepsake_id == _id) { // make sure we only trigger when we acquire THIS keepsake, not all keepsakes
@@ -112,7 +112,7 @@ function define_keepsakes() {
 	    _id: "rum",
 	    name: "Rum",
 	    desc: "Attack dice rolls get -1, 0 or +1 at random.",
-	    sub_image: 30,
+	    sub_image: 5,
 		price: 110,
 	    trigger: function(event, data) {
 			// rolled dice: as an Attack die is dealt, each face moves by -1, 0 or +1 (Jared, 2026-11-24: it was +1 max roll).
@@ -134,7 +134,7 @@ function define_keepsakes() {
 	    _id: "rations",
 	    name: "Rations",
 	    desc: "When you drink a potion, heal 3 and draw a die.",
-	    sub_image: 31,
+	    sub_image: 6,
 		price: 110,
 	    trigger: function(event, data) {			
 			if (event == "on_consumable_used") {
@@ -156,7 +156,7 @@ function define_keepsakes() {
 	    _id: "water_barrel",
 	    name: "Water Barrel",
 	    desc: "Potions have a 50% chance not to be used up.",
-	    sub_image: 32,
+	    sub_image: 7,
 		price: 120,
 	    trigger: function(event, data) {			
 			if (event == "on_consumable_used") {
@@ -181,7 +181,7 @@ function define_keepsakes() {
 	    _id: "small_sail",
 	    name: "Small Sail",
 	    desc: "Draw 1 more die each turn.",
-		sub_image: 6,
+		sub_image: 8,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start" && !oCombat.is_dealing_dice) { // F242: was 2 more on turn 1 only
 				oCombat.dice_to_deal += 1;
@@ -195,7 +195,7 @@ function define_keepsakes() {
 	    _id: "rope_of_repair",
 	    name: "Rope of Repair",
 	    desc: "Heal 3 at the start of each combat.",
-		sub_image: 7,
+		sub_image: 9,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (global.player_hp < global.player_max_hp) {
@@ -214,7 +214,7 @@ function define_keepsakes() {
 	    _id: "deckhands_token",
 	    name: "Deckhand's Token",
 	    desc: "The first die in slot 1 gets +2.",
-		sub_image: 8,
+		sub_image: 10,
 	    trigger: function(event, data) {
 	        if (event == "on_roll_die") {
 	            if (data.slot_num == 0 && data.die == oCombat.action_queue[| data.slot_num].dice_list[| 0]) {
@@ -233,7 +233,7 @@ function define_keepsakes() {
 	    _id: "starvers_efficiency",
 	    name: "Starver's Efficiency",
 	    desc: "A lone Block die in a Block slot counts double.",
-		sub_image: 43,
+		sub_image: 11,
 	    trigger: function(event, data) {
 			// Jared, 2026-11-24: a Block die alone in the queue, in a slot set to Block, adds its roll once more
 			if (event == "on_roll_die" && data.slot_num >= 0 && data.action_type == "BLK" && data.die.action_type == "BLK" && instance_exists(oCombat)) {
@@ -259,7 +259,7 @@ function define_keepsakes() {
 	    _id: "black_purse",
 	    name: "Black Purse",
 	    desc: "After combat, gain 3 gold per slot.",
-		sub_image: 9,
+		sub_image: 12,
 		state: { slots: 0 },
 	    trigger: function(event, data) {
 			// the most slots you had at a turn's end this fight (built slots are taken down before the fight ends, so it
@@ -282,7 +282,7 @@ function define_keepsakes() {
 	    _id: "shipwrights_draft",
 	    name: "Shipwright's Draft",
 	    desc: "Building your third slot gives 1 play.",
-		sub_image: 10,
+		sub_image: 13,
 	    trigger: function(event, data) {
 	        if (event == "on_new_slot_created" && data.slot_index == 3) { // slot_index: the new slot's number (given back if it's taken apart)
 	            oCombat.dice_allowed_this_turn_bonus++;
@@ -297,7 +297,7 @@ function define_keepsakes() {
 	    _id: "cannon_splitter",
 	    name: "Cannon Splitter",
 	    desc: "Your first attack slot each turn also hits other enemies for 75%.",
-		sub_image: 11,
+		sub_image: 14,
 		state: {
 			used: false,
 			slot_num: -1,
@@ -332,7 +332,7 @@ function define_keepsakes() {
 	    _id: "bandage",
 	    name: "Bandage",
 	    desc: "When you're debuffed, your first slot gets +1 for the rest of combat.",
-		sub_image: 14,
+		sub_image: 15,
 		state: {
 			triggered: false,
 		},
@@ -355,7 +355,7 @@ function define_keepsakes() {
 	    _id: "single_focus",
 	    name: "Single Focus",
 	    desc: "The first die in each single-type slot gets +1.",
-		sub_image: 13,
+		sub_image: 16,
 		state: {
 		},
 	    trigger: function(event, data) {
@@ -376,7 +376,7 @@ function define_keepsakes() {
 	    _id: "repeater_rail",
 	    name: "Repeater Rail",
 	    desc: "Each slot's first die gets +1 for every slot of the same type directly before it.",
-		sub_image: 12,
+		sub_image: 17,
 		state: { },
 	    trigger: function(event, data) {
 			// +1 for every slot of the same type directly before this one, worked out again whenever the queue changes
@@ -404,7 +404,7 @@ function define_keepsakes() {
 	    _id: "chainmasters_anchor",
 	    name: "Chainmaster's Anchor",
 	    desc: "Followthrough bonuses count twice.",
-	    sub_image: 3,
+	    sub_image: 18,
 		state: { effect_used: false, first_die: undefined },
 	    trigger: function(event, data) {
 	        if (event == "on_roll_die") {
@@ -432,7 +432,7 @@ function define_keepsakes() {
 	    _id: "lantern_of_patience",
 	    name: "Lantern of Patience",
 	    desc: "Plays you leave unused carry over to the next turn.",
-	    sub_image: 4,
+	    sub_image: 19,
 		state: { carry: 0 },
 		trigger: function(event, data) {
 			// the plays left at the end of your turn come back with the next one (Jared, 2026-11-24: it gave block per unused die)
@@ -456,7 +456,7 @@ function define_keepsakes() {
 	    _id: "windbound_charm",
 	    name: "Windbound Charm",
 	    desc: "Stowaway effects also trigger when played.",
-	    sub_image: 15,
+	    sub_image: 20,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_dice_played_to_slot") {
@@ -473,7 +473,7 @@ function define_keepsakes() {
 	    _id: "lead_line",
 	    name: "Lead Line",
 	    desc: "When a die builds a slot, its 'When played' effect triggers twice.",
-	    sub_image: 17,
+	    sub_image: 21,
 		state: { },
 	    trigger: function(event, data) {
 			// builders count as played now (F238), so their "when played" effect fires once anyway; Lead Line fires the
@@ -491,7 +491,7 @@ function define_keepsakes() {
 	    _id: "friendship_bracelet",
 	    name: "Friendship Bracelet",
 	    desc: "Give a die Favourite.",
-	    sub_image: 16,
+	    sub_image: 22,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_keepsake_acquired" && data.keepsake_id == _id) {
@@ -517,7 +517,7 @@ function define_keepsakes() {
 	    _id: "topographic_map",
 	    name: "Topographic Map",
 	    desc: "When a die rolls its max, it gains +1.",
-	    sub_image: 20,
+	    sub_image: 23,
 	    trigger: function(event, data) {
 			// a peak: a die that lands on its highest face climbs one higher as it's dealt (Jared, 2026-11-24: it was a slot
 			// bonus and a valley draw, too much to follow). The face itself rises, so the slot shows it.
@@ -540,7 +540,7 @@ function define_keepsakes() {
 	    _id: "nav_chart",
 	    name: "Navigation Chart",
 	    desc: "When a die rolls its minimum, give it +2.",
-	    sub_image: 19,
+	    sub_image: 24,
 	    trigger: function(event, data) {
 			// rolled dice: a die that lands on its lowest face is steered +2 as it's dealt (Jared, 2026-11-24: it armed the next die)
 			if (event == "on_die_rolled" && data.min_roll < data.max_roll) { // B163: guard as Balancing Compass has
@@ -562,7 +562,7 @@ function define_keepsakes() {
 	    _id: "balancing_compass",
 	    name: "Balancing Compass",
 	    desc: "When a die rolls its minimum, the next die you're dealt rolls its maximum.",
-	    sub_image: 18,
+	    sub_image: 25,
 		state: { next_max: false, landing: false },
 		// lit in the keepsake bar while it's waiting for the next die (oRunManager Draw GUI)
 		is_armed: function() { return self.state.next_max; },
@@ -600,7 +600,7 @@ function define_keepsakes() {
 	    _id: "message_in_a_bottle",
 	    name: "Message in a Bottle",
 	    desc: "Start each combat with a random extra die.",
-	    sub_image: 1,
+	    sub_image: 26,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (oCombat.turn_count == 1) {
@@ -637,7 +637,7 @@ function define_keepsakes() {
 	    _id: "polished_sextant",
 	    name: "Polished Sextant",
 	    desc: "+1 minimum roll on all d4s.",
-	    sub_image: 21,
+	    sub_image: 27,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_roll_die") {
@@ -658,7 +658,7 @@ function define_keepsakes() {
 	    _id: "shield_plating",
 	    name: "Shield Plating",
 	    desc: "+1 minimum roll on Block dice.",
-	    sub_image: 39,
+	    sub_image: 28,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_roll_die") {
@@ -679,7 +679,7 @@ function define_keepsakes() {
 	    _id: "weapon_polish",
 	    name: "Weapon Polish",
 	    desc: "+1 minimum roll on Attack dice.",
-	    sub_image: 40,
+	    sub_image: 29,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_roll_die") {
@@ -700,7 +700,7 @@ function define_keepsakes() {
 	    _id: "crossword_puzzle",
 	    name: "Crossword Puzzle",
 	    desc: "+1 minimum roll on Neutral dice.",
-	    sub_image: 41,
+	    sub_image: 30,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_roll_die") {
@@ -721,7 +721,7 @@ function define_keepsakes() {
 	    _id: "book_of_secrets",
 	    name: "Book of Secrets",
 	    desc: "+1 minimum roll on ink dice.",
-	    sub_image: 42,
+	    sub_image: 31,
 		state: { },
 	    trigger: function(event, data) {			
 			if (event == "on_roll_die") {
@@ -742,7 +742,7 @@ function define_keepsakes() {
 	    _id: "lucky_coin",
 	    name: "Lucky Coin",
 	    desc: "Coins roll 2s twice as often as 1s.",
-	    sub_image: 0,
+	    sub_image: 32,
 		state: { },
 	    trigger: function(event, data) {
 			// back to the original (Jared, 2026-11-24; F242 had turned it into 1 block per coin played)
@@ -764,7 +764,7 @@ function define_keepsakes() {
 	    _id: "protective_rigging",
 	    name: "Protective Rigging",
 	    desc: "Gain 1 block when you play a die.",
-	    sub_image: 26,
+	    sub_image: 33,
 
 	    trigger: function(event, data) {
 	        // IMPORTANT: `self` here is the keepsake struct itself — no need for `var that`
@@ -786,7 +786,7 @@ function define_keepsakes() {
 	    _id: "captains_ledger",
 	    name: "Captain's Ledger",
 	    desc: "When your bag runs out, deal 5 damage to all enemies and gain 3 gold.",
-	    sub_image: 22,
+	    sub_image: 34,
 	    trigger: function(event, data) {
 	        // IMPORTANT: `self` here is the keepsake struct itself — no need for `var that`
 	        switch (event) {
@@ -811,7 +811,7 @@ function define_keepsakes() {
 	    _id: "rusty_rudder",
 	    name: "Rusty Rudder",
 	    desc: "When a die rolls its minimum, deal that much damage to a random enemy.",
-	    sub_image: 23,
+	    sub_image: 35,
 	    trigger: function(event, data) {
 	        // IMPORTANT: `self` here is the keepsake struct itself — no need for `var that`
 	        switch (event) {
@@ -846,7 +846,7 @@ function define_keepsakes() {
 	    _id: "eye_patch",
 	    name: "Eye patch",
 	    desc: "Gain 1 ink when you play a die.",
-	    sub_image: 2,
+	    sub_image: 36,
 
 	    trigger: function(event, data) {
 	        // IMPORTANT: `self` here is the keepsake struct itself — no need for `var that`
@@ -876,7 +876,7 @@ function define_keepsakes() {
 	    _id: "krakens_grasp",
 	    name: "Kraken's Grasp",
 	    desc: "+1 play and 1 fewer die drawn each turn.",
-		sub_image: 34,
+		sub_image: 37,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            data.bonus_dice += 1;
@@ -894,7 +894,7 @@ function define_keepsakes() {
 	    name: "Deep Lens",
 	    desc: "Start the first 2 turns of combat with 12 ink. Replaces the Looking Glass.",
 		replaces: "looking_glass", // takes the starting keepsake's place in the keepsake bar
-		sub_image: 35,
+		sub_image: 38,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (oCombat.turn_count <= 2) {
@@ -911,7 +911,7 @@ function define_keepsakes() {
 	    _id: "scavengers_tear",
 	    name: "Scavenger's Tear",
 	    desc: "Remove 2 dice from your bag.",
-		sub_image: 36,
+		sub_image: 39,
 	    trigger: function(event, data) {
 	        if (event == "on_keepsake_acquired" && data.keepsake_id == _id) {
 				oRunManager.dice_selection = 2;
@@ -932,7 +932,7 @@ function define_keepsakes() {
 	    _id: "medallion_of_the_deep",
 	    name: "Medallion of the Sea",
 	    desc: "+1 play each turn while alignment is below 30 or above 70.",
-		sub_image: 37,
+		sub_image: 40,
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 				if (global.player_alignment < 30 || global.player_alignment > 70) { // F242: was 20 / 80
@@ -954,7 +954,7 @@ function define_keepsakes() {
 	    _id: "spirit_level",
 	    name: "Spirit Level",
 	    desc: "Dice that roll a middle face get +2.",
-		sub_image: 21,
+		sub_image: 41,
 	    trigger: function(event, data) {
 			if (event == "on_roll_die" && die_face_middle(die_face_total(data.die), data.min_roll, data.max_roll)) {
 				data._d_amount += 2;
@@ -969,7 +969,7 @@ function define_keepsakes() {
 	    _id: "sounding_line",
 	    name: "Sounding Line",
 	    desc: "When a die rolls one below its max, gain 1 ink and 1 block.",
-		sub_image: 17,
+		sub_image: 42,
 	    trigger: function(event, data) {
 			if (event == "on_die_rolled" && data.max_roll - 1 > data.min_roll && data.face == data.max_roll - 1 && instance_exists(oCombat)) {
 				if (oCombat.player_intel < intel_max()) oCombat.player_intel += 1;
@@ -985,7 +985,7 @@ function define_keepsakes() {
 	    _id: "sharpened_quill",
 	    name: "Sharpened Quill",
 	    desc: "Rerolls and redraws cost 2 ink.",
-		sub_image: 42,
+		sub_image: 43,
 		price: 110,
 	    trigger: function(event, data) { } // ink_cost_reroll reads it
 	};
@@ -996,7 +996,7 @@ function define_keepsakes() {
 	    _id: "captains_logbook",
 	    name: "Captain's Logbook",
 	    desc: "Max ink 20. Rewriting an intent costs 4 ink.",
-		sub_image: 42,
+		sub_image: 44,
 	    trigger: function(event, data) { } // intel_max and ink_cost_rewrite read it
 	};
 	ds_list_add(global.master_keepsake_list, ks_captains_logbook);
@@ -1006,7 +1006,7 @@ function define_keepsakes() {
 	    _id: "iron_grip",
 	    name: "Iron Grip",
 	    desc: "Each time you drink a potion, gain 3 Might this turn.",
-		sub_image: 40,
+		sub_image: 45,
 	    trigger: function(event, data) {
 			if (event == "on_consumable_used" && room == rmCombat && instance_exists(oCombat)) {
 				apply_buff("player", oRunManager.buff_might, 1, 3, false, { source: "player", index: -1 });
@@ -1021,7 +1021,7 @@ function define_keepsakes() {
 	    _id: "war_drum",
 	    name: "War Drum",
 	    desc: "If a slot holds 4 dice at the end of your turn, gain 3 Might next turn.",
-		sub_image: 11,
+		sub_image: 46,
 		state: { slots: 0 },
 	    trigger: function(event, data) {
 			// each slot with 4 or more dice at the end of your turn pays 3 Might on the next one (Jared, 2026-11-24)
@@ -1048,7 +1048,7 @@ function define_keepsakes() {
 	    _id: "heavy_rigging",
 	    name: "Heavy Rigging",
 	    desc: "Dice d8 or bigger get +2.",
-		sub_image: 26,
+		sub_image: 47,
 	    trigger: function(event, data) {
 			if (event == "on_roll_die" && data.die.dice_value >= 8) {
 				data._d_amount += 2;
@@ -1063,7 +1063,7 @@ function define_keepsakes() {
 	    _id: "spiked_hull",
 	    name: "Spiked Hull",
 	    desc: "When your Block fully stops an enemy's hit, deal 3 damage to it.",
-		sub_image: 39,
+		sub_image: 48,
 		state: { busy: false },
 	    trigger: function(event, data) {
 			if (event == "on_hit_fully_blocked" && is_struct(data.enemy) && !data.enemy.dead && !self.state.busy) {
@@ -1081,7 +1081,7 @@ function define_keepsakes() {
 	    _id: "weathervane",
 	    name: "Weathervane",
 	    desc: "If alignment is below 30 or above 70, start each combat with 3 Might and 3 Balance for the first turn.",
-		sub_image: 37,
+		sub_image: 49,
 	    trigger: function(event, data) {
 			if (event == "on_turn_start" && data.turn_count <= 1 && (global.player_alignment < 30 || global.player_alignment > 70)) {
 				apply_buff("player", oRunManager.buff_might, 1, 3, false, { source: "player", index: -1 });
@@ -1097,7 +1097,7 @@ function define_keepsakes() {
 	    _id: "cursed_heart",
 	    name: "Cursed Heart",
 	    desc: "New slots cost 2 fewer pips.",
-		sub_image: 38,
+		sub_image: 50,
 	    trigger: function(event, data) {
 	        if (event == "on_combat_started") {
 				oCombat.slot_cost_modifier -= 2; // pips (Jared, 2026-11-21: was +3)

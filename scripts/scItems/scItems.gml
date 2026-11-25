@@ -112,7 +112,7 @@ function define_items() {
 	// the roll, read live as it rolls (core_alignment_lean)
 	item_core_odd = {
 		sprite: sCores,
-		index: 6,
+		index: 10,
 		name: "Compass Core",
 		description: "The further your alignment is from neutral, the more it rolls its lowest and highest.",
 		type: "core",
@@ -127,7 +127,7 @@ function define_items() {
 	
 	item_core_even = {
 		sprite: sCores,
-		index: 7,
+		index: 11,
 		name: "Lodestone Core",
 		description: "Mostly low rolls at neutral alignment, mostly high at either extreme.",
 		type: "core",

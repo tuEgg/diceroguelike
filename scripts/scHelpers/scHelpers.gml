@@ -1115,7 +1115,7 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
 
 	if (has_core) {
 		var _dist_bottom = yy + _height - padding * 0.7;
-		draw_sprite_ext(sCores, get_core_index(_dice), content_x + 16, _dist_bottom - 28, 0.75, 0.75, 0, c_white, 1);
+		draw_sprite_ext(sCores, get_core_index(_dice), content_x + 16, _dist_bottom - 28, 0.56, 0.56, 0, c_white, 1); // (the core sprite is 81 px wide now)
 		draw_dice_distribution(_dice, content_x + 44, _dist_bottom, false, 1);
 	}
 
@@ -1553,8 +1553,8 @@ function get_core_index(_dice) {
 		case "dome":		core_index = 5;		break;
 		case "odd":			core_index = 6;		break; // a die cored before the alignment pair keeps its shape
 		case "even":		core_index = 7;		break;
-		case "compass":		core_index = 6;		break;
-		case "lodestone":	core_index = 7;		break;
+		case "compass":		core_index = 10;	break; // (their own frames since the art pass, 2026-11-25)
+		case "lodestone":	core_index = 11;	break;
 		case "dual":		core_index = 8;		break;
 		case "tower":		core_index = 9;		break;
 	}
@@ -3316,7 +3316,7 @@ function offering_card_draw(_off, _cx, _top, _w, _h, _hover, _chosen) {
 	var _cy = _y1 + _lay.core_y;
 	draw_set_color(global.ui_col.paper_shade);
 	draw_line_width(_x1 + 18, _cy, _x2 - 18, _cy, 2);
-	draw_sprite_ext(sCores, _core.index, _x1 + 42, _cy + 40, 0.8, 0.8, 0, c_white, 1);
+	draw_sprite_ext(sCores, _core.index, _x1 + 42, _cy + 40, 0.6, 0.6, 0, c_white, 1);
 	draw_set_font(ftDefault);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);

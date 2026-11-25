@@ -113,7 +113,7 @@ if (_bin_lit) {
 	for (var k = 0; k < 3; k++) draw_roundrect_ext(bin_area.x1 - k, bin_area.y1 - k, bin_area.x2 + k, bin_area.y2 + k, 14, 14, true);
 	draw_set_alpha(1);
 }
-draw_bin_icon(bin_area.x1 + 66, (bin_area.y1 + bin_area.y2) / 2 + 4, _bin_hot ? 1.15 : 1, 1, c_white, bin_used);
+draw_sprite_ext(sWorkbenchBin, bin_used ? 1 : 0, bin_area.x1 + 66, (bin_area.y1 + bin_area.y2) / 2 + 2, (_bin_hot ? 1.15 : 1) * 0.8, (_bin_hot ? 1.15 : 1) * 0.8, 0, c_white, 1);
 draw_set_font(font_tip());
 draw_set_halign(fa_left);
 draw_set_valign(fa_middle);
@@ -197,7 +197,7 @@ for (var i = 0; i < array_length(wb_tools); i++) {
 			draw_set_alpha(0.25 + 0.2 * _gl);
 			draw_circle(_s.x, _s.y, 26 + 4 * _gl, false);
 			draw_set_alpha(1);
-			draw_sprite_ext(sCores, _t.core.index, _s.x, _s.y, 0.6, 0.6, 0, c_white, 1);
+			draw_sprite_ext(sCores, _t.core.index, _s.x, _s.y, 0.46, 0.46, 0, c_white, 1);
 		} else if (_core_dragged) {
 			var _pl = 0.5 + 0.5 * sin(current_time / 120);
 			draw_set_color(global.ui_col.brass);

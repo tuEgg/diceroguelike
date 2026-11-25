@@ -180,7 +180,7 @@ if (ds_list_size(oRunManager.tools) < 4) {
 				draw_sprite_ext(tool.sprite, 0, tx - (_spr_w / 2 - sprite_get_xoffset(tool.sprite)) * _sc, _shadow_y - (_spr_h - sprite_get_yoffset(tool.sprite)) * _sc, _sc, _sc, 0, c_white, 1.0);
 			} else {
 				var _bs = shop_tool_scale[| t] * 0.8;
-				draw_bin_icon(tx, _shadow_y - 46 * _bs, _bs, 1); // the Bin, drawn in code; its foot is 46 below its centre
+				draw_sprite_ext(sToolSilhouettes, 3, tx, _shadow_y - 34 * _bs * 1.5, _bs * 1.5, _bs * 1.5, 0, c_white, 1); // the Bin's small icon; its foot is about 34 below its centre
 			}
 
 			// the price under the shadow: the coin and its number side by side, centred
