@@ -9,8 +9,8 @@ const P = {
 	// derived neutrals, mixed from the palette: wood and leather from brass and ink, steel from slate and bone
 	wood: '#9A6A3E', leather: '#6E4B30', steel: '#8C939B', rope: '#D2B47C',
 };
-const OUTLINE = 14;   // one weight for everything (about 2.6 px at 48 px, 3.5 px at 64)
-const SHIFT = 16;     // the shadow crescent's offset: light from the top left
+const OUTLINE = 11;   // one weight for everything (about 2 px at 48 px, 2.8 px at 64; was 14, which ate small shapes)
+const SHIFT = 13;     // the shadow crescent's offset: light from the top left
 
 function hex2rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 function mix(a, b, t) {

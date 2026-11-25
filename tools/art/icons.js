@@ -55,8 +55,8 @@ module.exports = {
 		k.path('M60,104 L60,184 A68,24 0 0 0 196,184 L196,104 Z', P.attack);
 		k.ellipse(128, 104, 68, 24, P.paper_hi);
 		k.mark('M72,122 L100,196 L128,128 L156,196 L184,122', 8, P.paper_hi);
-		k.rect(112, 18, 16, 96, 8, P.wood, { transform: 'rotate(24 120 100)' });
-		k.rect(128, 18, 16, 96, 8, P.wood, { transform: 'rotate(-24 136 100)' });
+		k.rect(110, 14, 22, 100, 11, P.wood, { transform: 'rotate(24 120 100)' });
+		k.rect(126, 14, 22, 100, 11, P.wood, { transform: 'rotate(-24 136 100)' });
 		k.ground(128, 228, 72, 11);
 	},
 	topographic_map(k) { // a folded chart with contour lines and a red X
@@ -91,21 +91,5 @@ module.exports = {
 		k.circle(128, 160, 28, P.brass);
 		k.mark('M128,148 L128,172 M118,160 L138,160', 7);
 		k.ground(128, 230, 66, 10);
-	},
-	core_dome(k) { // an engraved brass medallion: a hump of bars, "nearly always the middle"
-		k.path(ring(128, 122, 88, 68), P.brass, { evenodd: true });
-		k.circle(128, 122, 68, P.slate, { shade: false });
-		[[0, 16], [1, 44], [2, 82], [3, 44], [4, 16]].forEach(([i, h]) => {
-			k.rect(70 + i * 24, 164 - h, 18, h, 3, P.paper_hi, { shade: false });
-		});
-		k.ground(128, 226, 78, 10);
-	},
-	core_lodestone(k) { // an engraved brass medallion: a horseshoe magnet
-		k.path(ring(128, 122, 88, 68), P.brass, { evenodd: true });
-		k.circle(128, 122, 68, P.slate, { shade: false });
-		k.line('M92,82 L92,124 A36,36 0 0 0 164,124 L164,82', P.attack, 22);
-		k.rect(80, 70, 24, 22, 4, P.paper_hi, { shade: false });
-		k.rect(152, 70, 24, 22, 4, P.paper_hi, { shade: false });
-		k.ground(128, 226, 78, 10);
 	},
 };

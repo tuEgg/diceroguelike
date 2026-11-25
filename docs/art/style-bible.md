@@ -24,7 +24,7 @@ Characters and creatures may add **skin and fur tones, plus up to two accent col
 
 ## Drawing rules
 
-1. **One outline.** Ink, one weight per asset class: icons 14 units on a 256 canvas (about 2.6 px at 48 px); characters about 3% of their height. Rounded joins and caps.
+1. **One outline.** Ink, one weight per asset class: icons 11 units on a 256 canvas (about 2 px at 48 px; 14 ate small shapes); characters about 3% of their height. Rounded joins and caps.
 2. **Flat colour plus one shadow tone** (the fill mixed 28% toward ink), on the bottom right. At most one highlight, in paper light, top left. No gradients, no glow, no airbrushing.
 3. **Light from the top left.**
 4. **Sits on the table.** Icons get a flat contact shadow (ink at 28%) under them. Creatures stand on a flat ellipse shadow.
@@ -54,3 +54,7 @@ Characters and creatures may add **skin and fur tones, plus up to two accent col
 ## Golden set (to fill)
 
 The approved pieces new work is compared with. Currently: the ten icons from the first test batch (`tools/art/out/icons/`) once approved, plus the enemy pieces you pick from the first Midjourney round. Keep them in `docs/art/golden/`.
+
+## Cores
+
+Each core is a faceted geometric block with its own outline (hexagon, octagon, diamond, bell, dome, triangle, square, pentagon, tall slab, heptagon, star), lit from the top left, with brass weights set on the side the dice favour, like lead drilled into a die. Blue-grey for neutral cores, teal for alignment ones. Source: `tools/art/cores.js`.

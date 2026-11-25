@@ -4,20 +4,21 @@ const fs = require('fs');
 const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');
 const { Kit, P } = require('./kit');
-const icons = require('./icons');
+const icons = Object.assign({}, require('./icons'), require('./cores'));
 
 const out = path.join(__dirname, 'out');
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 const render = (svg, w) => new Resvg(svg, { fitTo: { mode: 'width', value: w }, font: { loadSystemFonts: true } }).render().asPng();
 
-const names = Object.keys(icons);
+const allNames = Object.keys(icons);
 const draw = (name, sil = false) => { const k = new Kit(sil); icons[name](k); return k; };
-for (const n of names) {
+for (const n of allNames) {
 	const k = draw(n);
 	fs.writeFileSync(path.join(out, 'icons', n + '.svg'), k.svg());
 	fs.writeFileSync(path.join(out, 'icons', n + '.png'), render(k.svg(), 256));
 }
 
+function sheet(names, file) {
 const cols = 6, cw = 250, ch = 400, pad = 20;
 const rows = Math.ceil(names.length / cols);
 const W = cols * cw + pad * 2, H = rows * ch + pad * 2 + 20;
@@ -36,5 +37,8 @@ names.forEach((n, i) => {
 	s += `<text x="${x + 208}" y="${y + 336}" font-size="12" font-family="sans-serif" text-anchor="middle" fill="${P.ink_soft}">dark</text>`;
 });
 s += '</svg>';
-fs.writeFileSync(path.join(out, 'contact.png'), render(s, W));
-console.log(names.length + ' icons -> ' + out);
+fs.writeFileSync(path.join(out, file), render(s, W));
+}
+sheet(allNames.filter(n => !n.startsWith('core_')), 'contact.png');
+sheet(allNames.filter(n => n.startsWith('core_')), 'cores.png');
+console.log(allNames.length + ' icons -> ' + out);
