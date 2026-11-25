@@ -83,7 +83,7 @@ class Kit {
 	glint(d, w = 8) { return this.mark(d, w, P.paper_hi); }
 	// the small soft-edged flat shadow under it, so it sits on the table
 	ground(cx = 128, cy = 224, rx = 70, ry = 12) {
-		if (this.sil) return this;
+		if (this.sil || this.noGround) return this; // (sprites for held tools are exported without it)
 		this.parts.unshift(`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${P.ink}" opacity="0.28"/>`);
 		return this;
 	}

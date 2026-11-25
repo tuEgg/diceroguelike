@@ -58,11 +58,20 @@ module.exports = {
 		k.mark('M110,152 L110,174 M146,152 L146,174', 6, P.paper_shade);
 		k.ground(128, 494, 54, 9);
 	},
-	wb_drill(k) { // a hand-crank brace drill: knob on top, U crank, chuck, spiral bit pointing down
+	wb_drill(k) { drill(k, 0); },
+	wb_cutters(k) { cutters(k, 17.5); },
+	wb_cutters_closed(k) { cutters(k, 3); }, // the blades shut (frame 2 of sScissors)
+	wb_bin(k) { bin(k, false); },
+	wb_bin_full(k) { bin(k, true); },
+};
+Object.defineProperty(module.exports, 'drill_phase', { value: drill, enumerable: false });
+Object.defineProperty(module.exports, 'cutters_angle', { value: cutters, enumerable: false });
+
+function drill(k, dy = 0) { // a hand-crank brace drill: knob on top, U crank, chuck, spiral bit pointing down (dy slides the flutes)
 		k.tall(512);
 		// bit first, so the chuck sits over its shank
 		k.poly([[108, 380], [148, 380], [128, 490]], P.steel);
-		k.mark('M112,404 L142,418 M117,434 L138,444 M122,460 L134,466', 8, P.ink_soft);
+		k.mark(`M112,${404 + dy} L142,${418 + dy} M117,${434 + dy} L138,${444 + dy} M122,${460 + dy} L134,${466 + dy}`, 8, P.ink_soft);
 		k.glint('M118,386 L123,430', 7);
 		k.line('M128,90 L128,310', P.steel, 26);
 		// the crank: a U that swings out to the left, a wooden grip on its far arm
@@ -80,8 +89,9 @@ module.exports = {
 		k.glint('M92,336 L92,376', 8);
 		k.rect(112, 388, 32, 12, 4, iron);
 		k.ground(128, 494, 52, 9);
-	},
-	wb_cutters(k) { // shears with the blades up in a V, ring handles at the bottom, a brass rivet where they cross
+}
+
+function cutters(k, ang) { // shears with the blades up in a V, ring handles at the bottom, a brass rivet where they cross
 		k.tall(512);
 		const half_ = (a, sign) => {
 			const t = `rotate(${a} 128 300)`;
@@ -92,13 +102,10 @@ module.exports = {
 			k.mark('M114,310 L142,310 M114,334 L142,334 M114,358 L142,358', 6, P.ink_soft, { transform: t });
 			k.path(ring(128, 444, 34, 16), P.attack, { transform: t, evenodd: true });
 		};
-		half_(-17.5);
-		half_(17.5);
+		half_(-ang);
+		half_(ang);
 		k.circle(128, 300, 22, P.brass);
 		k.mark('M120,294 L134,306', 7, P.ink_soft);
 		k.glint('M117,291 L123,288', 7);
 		k.ground(128, 488, 96, 10);
-	},
-	wb_bin(k) { bin(k, false); },
-	wb_bin_full(k) { bin(k, true); },
-};
+}
