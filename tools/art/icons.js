@@ -26,9 +26,9 @@ module.exports = {
 	rope_of_repair(k) { // one rope in a figure of 8 (the right loop over the left at the crossing), with a green patch
 		const d1 = 'M128,118 C128,66 56,62 56,118 C56,174 128,170 128,118';
 		const d2 = 'M128,118 C128,66 200,62 200,118 C200,174 128,170 128,118';
-		const twist = d => { if (!k.sil) k.raw(`<path d="${d}" fill="none" stroke="${P.ink_soft}" stroke-width="26" stroke-dasharray="3 15" stroke-linecap="butt"/>`); };
-		k.line(d1, P.rope, 28); twist(d1);
-		k.line(d2, P.rope, 28); twist(d2);
+		const twist = d => { if (!k.sil) k.raw(`<path d="${d}" fill="none" stroke="${P.ink_soft}" stroke-width="20" stroke-dasharray="3 14" stroke-linecap="butt"/>`); };
+		k.line(d1, P.rope, 20); twist(d1);
+		k.line(d2, P.rope, 20); twist(d2);
 		k.circle(192, 186, 30, P.heal);
 		k.mark('M192,170 L192,202 M176,186 L208,186', 11, P.paper_hi);
 		k.ground(128, 226, 84, 11);

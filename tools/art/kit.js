@@ -50,8 +50,8 @@ class Kit {
 	// a thick stroke with an ink outline (cords, magnet arms, handles); no shadow
 	line(d, color, w = 24, o = {}) {
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
-		if (this.sil) { this.parts.push(`<path d="${d}"${tr} fill="none" stroke="#000" stroke-width="${w + OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/>`); return this; }
-		this.parts.push(`<g${tr}><path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w + OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+		if (this.sil) { this.parts.push(`<path d="${d}"${tr} fill="none" stroke="#000" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/>`); return this; }
+		this.parts.push(`<g${tr}><path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
 		return this;
 	}
 	// a thin ink mark (ribs, glints, contour lines): no outline

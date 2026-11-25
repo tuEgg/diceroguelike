@@ -47,7 +47,7 @@ module.exports = {
 	core_tower(k) { const p = [[88, 30], [168, 30], [182, 46], [182, 200], [168, 214], [88, 214], [74, 200], [74, 46]]; gem(k, p, TEAL, [at(p, 2, 16), at(p, 6, 16)]); k.ground(128, 226, 60, 10); },
 	core_lodestone(k) {
 		gem(k, rp(7, 84, 84, -90), TEAL);
-		k.line('M100,88 L100,126 A28,28 0 0 0 156,126 L156,88', P.attack, 18);
+		k.line('M100,88 L100,126 A28,28 0 0 0 156,126 L156,88', P.attack, 14);
 		k.rect(90, 74, 20, 18, 3, P.paper_hi, { shade: false });
 		k.rect(146, 74, 20, 18, 3, P.paper_hi, { shade: false });
 		k.ground(128, 214, 76, 10);
