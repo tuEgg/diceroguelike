@@ -450,6 +450,7 @@ for (var i = 0; i < aq_list_size; i++) {
 			
 			// multitype dice blend their types' colours, like they do everywhere else
 			if (string_pos(" ", die_struct.possible_type) > 0) _col = die_colours(die_struct.possible_type); // multitype: split diagonally
+			if (die_is_junk(die_struct)) _col = make_color_rgb(135, 135, 140);
 
 	        draw_set_alpha(1.0);
 
@@ -933,7 +934,9 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		var block_y = e_bar_y + 10; // on the bar's right end
 		var block_radius = 30;
 		draw_set_color(c_blue);
-		draw_sprite_ext(sIntentIcons, 1, block_x, block_y, bar_scale * 1.25, bar_scale * 1.25, 0, global.color_block, 1.0);
+		// one solid shield drawn in code (the sprite has a second outline inside)
+		ui_glyph("BLK", block_x, block_y, 68 * bar_scale * 1.25, c_black, enemy.alpha);
+		ui_glyph("BLK", block_x, block_y, 62 * bar_scale * 1.25, global.color_block, enemy.alpha);
 		draw_set_color(c_white);
 		draw_set_alpha(enemy.alpha);
 		draw_set_halign(fa_center);
@@ -1009,7 +1012,8 @@ if (player_block_amount > 0) {
 	var block_y = p_bar_y + 10; // on the bar's right end
 	var block_radius = 30;
 	draw_set_color(c_blue);
-	draw_sprite_ext(sIntentIcons, 1, block_x, block_y, 1, 1, 0, global.color_block, 1.0);
+	ui_glyph("BLK", block_x, block_y, 68, c_black);
+	ui_glyph("BLK", block_x, block_y, 62, global.color_block);
 	draw_set_color(c_white);
 	draw_set_alpha(1.0);
 	draw_set_halign(fa_center);
@@ -1223,7 +1227,9 @@ if (show_rewards) {
 				}
 				var _ic_locked = (rewards_consumables_locked == r);
 				// locked away by the first pick: it burns (F183, Jared 2026-11-21), then is gone
-				if (_ic_locked) {
+				// the same when the picks are used up: whatever was left unpicked burns too
+				var _ic_lost = _ic_locked || (reward_item_picks > 1 && rewards_consumables_second_taken && !consumable.taken && r != rewards_consumables_first_taken);
+				if (_ic_lost) {
 					if (reward_item_burn[r] < 0) {
 						reward_item_burn[r] = 0;
 						particle_emit_later(_ic_cx, _ic_cy, "burst", make_color_rgb(255, 150, 50), 8); // it catches
@@ -1455,20 +1461,28 @@ if (!show_rewards && combat_is_bounty_fight()) {
 		case "condition_potion": _rule = "Contract: no potions"; break;
 		case "condition_intel": _rule = "Contract: no ink after turn 1"; break;
 	}
-	var _line = _rule + "   " + _st.text;
+	// the rule on the first line, the live counter lighter on the second
+	var _line = _rule;
 	draw_set_font(ftDefault);
 	var _lw = string_width(_line) + 48;
+	draw_set_font(font_tip());
+	_lw = max(_lw, string_width(_st.text) + 48);
+	draw_set_font(ftDefault);
 	var _pl = 0.5 + 0.5 * sin(current_time / 140);
 	var _fill = (_st.level == 2) ? make_color_rgb(180, 90, 80) : ((_st.level == 1) ? merge_colour(global.ui_col.paper_hi, make_color_rgb(235, 180, 90), 0.4 + 0.4 * _pl) : global.ui_col.paper_hi);
-	ui_paper(_bx - _lw / 2, _byy - 24, _bx + _lw / 2, _byy + 24, 23, _fill);
+	ui_paper(_bx - _lw / 2, _byy - 24, _bx + _lw / 2, _byy + 38, 23, _fill);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_color((_st.level == 2) ? c_white : global.ui_col.ink);
-	draw_text(_bx, _byy + 1, _line);
+	draw_text(_bx, _byy - 6, _line);
+	draw_set_font(font_tip());
+	draw_set_color((_st.level == 2) ? make_color_rgb(240, 215, 210) : merge_colour(global.ui_col.ink, _fill, 0.5));
+	draw_text(_bx, _byy + 19, _st.text);
+	draw_set_font(ftDefault);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 	draw_set_color(c_white);
-	if (mouse_hovering(_bx, _byy, _lw, 48, true)) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Bounty: " + string(oRunManager.active_bounty.enemy_name), (_st.level == 2) ? "The rule was broken: no bounty rewards this time." : ((_st.level == 1) ? "At the limit: one more and the contract breaks." : "Keep this rule until the fight is won to collect the rewards."));
+	if (mouse_hovering(_bx, _byy + 7, _lw, 62, true)) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Bounty: " + string(oRunManager.active_bounty.enemy_name), (_st.level == 2) ? "The rule was broken: no bounty rewards this time." : ((_st.level == 1) ? "At the limit: one more and the contract breaks." : "Keep this rule until the fight is won to collect the rewards."));
 }
 
 tutorial_draw();

@@ -2,7 +2,7 @@ if (room == rmBounty) {
 	var gui_w = display_get_gui_width();
 	var gui_h = display_get_gui_height();
 
-	if mouse_check_button_pressed(mb_right) {
+	if (mouse_check_button_pressed(mb_right) && !global.map_peek) {
 		oRunManager.active_bounty = undefined;
 		bounty_selected = -1;
 	}

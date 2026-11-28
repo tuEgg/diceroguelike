@@ -618,9 +618,19 @@ function buff_icon_draw(_x, _y, _inst, _list, _is_player) {
 	var _t = buff_icon_text(_inst);
 	if (_t.text != "") {
 		draw_set_font(ftDefault);
-		draw_set_halign(fa_center);
 		draw_set_valign(fa_middle);
-		draw_outline_text(_t.text, c_black, _t.col, 2, _x + _w, _y + _h / 1.2, 1, 1, 0);
+		// small, tucked over the icon's bottom right corner; a "+"/"-" sign sits tight against its digits
+		var _ns = 0.72;
+		var _sign = string_char_at(_t.text, 1);
+		var _has_sign = (_sign == "+" || _sign == "-");
+		var _digits = _has_sign ? string_delete(_t.text, 1, 1) : _t.text;
+		var _sw = _has_sign ? (string_width(_sign) - 3) * _ns : 0;
+		var _dw = string_width(_digits) * _ns;
+		var _tx = _x + _w * 0.9 - (_sw + _dw) / 2, _ty = _y + _h * 0.88;
+		draw_set_halign(fa_left);
+		if (_has_sign) draw_outline_text(_sign, c_black, _t.col, 2, _tx, _ty, _ns, 1, 0);
+		draw_outline_text(_digits, c_black, _t.col, 2, _tx + _sw, _ty, _ns, 1, 0);
+		draw_set_halign(fa_center);
 	}
 	if (mouse_hovering(_x, _y, _w, _h, false)) {
 		queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _inst.template.name, buff_tooltip_text(_inst, _list), undefined, 0, undefined);

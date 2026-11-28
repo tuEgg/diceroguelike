@@ -36,11 +36,10 @@ function a2_clam_pay(_owner, _inst) {
 }
 
 /// @func a2_aloft_ground(_e, _inst)
-/// @desc Aloft: the third hit brings it down. It is stunned (next turn if it already acted) and takes full damage until it
-///       has acted twice more (the stunned turn, then its real one).
+/// @desc Aloft: the fourth hit of a turn brings it down. It is stunned (next turn if it already acted) and takes full damage
+///       for the rest of the turn.
 function a2_aloft_ground(_e, _inst) {
 	_inst.state.grounded = true;
-	_inst.state.wait = 2;
 	float_text(_e.pos_x, _e.pos_y - 160, "Grounded", c_white);
 	if (!a2_stun_safe(_e)) _inst.state.stun_next = true;
 }
@@ -211,13 +210,13 @@ function define_act_two_rules() {
 		]
 	};
 
-	// Albatross: half damage from each hit, and three hits bring it down. The white number is hits left.
+	// Albatross: half damage from each hit, and four hits in one turn bring it down. The white number is hits left.
 	a2_passive_aloft = {
 		_id: "a2_aloft",
 		name: "Aloft",
 		duration: 1,
-		amount: 3,
-		desc: "Takes half damage from each hit. Three hits knock it down.",
+		amount: 4,
+		desc: "Takes half damage from each hit. Four hits in a turn knock it down.",
 		icon_index: 12,
 		debuff: false,
 		color: make_colour_rgb(170, 210, 235),
@@ -237,27 +236,17 @@ function define_act_two_rules() {
 				}
 			},
 			{
-				// a knock-down that came after it had acted is stunned at the start of the next turn
+				// a knock-down that came after it had acted is stunned at the start of the next turn; the hit count and
+				// the grounded state reset every turn, so the hits must land within one turn
 				trigger: "on_turn_start",
 				modify: function(_ctx) {
-					if (!is_struct(_ctx.owner) || !a2_state_flag(_ctx.debuff.state, "stun_next")) return;
-					_ctx.debuff.state.stun_next = false;
-					a2_stun_safe(_ctx.owner);
-				}
-			},
-			{
-				// it flies again when it next acts (the stunned turn does not count)
-				trigger: "on_enemy_turn_start",
-				modify: function(_ctx) {
-					var _o = _ctx.owner;
-					if (!is_struct(_o) || _ctx.stunned_enemy != _o || _o.turn_done || _o.dead) return;
-					if (!a2_state_flag(_ctx.debuff.state, "grounded")) return;
-					_ctx.debuff.state.wait -= 1;
-					if (_ctx.debuff.state.wait <= 0) {
-						_ctx.debuff.state.grounded = false;
-						_ctx.debuff.amount = 3;
-						float_text(_o.pos_x, _o.pos_y - 160, "Aloft", c_white);
+					if (!is_struct(_ctx.owner)) return;
+					if (a2_state_flag(_ctx.debuff.state, "stun_next")) {
+						_ctx.debuff.state.stun_next = false;
+						a2_stun_safe(_ctx.owner);
 					}
+					_ctx.debuff.state.grounded = false;
+					_ctx.debuff.amount = 4;
 				}
 			}
 		]

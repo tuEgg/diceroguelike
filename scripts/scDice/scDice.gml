@@ -2525,6 +2525,7 @@ function die_rot_y(_y, _px, _py, _angle) { return _y - _px * dsin(_angle) + _py 
 ///       _die (its struct, optional): a non-starter gets a ring in its rarity colour, and a few dice their signature
 ///       look (die_look). Pass it wherever a real die is drawn.
 function draw_die(_x, _y, _r, _sides, _face, _col, _angle = 0, _alpha = 1, _die = undefined) {
+	if (die_is_junk(_die)) _col = make_color_rgb(135, 135, 140); // junk is grey, not the white of a neutral die
 	// in a fight a die that effects have made bigger (Unholy die and the like) is drawn as its new size (Jared, 2026-11-28)
 	if (is_struct(_die) && variable_struct_exists(_die, "dice_value") && _sides == _die.dice_value && _sides >= 3 && room == rmCombat && instance_exists(oCombat)) {
 		_sides = die_shown_sides(_die, get_dice_output(_die, -1, -1, true, "player"));

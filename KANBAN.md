@@ -34,6 +34,7 @@
 | 59: playtest feedback 6 (2026-11-28) | F325-F333 | `dev` | **Not yet play-tested.** Crow's Nest gives ink at once, Sticky stays a turn when it claims a slot, Lodestone steeper, take-back clack, the quartermaster at chapters 2 and 3 (heals to full), attack+block icons in the queue, debuff boxes beside the intent tooltip, grown dice drawn at their new size, one workbench note. Glyph icons: F334. |
 | 61: Jared's feedback 7 (2026-11-28): shell, permanent Might and Balance, alignment dice, no chapter scaling, drill grip | F337-F341 | `dev` | **Not yet play-tested.** Turtle Shell is a white 20 that breaks; Might and Balance always last the fight (provisional rebalance, to discuss); the alignment dice only move it on their extreme face; chapter scaling is gone and Act 2 numbers are hard-coded; the drill is held at its handle. |
 | 62: v0.4 enemy pass: new mechanics, Act 1 Bosun, Act 2 and Act 3 casts, Pirate King, Mist/Tide/Bargain, boss preview, debug tools | F342-F350 | `dev` | **Not yet play-tested; nothing has been compiled.** Conch shell reworked (one layer), the Bosun and Brawler, 8 new Act 2 enemies and retrofits, 18 Act 3 regulars, 3 Act 3 elites and a three-bar Pirate King. Chapter 3 is Act 3 only. Use F1 > Fight and F1 > Chapter to test everything. |
+| 63: Playtest feedback 8 (2026-11-28): map peek everywhere, junk dice, Aloft, reward burn, slot names, chapter start | F353-F362, B-chapter-start | `dev` | **Not yet play-tested.** The chapter-1 to chapter-2 soft-lock (empty spread, invisible quartermaster offer) is NOT solved: the cause could not be found by reading. Press O on the map to see the book's state, and send me the numbers when it happens. |
 | 60: v0.4 Act 2 enemies + workbench drill grip | F335, F336 | `dev` | **Not yet play-tested.** The Smugglers' Reach: 10 regulars, 3 elites and a boss for chapter 2 (Act 1 art as placeholders); chapter 2 draws only from them. The drill is held by its handle with its note beside it. |
 | 58: art pass wired in (2026-11-25) | F321-F324 | `dev` | **Not yet play-tested; GameMaker needs reopening.** New code-drawn icons for every keepsake, core, potion and tool; big workbench tools with a closed-cutters frame; the Bin as a sprite. |
 | 56: keepsake changes (Jared, 2026-11-24) | F316-F327 | `dev` | **Not yet play-tested.** Twelve keepsakes reworked (see docs/keepsakes.md). |
@@ -293,6 +294,17 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 
 - F351 (later) Show the chapter's boss at the start of each chapter and name the chapter after the boss (a simple boss page is in batch 62; the naming and a fuller preview wait).
 - F352 (later) Real art for the v0.4 cast (docs/art/enemy-pipeline.md); every new enemy is a tinted, resized Act 1 frame for now, and the new buffs reuse icon frames.
+- F353 Map icon (top right): in every room except the map and the main menu it opens a view-only peek at the map; click again to close. It never leaves the room, so nothing can be skipped or rerolled.
+- F354 Block shows one shield with its number (no shield inside a shield). Buff and debuff numbers are smaller and tucked closer; the + and - sit tight against the digit.
+- F355 With the Captain's Logbook the ink pips under the inkwell are 5 rows of 4 (one row = one rewrite); without it, as before. The contract banner shows the rule on line 1 and the counter ("Most dice in a slot: 0/3") on line 2 in a lighter font.
+- F356 Slot move names come from the total faces in the slot (2d6 = 3d4 = 1d12), and every slot has a name, however big (five d12 reads as the top tier).
+- F357 Keepsakes in the event room draw above the event box (if they still don't, say so).
+- F358 Alignment fight rewards: the Holy die is always first, the Unholy die second. After your second item pick (chapter 3), the card you didn't take burns away.
+- F359 Aloft (Albatross): it needs 4 hits in one turn to knock it down, and resets every turn.
+- F360 Seaweed and Embers are grey and dissolve when played (the play is spent, the die never sits in the slot). Check the hand count after playing one.
+- F361 Chapter 2 and 3: the first stop of every page is a combat (elite pity can still override in about 1 draft in 10, and chapter 2 and 3 may now have too few shops and events: say if the mix feels off). The boss preview shows after the quartermaster's offer; a reload at the chapter break shows both again.
+- F362 F1 > O on the map shows world_state, boss_preview, book_open_scale, pages_alpha, chapter_end_alpha, new_run_offering, ui_layer: for the chapter-start soft-lock.
+- F363 (art) Midjourney prompts for every enemy are in docs/art/enemy-prompts-act1-2.md (42) and docs/art/enemy-prompts-act3.md (27), batched per docs/art/enemy-pipeline.md.
 
 - F139 Giant Conch (parked by Jared, 2026-11-19; the summon intent icon is done): its echo attack uses the normal attack icon, no separate normal attack, less damage reduction (discuss numbers).
 - F151 (alignment cores done, batch 20) Cores beyond weighted/loaded: every core should be worth taking (no reason to take weighted or loaded otherwise). Alignment cores (chaotic rolls the lower your alignment, central rolls the higher).
@@ -354,6 +366,10 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - Q7 Resolution targets: settled by B83 (batch 12): the game is laid out at 1920x1080 and scaled to any 16:9 window, so new resolutions only need adding to the list.
 - Q16, Q17: see FEATURES, "From the 2026-11-22 playtest".
 - Q8 Between pages: answered by the strait and buoy (F112, F125, F126): the spread ends in sea stops on the map.
+- Q18 Alignment through the chapters (2026-11-28 playtest): the alignment fight (Elizabeak and Bill) is the same in every chapter, and the Act 2/3 casts were built without it. Does each act get its own alignment fight (a Reach pair, an Edge pair)? Should the alignment dice and alignment-reading enemies (Sea's Judge, Weathervane) scale with the chapter? How fast should alignment move per chapter, and what does a chapter 3 player at an extreme alignment get?
+- Q19 Solving within a turn (2026-11-28 playtest): the game reads as 'combine small dice into a big number'; Slay the Spire asks you to find the best line through effects and possibilities in the hand. Dice show only their number when dealt. Would richer dice art and a line of info on each die (type, keyword, effect) create real choices? Discuss before building. Related idea parked: moves that change when dice combine in a slot (2 Block dice and an Attack die make a different move), replacing the +1 slot bonus.
+- Q20 Inverse cores (2026-11-28 idea, fits the stowaway dice): cores that make a die roll its low faces more but give a second effect (a 'broken' core: rolls 1 more often, +2 coins whenever the die is drawn). Pick a family and effects.
+- Q21 Dead Weight (2026-11-28 idea): a junk die that stays in its slot instead of dissolving, forces you to play it, and gives -3. Decide whether an enemy move should add one.
 
 ## 📌 DECISIONS
 - 2026-11-28 **Roadmap:** v0.4 = the art pass and more content; then look at meta progression for v0.5 or v0.6. Marketing and Steam page timing are in docs/marketing/plan.md (a Steam page after v0.4, no heavy devlog).

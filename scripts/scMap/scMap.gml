@@ -92,8 +92,8 @@ function generate_pages() {
 		repeat (_page.num_nodes) {
 			var _tpl = pool_draw(_page);
 			var _took = pool_drew; // false: the pool was empty, so this stop holds no token
-			// the first stop of a run is always a fight
-			if (oWorldManager.nodes_cleared == 0 && ds_list_size(_page.nodes) == 0 && _tpl.type != NODE_TYPE.COMBAT) {
+			// the first stop of a run is always a fight, and from chapter 2 every page opens with a combat (2026-11-28)
+			if ((oWorldManager.nodes_cleared == 0 || chapter >= 2) && ds_list_size(_page.nodes) == 0 && _tpl.type != NODE_TYPE.COMBAT) {
 				if (_took) pool_give_back(_tpl.type);
 				_took = pool_take(NODE_TYPE.COMBAT);
 				_tpl = node_combat;
@@ -232,21 +232,26 @@ function pages_elite_pity() {
 		var _pg = pages_shown[| p];
 		for (var n = 0; n < ds_list_size(_pg.nodes); n++) if (_pg.nodes[| n].type == NODE_TYPE.ELITE) { _with++; break; }
 	}
-	for (var p = 0; p < ds_list_size(pages_shown) && _with < 2; p++) {
-		var _pg = pages_shown[| p];
-		var _has = false;
-		for (var n = 0; n < ds_list_size(_pg.nodes); n++) if (_pg.nodes[| n].type == NODE_TYPE.ELITE) _has = true;
-		if (_has) continue;
-		var _at = -1;
-		for (var n = 0; n < ds_list_size(_pg.nodes) && _at == -1; n++) if (!node_is_fight(_pg.nodes[| n]) && _pg.nodes[| n].type != NODE_TYPE.TREASURE) _at = n;
-		for (var n = 0; n < ds_list_size(_pg.nodes) && _at == -1; n++) if (_pg.nodes[| n].type == NODE_TYPE.COMBAT) _at = n;
-		if (_at == -1) continue;
-		var _old = _pg.nodes[| _at];
-		pool_give_back(variable_struct_exists(_old, "pool_type") ? _old.pool_type : _old.type);
-		var _e = clone_node_static(node_elite);
-		_e.pool_type = pool_take(NODE_TYPE.ELITE) ? NODE_TYPE.ELITE : -1; // an empty elite pool still gives one: the pity wins
-		_pg.nodes[| _at] = _e;
-		_with++;
+	// from chapter 2 a page's first stop stays a combat (generate_pages), so the first pass only looks at later stops; a
+	// second pass lets a one-stop page's combat become the elite if the pity still isn't met (the pity wins)
+	for (var _pass = 0; _pass < 2 && _with < 2; _pass++) {
+		var _from = (chapter >= 2 && _pass == 0) ? 1 : 0;
+		for (var p = 0; p < ds_list_size(pages_shown) && _with < 2; p++) {
+			var _pg = pages_shown[| p];
+			var _has = false;
+			for (var n = 0; n < ds_list_size(_pg.nodes); n++) if (_pg.nodes[| n].type == NODE_TYPE.ELITE) _has = true;
+			if (_has) continue;
+			var _at = -1;
+			for (var n = _from; n < ds_list_size(_pg.nodes) && _at == -1; n++) if (!node_is_fight(_pg.nodes[| n]) && _pg.nodes[| n].type != NODE_TYPE.TREASURE) _at = n;
+			for (var n = _from; n < ds_list_size(_pg.nodes) && _at == -1; n++) if (_pg.nodes[| n].type == NODE_TYPE.COMBAT) _at = n;
+			if (_at == -1) continue;
+			var _old = _pg.nodes[| _at];
+			pool_give_back(variable_struct_exists(_old, "pool_type") ? _old.pool_type : _old.type);
+			var _e = clone_node_static(node_elite);
+			_e.pool_type = pool_take(NODE_TYPE.ELITE) ? NODE_TYPE.ELITE : -1; // an empty elite pool still gives one: the pity wins
+			_pg.nodes[| _at] = _e;
+			_with++;
+		}
 	}
 }
 

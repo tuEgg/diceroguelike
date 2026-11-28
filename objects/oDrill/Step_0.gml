@@ -40,7 +40,7 @@ var gui_h = display_get_gui_height();
 var mx = device_mouse_x(0);
 var my = device_mouse_y(0);
 
-var hovered = position_meeting(mx, my, self);
+var hovered = position_meeting(mx, my, self) && !global.map_peek; // not under the map view
 
 if (hovered && !is_dragging) {
 	queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "The Drill", "Drill a new core into a die.", undefined, 0, undefined);

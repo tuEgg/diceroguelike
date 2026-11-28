@@ -128,7 +128,7 @@ Archetypes are from `analysis-archetypes.md`: **Ink** (full ink), **Might** (inf
 |---|---|---|---|---|
 | Scaling clock (Cultist, Byrdonis, Orb Walker) | Permanent Might each turn | Fortress, slow Ink | Heavy, Burst, Valleys | Low. Universal pressure; StS gives a free first turn (Ritual turn) |
 | Punish a play type (Nob, Chosen, Awakened One, Test Subject) | **Grudge**: Might per Block die played | Fortress | Heavy, Might, Burst | High vs one build. StS keeps it on optional elites, and the punished card type is still playable |
-| Flying / Slippery (Byrd, Vantom) | **Aloft**: halves each die; 3 hits ground it | Heavy, Tall | Coins, Wide | Medium. Grounding is a stun plus full damage, so tall decks get a window |
+| Flying / Slippery (Byrd, Vantom) | **Aloft**: halves each die; 4 hits in a turn ground it | Heavy, Tall | Coins, Wide | Medium. Grounding is a stun plus full damage, so tall decks get a window |
 | Reactive Block (Louse, Snake Plant, Gardener) | **Clam**: Block on the first hit each turn | Coins, Wide | Heavy (lead with the big die) | Low. It's an ordering puzzle |
 | Thorns (Spiker, Guardian Sharp Hide) | **Spines** that grow | Coins, Wide | Heavy, Fortress (Block soaks thorns) | Medium. Keep the damage per hit small and visible |
 | Status cards (Slimed, Dazed, Wound, Burn) | **Junk dice** in your bag for the fight | Might (thin bag clogs), Coins (hand spots) | Ink (redraw), Cycle, big bags | Medium. StS's junk can be exhausted or played away; ours should go overboard when played |
@@ -202,7 +202,7 @@ Retrofits are cheaper than new enemies (no new art), and the Reach is already bu
 - **Rule:** junk always leaves at fight end, the same as Overboard. Never a run curse (see section 5).
 
 **3. Aloft. A new regular: the Albatross** (HP 32, a pair in some encounters).
-- "Aloft: Takes half damage from each die. Three hits knock it down." Knocked down: stunned 1 turn, full damage, Aloft returns when it acts again.
+- "Aloft: Takes half damage from each die. Four hits in a turn knock it down." Knocked down: stunned 1 turn, full damage, Aloft returns when it acts again.
 - **Dive** `2d4+3` ATK, **Ride the Wind** `1d4+3` BLK.
 - **Shines:** Coins, Wide. **Struggles:** Heavy, Tall. The out for tall decks is any three dice, including coins, then the big die on the grounded turn.
 

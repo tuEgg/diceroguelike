@@ -348,6 +348,19 @@ function debug_value_text(_value) {
 function debug_enemy_overlay_draw() {
 	var dbg = global.dbg;
 	if (!dbg.overlay) exit;
+	// on the map the same key shows the book's state (for the chapter-start soft-lock, 2026-11-28)
+	if (room == rmMap && instance_exists(oWorldManager) && instance_exists(oRunManager)) {
+		draw_set_font(ftTiny);
+		draw_set_halign(fa_left);
+		draw_set_valign(fa_top);
+		draw_set_color(c_yellow);
+		var _w = oWorldManager;
+		draw_text(20, 120, "world_state " + string(_w.world_state) + "  chapter " + string(_w.chapter) + "  boss_preview " + string(_w.boss_preview)
+			+ "\nbook_open_scale " + string(_w.book_open_scale) + "  pages_alpha " + string(_w.pages_alpha) + "  chapter_end_alpha " + string(_w.chapter_end_alpha)
+			+ "\nnew_run_offering " + string(oRunManager.new_run_offering) + "  ui_layer " + string(global.ui_layer) + "  input_disabled " + string(global.all_input_disabled));
+		draw_set_color(c_white);
+		exit;
+	}
 	if (room != rmCombat || !instance_exists(oCombat)) exit;
 	if (!ds_safe_exists(oCombat.room_enemies, ds_type_list)) exit;
 

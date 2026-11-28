@@ -2462,12 +2462,12 @@ function draw_action_type_icon(_type, _x, _y, _scale, _alpha = 1) {
 }
 
 /// @func map_peek_draw()
-/// @desc The map shown over a fight, to look at (the top bar's map icon sets global.map_peek): the book is drawn by
+/// @desc The map shown over any room but the map, to look at (the top bar's map icon sets global.map_peek): the book is drawn by
 ///       oWorldManager's own Draw GUI event, performed here with peek_now on. The layer is POPUP, so nothing on the map (or
 ///       under it) answers the mouse; only Close and Escape do.
 function map_peek_draw() {
 	if (!global.map_peek) return;
-	if (room != rmCombat || !instance_exists(oWorldManager)) { global.map_peek = false; return; }
+	if (room == rmMap || room == rmMainMenu || !instance_exists(oWorldManager)) { global.map_peek = false; return; }
 	// the voyage ended or you fell: the summary holds the layer now, leave it alone
 	if (oRunManager.run_over != undefined || (instance_exists(oCombat) && oCombat.state == CombatState.PLAYER_DEAD)) { global.map_peek = false; return; }
 	// the fight was won with the map open: close it, the rewards need the layer
@@ -2938,7 +2938,7 @@ function die_shown_sides(_d, _out) {
 ///       _rule false: no rule (a reward card, whose die sits on the paper's top edge instead); _kw_scale: keyword icon size.
 function card_hero_draw(_d, _out, _x1, _x2, _y1, _dy, _r, _alpha, _interactive, _layer, _rule = true, _kw_scale = 0.9) {
 	var _cx = (_x1 + _x2) / 2;
-	var _cols = die_colours(_d.possible_type);
+	var _cols = die_is_junk(_d) ? [make_color_rgb(135, 135, 140)] : die_colours(_d.possible_type);
 	draw_set_alpha(_alpha);
 	if (_rule) {
 		draw_set_color(global.ui_col.ink);
@@ -3304,7 +3304,7 @@ function offering_bag_icon(_d, _x, _y, _ink) {
 	var _hover = mouse_hovering(_x, _y, 36, 36, true, noone, noone, true, UI_LAYER.POPUP);
 	var _s = _hover ? 1.2 : 1;
 	draw_die_shape(_x, _y, 14 * _s, _d.dice_value, _hover ? c_white : _ink, 0, 1);
-	draw_die_shape(_x, _y, 11 * _s, _d.dice_value, die_colours(_d.possible_type), 0, 1);
+	draw_die_shape(_x, _y, 11 * _s, _d.dice_value, die_is_junk(_d) ? make_color_rgb(135, 135, 140) : die_colours(_d.possible_type), 0, 1);
 	if (_hover) queue_die_tip(_d, _x, _y - 18);
 }
 

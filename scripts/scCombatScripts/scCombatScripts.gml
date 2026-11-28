@@ -730,6 +730,15 @@ function apply_dice_to_slot(_die, _slot_i) {
 		_added.play_locked = die_has_effect_trigger(die.struct, "on_dice_played_to_slot");
 		_added.built_slot = false; // played into a slot, not building one
 		_added.revealed_turn = turn_count; // Mist: a die in a slot is face up, and stays so if it's taken back this turn
+
+		// junk dissolves as it lands (it is thrown overboard): it never sits in the slot, so it can't be taken back and the
+		// slot resolves without it. The play is still spent below, and its effects (none) fire from the hand die's struct.
+		if (die_is_junk(die.struct) && check.action == "add") {
+			ds_list_delete(slot.dice_list, ds_list_size(slot.dice_list) - 1);
+			var _jx = device_mouse_x_to_gui(0), _jy = device_mouse_y_to_gui(0);
+			particle_emit_later(_jx, _jy, "burst", make_color_rgb(150, 150, 155), 18);
+			float_text(_jx, _jy - 50, "Overboard", c_white);
+		}
 	}
 
     //-----------------------------------------
@@ -1297,6 +1306,12 @@ function win_fight() {
 			generate_dice_rewards(reward_dice_options, global.master_dice_list, 3 );
 		} else {
 			generate_dice_rewards(reward_dice_options, global.alignment_dice_list, 2 );
+			// the generator shuffles: keep Holy first, Unholy second every time
+			if (ds_list_size(reward_dice_options) == 2 && reward_dice_options[| 0].name == "Unholy die") {
+				var _first_alignment = reward_dice_options[| 0];
+				reward_dice_options[| 0] = reward_dice_options[| 1];
+				reward_dice_options[| 1] = _first_alignment;
+			}
 		}
 			
 		repeat(3 + all_enemies_spared) ds_list_add(reward_scale, 0.1);
@@ -1348,121 +1363,65 @@ function win_fight() {
 	}
 }
 
+/// @function slot_total_faces(_slot)
+/// @desc A slot's faces: every die's dice_value times dice_amount, summed (2d6 = 12, 3d4 = 12, 1d12 = 12).
+function slot_total_faces(_slot) {
+	var _faces = 0;
+	for (var i = 0; i < ds_list_size(_slot.dice_list); i++) {
+		var _d = _slot.dice_list[| i];
+		_faces += _d.dice_value * _d.dice_amount;
+	}
+	return _faces;
+}
+
+/// @function action_name_tier(_faces, _tiers)
+/// @desc The first name in _tiers ([[most faces, name], ...] in rising order) that _faces fits under; past the last tier it
+///       keeps the last name, so a huge slot is never left without one.
+function action_name_tier(_faces, _tiers) {
+	for (var i = 0; i < array_length(_tiers); i++) {
+		if (_faces <= _tiers[i][0]) return _tiers[i][1];
+	}
+	return _tiers[array_length(_tiers) - 1][1];
+}
+
 /// @function get_action_name(_slot, _num);
+/// @desc The move a slot plays, named from its action and its total faces (slot_total_faces), so 2d6, 3d4 and 1d12 share
+///       a tier. Every slot with dice gets a name; the top tier takes everything above it.
 function get_action_name(_slot, _num) {
-	var stats = get_slot_stats(_slot, _num);
 	var action_type = _slot.current_action_type;
-	var total_amount = stats.amount;
-	var highest_value = stats.highest_value;
-	
-	var label = "";
+	var _faces = slot_total_faces(_slot);
 	
 	switch (action_type) {
 		case "All":
-			label = "Empty";
-		break;
+			return "Empty";
 		
 		case "ATK":
-		    switch (highest_value) {
-		        case 4:
-		            switch (total_amount) {
-		                case 1: label = "Quick Slash"; break;
-		                case 2: label = "Twin Strike"; break;
-		                case 3: label = "Flurry\nof Blades"; break;
-		                case 4: label = "Master\nDuelist"; break;
-		                case 5: label = "Blade\nTornado"; break;
-		                case 6: label = "Death\nby a thousand\ncuts"; break;
-		            }
-		        break;
-        
-		        case 6:
-		            switch (total_amount) {
-		                case 1: label = "Pistol Shot"; break;
-		                case 2: label = "Double Tap"; break;
-		                case 3: label = "Volley Fire"; break;
-		                case 4: label = "Broadside\nBarrage"; break;
-		                case 5: label = "Cannon\nBombardment"; break;
-		                case 6: label = "Armada\nOnslaught"; break;
-		            }
-		        break;
-        
-		        case 8:
-		            switch (total_amount) {
-		                case 1: label = "Powerful\nSlash"; break;
-		                case 2: label = "Heavy Swing"; break;
-		                case 3: label = "Whirling\nOnslaught"; break;
-		                case 4: label = "Captain's\nWrath"; break;
-		            }
-		        break;
-
-		        default:
-		            label = "Attack";
-		    }
-		break;
+			return action_name_tier(_faces, [
+				[4, "Quick Slash"], [6, "Pistol Shot"], [8, "Twin Strike"], [12, "Volley Fire"], [16, "Broadside\nBarrage"],
+				[20, "Flurry\nof Blades"], [24, "Cannon\nBombardment"], [32, "Captain's\nWrath"], [40, "Armada\nOnslaught"],
+				[52, "Kraken's\nFury"], [68, "Maelstrom"], [9999, "Wrath of\nthe Deep"]
+			]);
 		
 		case "BLK":
-		    switch (highest_value) {
-		        case 4:
-		            switch (total_amount) {
-		                case 1: label = "Sidestep"; break;
-		                case 2: label = "Quick Parry"; break;
-		                case 3: label = "Riposte"; break;
-		                case 4: label = "Duelist's\nGuard"; break;
-		                case 5: label = "Captain's\nShuffle"; break;
-		                case 6: label = "Stand\nFirm"; break;
-		            }
-		        break;
-        
-		        case 6:
-		            switch (total_amount) {
-		                case 1: label = "Brace"; break;
-		                case 2: label = "Raise Guard"; break;
-		                case 3: label = "Hold\nthe Line"; break;
-		                case 4: label = "Iron\nDefense"; break;
-		                case 5: label = "Blockade"; break;
-		                case 6: label = "Barricade"; break;
-		            }
-		        break;
-        
-		        case 8:
-		            switch (total_amount) {
-		                case 1: label = "Deflect"; break;
-		                case 2: label = "Anchor Down"; break;
-		                case 3: label = "Steel Wall"; break;
-		                case 4: label = "Unbreakable"; break;
-		            }
-		        break;
-
-		        default:
-		            label = "Defend";
-		    }
-		break;
+			return action_name_tier(_faces, [
+				[4, "Sidestep"], [6, "Brace"], [8, "Deflect"], [12, "Hold\nthe Line"], [16, "Iron\nDefense"],
+				[20, "Anchor Down"], [24, "Blockade"], [32, "Steel Wall"], [40, "Barricade"],
+				[52, "Unbreakable"], [68, "Iron Hull"], [9999, "Fortress\nShip"]
+			]);
 		
 		case "HEAL":
-		    switch (highest_value) {
-		        case 4: label = "Bandage\nWound"; break;
-		        case 6: label = "Swig of Rum"; break;
-		        case 8: label = "Rally\nthe Crew"; break;
-		        default: label = "Recover"; break;
-		    }
-		break;
-
+			return action_name_tier(_faces, [
+				[4, "Bandage\nWound"], [6, "Swig of Rum"], [8, "Rally\nthe Crew"], [16, "Fair Winds"],
+				[32, "Siren's\nSong"], [9999, "Second Wind"]
+			]);
 		
 		case "INTEL":
-		    switch (highest_value) {
-		        case 4: label = "Sleuth"; break;
-		        case 6: label = "Gather ink"; break;
-		        case 8: label = "Build a case"; break;
-		        default: label = "Sleuth"; break;
-		    }
-		break;
-
-		
-		default:
-			label = "No action";
+			return action_name_tier(_faces, [
+				[4, "Sleuth"], [6, "Gather ink"], [8, "Build a case"], [16, "Chart\nthe Waters"],
+				[32, "Read\nthe Stars"], [9999, "Master\nNavigator"]
+			]);
 	}
-	
-	return label;
+	return "No action";
 }
 
 function discard_dice_in_play(_all = false) {
@@ -2729,14 +2688,14 @@ function bounty_contract_status(_cond) {
 	switch (_cond._id) {
 		case "condition_block":
 			var _b = oCombat.player_block_amount;
-			return { text: "Block " + string(_b) + " / 12", level: (_b >= 10) ? 1 : 0 };
+			return { text: "Block: " + string(_b) + "/12", level: (_b >= 10) ? 1 : 0 };
 		case "condition_slots":
 			var _s = ds_list_size(oCombat.action_queue);
-			return { text: "Slots " + string(_s) + " / 4", level: (_s >= 4) ? 1 : 0 };
+			return { text: "Slots: " + string(_s) + "/4", level: (_s >= 4) ? 1 : 0 };
 		case "condition_dice":
 			var _m = 0;
 			for (var i = 0; i < ds_list_size(oCombat.action_queue); i++) _m = max(_m, ds_list_size(oCombat.action_queue[| i].dice_list));
-			return { text: "Most dice in a slot " + string(_m) + " / 3", level: (_m >= 3) ? 1 : 0 };
+			return { text: "Most dice in a slot: " + string(_m) + "/3", level: (_m >= 3) ? 1 : 0 };
 		case "condition_potion":
 			return { text: "No potions", level: 0 };
 		case "condition_intel":
@@ -3769,7 +3728,7 @@ function ink_button(_cx, _cy, _w, _h, _label, _cost, _ok) {
 }
 
 /// @func draw_ink_pips(_x, _y, _amount, _preview)
-/// @desc Your ink as pips centred under _x, _y (Jared, 2026-11-22): two rows of 6, up to INSIGHT_MAX; filled ones in ink
+/// @desc Your ink as pips centred under _x, _y (Jared, 2026-11-22): rows of ink_cost_rewrite() (6, or 4 with Captain's Logbook), up to INSIGHT_MAX; filled ones in ink
 ///       with a pale rim, empty ones a faint ring. The last _preview filled pips flicker (what a hovered action spends).
 ///       Below 0 (Blotted) it shows the number in red instead.
 function draw_ink_pips(_x, _y, _amount, _preview = 0) {
@@ -3777,7 +3736,7 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 		ui_numeral(string(_amount), _x, _y + 4, 26, global.text_attack, 1, fa_center);
 		return;
 	}
-	var _per = max(6, ceil(INSIGHT_MAX / 2)), _gap = 15, _r = 5.5; // two rows, even with Captain's Logbook (20)
+	var _per = max(1, ink_cost_rewrite()), _gap = 15, _r = 5.5; // a row is one intent rewrite (6 ink, 4 with Captain's Logbook), so rows = ceil(max / cost)
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
 	for (var i = 0; i < INSIGHT_MAX; i++) {
 		var _row = i div _per, _col = i mod _per;

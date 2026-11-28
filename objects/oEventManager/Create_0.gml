@@ -1,3 +1,4 @@
+depth = 100; // behind oRunManager (-100), so the top bar's keepsakes and their tooltips draw over the event box
 chosen_event = undefined;
 
 generate_event();

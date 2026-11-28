@@ -79,6 +79,7 @@ function save_game(_slot) {
 		spreads_cleared: oWorldManager.spreads_cleared,
 		chapter: oWorldManager.chapter,
 		new_run_offering: oRunManager.new_run_offering,	// still choosing the starting die and core
+		boss_preview_pending: (oWorldManager.boss_preview && oWorldManager.world_state == WORLD_STATE.OPENING), // the chapter's boss page not seen yet (a save at the chapter break)
 		boss_page_placed: oWorldManager.boss_page_placed,
 		bounty_board: serialise_bounty_board(),
 		boat_x: oWorldManager.boat_data.x,
@@ -189,7 +190,8 @@ function load_game(_slot) {
 	oWorldManager.choices_locked = _save.choices_locked;
 	//oWorldManager.next_node = _save.next_node;
     oWorldManager.world_state = _save.world_state;
-	oWorldManager.boss_preview = false; // the boss page is shown once as a chapter begins, never after a load
+	// the boss page is shown once as a chapter begins: only a save made before it was seen (the chapter break) brings it back
+	oWorldManager.boss_preview = (_save.world_state == WORLD_STATE.OPENING) && variable_struct_exists(_save, "boss_preview_pending") && _save.boss_preview_pending;
 	oWorldManager.pages_cleared = _save.pages_cleared;
 	oWorldManager.spreads_cleared = _save.spreads_cleared;
 	oWorldManager.page_image_indices = _save.page_image_indices;
