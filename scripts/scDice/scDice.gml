@@ -1929,11 +1929,23 @@ function define_dice_distributions(_die_dist, _min_roll, _max_roll, _array) {
 		case "lodestone":
 		// from "inverse loaded" at neutral (mostly low: [4, 3, 2, 1] on a d4) through even at 25 and 75 to "loaded" at 0 and
 		// 100 (mostly high: [1, 2, 3, 4]): a blend of the two by how far your alignment is from neutral (Jared, 2026-11-24)
+		// Jared, 2026-11-28: at the extremes it's better than Loaded: the top face about half the time, the rest falling away
+		// by halves, the bottom face never. The two ends are blended (each scaled to 100) by how far from neutral you are.
 		var _t = core_alignment_distance();
 		var _n_faces = _max_roll - _min_roll + 1;
+		var _low_sum = 0;
+		for (var _j = 0; _j < _n_faces; _j++) _low_sum += (_n_faces - _j);
+		var _mid_sum = 0; // the faces between the bottom and the top, weighted 1, 2, 4...
+		for (var _j = 1; _j < _n_faces - 1; _j++) _mid_sum += power(2, _j - 1);
 		for (var d = _min_roll; d <= _max_roll; d++) {
 			var _i = d - _min_roll;
-			array_push(_array, max(0, round(10 * ((1 - _t) * (_n_faces - _i) + _t * (_i + 1)))));
+			var _low = 100 * (_n_faces - _i) / _low_sum; // neutral: mostly low, like Loaded upside down
+			var _high;
+			if (_n_faces <= 2) _high = (_i == _n_faces - 1) ? 100 : 0;
+			else if (_i == _n_faces - 1) _high = 50;
+			else if (_i == 0) _high = 0;
+			else _high = 50 * power(2, _i - 1) / _mid_sum;
+			array_push(_array, max(0, round((1 - _t) * _low + _t * _high)));
 		}
 		break;
 
@@ -2483,6 +2495,10 @@ function die_rot_y(_y, _px, _py, _angle) { return _y - _px * dsin(_angle) + _py 
 ///       _die (its struct, optional): a non-starter gets a ring in its rarity colour, and a few dice their signature
 ///       look (die_look). Pass it wherever a real die is drawn.
 function draw_die(_x, _y, _r, _sides, _face, _col, _angle = 0, _alpha = 1, _die = undefined) {
+	// in a fight a die that effects have made bigger (Unholy die and the like) is drawn as its new size (Jared, 2026-11-28)
+	if (is_struct(_die) && variable_struct_exists(_die, "dice_value") && _sides == _die.dice_value && _sides >= 3 && room == rmCombat && instance_exists(oCombat)) {
+		_sides = die_shown_sides(_die, get_dice_output(_die, -1, -1, true, "player"));
+	}
 	var _look = die_look(_die);
 	var _a0 = _alpha; // the ring and outline stay solid on a see-through die
 	if (_look == "ghost") _alpha *= 0.5;

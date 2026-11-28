@@ -86,3 +86,5 @@ Intent words (scEnemies): `intent_hover_text` says what a move does; buffs and d
 ## Effect events
 
 `combat_trigger_effects(event, ctx)` → dice in slots (or just `ctx._die_struct`), keepsakes (`runmanager_trigger_keepsakes`), player buffs, each enemy's buffs, bounty conditions. Event names are listed in `docs/context/dice-keepsakes-items.md`.
+
+- **2026-11-28 notes:** a Sticky die that claims an empty slot is `sticky` too (`combat_place_die` "claim"); a take-back plays soClack (rubble is for slots made and destroyed); the queue marker draws every part of a combined move ("BLK/ATK": two icons); an enemy status move says "Puts X on you for N turns." and the status is its own glossary box (`global.status_glossary`); `draw_die` draws a die at `die_shown_sides` in a fight.

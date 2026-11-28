@@ -3157,6 +3157,58 @@ function reward_rarity_flash(_rarity, _cx, _cy, _w, _h, _since, _alpha = 1) {
 // THE QUARTERMASTER'S OFFER (the start of a run: one die, fitted with a core)
 // =====================================================================
 
+/// @func offering_generate(_rm)
+/// @desc Three dice, each paired with a core, for the quartermaster's offer (the start of a run, and the start of each chapter).
+function offering_generate(_rm) {
+	_rm.offering = [];
+	var consumable_options = ds_list_create();
+	generate_item_rewards(consumable_options, global.master_item_list, 3, "core");
+						
+	var dice_options = ds_list_create();
+	generate_dice_rewards(dice_options, global.master_dice_list, 3);
+	
+	// a core does nothing on a coin, so any coin offered is swapped for another die (not one already on offer)
+	for (var i = 0; i < ds_list_size(dice_options); i++) {
+		if (dice_options[| i].dice_value != 2) continue;
+		var _swap = [];
+		for (var m = 0; m < ds_list_size(global.master_dice_list); m++) {
+			var _cand = global.master_dice_list[| m];
+			if (_cand.dice_value == 2) continue;
+			var _dupe = false;
+			for (var k = 0; k < ds_list_size(dice_options); k++) if (dice_options[| k].name == _cand.name) _dupe = true;
+			if (!_dupe) array_push(_swap, _cand);
+		}
+		if (array_length(_swap) > 0) dice_options[| i] = clone_die(_swap[irandom(array_length(_swap) - 1)], "");
+	}
+	
+	for (var i = 0; i < 3; i++) {
+		var random_core = consumable_options[| i];
+		var random_die = dice_options[| i];
+	
+		_rm.offering[i] = {
+			core: random_core,
+			dice: random_die,
+			core_scale: 1,
+			dice_scale: 1,
+			bg_scale: 1,
+			lift: 0, // the card rising on hover / when chosen
+		}
+	}
+	_rm.offer_selected = -1;
+	_rm.offer_btn_scale = 1;
+	
+	ds_list_destroy(dice_options);
+	ds_list_destroy(consumable_options);
+}
+
+/// @func quartermaster_visit()
+/// @desc The quartermaster's offer again (Jared, 2026-11-28: at the start of chapters 2 and 3): a fresh three, and taking one heals you to full.
+function quartermaster_visit() {
+	offering_generate(oRunManager);
+	oRunManager.new_run_offering = true;
+	global.ui_layer = UI_LAYER.POPUP;
+}
+
 /// @func offering_draw()
 /// @desc oRunManager Draw GUI: a logbook page with three offer cards (offering_card_draw). Click a card to choose it,
 ///       then the button takes it: the die goes into your bag with its core already fitted.
@@ -3192,7 +3244,7 @@ function offering_draw() {
 	draw_text(_gw / 2, _py + 56, "The quartermaster's offer");
 	draw_set_font(ftDefault);
 	draw_set_color(global.ui_col.rule);
-	draw_text(_gw / 2, _py + 96, "Take one die with a core. A core changes which faces it rolls most.");
+	draw_text(_gw / 2, _py + 96, (instance_exists(oWorldManager) && oWorldManager.chapter > 1) ? "Take one die with a core, and heal to full." : "Take one die with a core. A core changes which faces it rolls most.");
 
 	// the cards
 	var _cx0 = _gw / 2 - ((_n - 1) * (_cw + _gap)) / 2;
@@ -3357,6 +3409,7 @@ function offering_take(_index, _x, _y) {
 	_p.die_struct = _die;
 	oRunManager.new_run_offering = false;
 	oRunManager.offer_selected = -1;
+	global.player_hp = global.player_max_hp; // the quartermaster patches you up
 	global.ui_layer = UI_LAYER.BASE;
 	global.bag_size++;
 }

@@ -1012,6 +1012,7 @@
 					ds_list_add(oRunManager.tools_scale, 0.5);
 					oRunManager.show_tools = true;
 					ds_list_destroy(tool_options);
+					oRunManager.tools_bought += 1;
 					
 					oEventManager.event_complete = 0;
 					oEventManager.event_selected = true;

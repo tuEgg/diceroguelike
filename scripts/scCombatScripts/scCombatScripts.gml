@@ -694,7 +694,7 @@ function apply_dice_to_slot(_die, _slot_i) {
 				// an empty slot becomes the die's type, and the die stays a turn (base)
 				slot.current_action_type = die.struct.action_type;
 				slot.possible_type = die.struct.possible_type;
-				ds_list_add(slot.dice_list, clone_die(die.struct, "base"));
+				ds_list_add(slot.dice_list, clone_die(die.struct, sticky ? "sticky" : "base")); // a Sticky die that claims a slot stays an extra turn too
 			break;
 
 			case "add":
@@ -3034,7 +3034,7 @@ function combat_take_back(_slot_i, _index) {
 	dice_played_scale = 1.2;
 	dice_played_color = c_green;
 	if (_die.action_type == "INTEL") sfx_play(soInk2, AUDIO_GROUP.SFX, random_range(0.01, 0.05), 0.8);
-	else sfx_play(choose(soRubble1, soRubble2, soRubble3, soRubble4), AUDIO_GROUP.SFX, random_range(0.01, 0.05), 0.2);
+	else sfx_play(choose(soClack1, soClack2, soClack3, soClack4), AUDIO_GROUP.SFX, random_range(0.01, 0.05), 0.6); // the same clack as playing a die (rubble is for slots made and destroyed)
 
 	if (_slot != undefined) {
 		slot_recompute_types(_slot);
@@ -4027,7 +4027,7 @@ function combat_timeline_draw(_ink = false) {
 				// you can afford stays in colour (Jared, 2026-11-22). It still says what it is
 				draw_set_font(font_tip());
 				var _num0 = intent_has_numbers(_en.intent.move) ? intent_number_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) : "";
-				var _w0 = 62 + ((_num0 != "") ? string_width(_num0) + 8 : 0);
+				var _w0 = 62 + 24 * (min(2, array_length(string_split(_en.intent.move.action_type, "/"))) - 1) + ((_num0 != "") ? string_width(_num0) + 8 : 0);
 				if (ink_drag_enemy == undefined && mouse_hovering(_gx, _my, _w0, 34, true, noone, noone, true, _layer)) {
 					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(_en.data.name) + ": " + string(_en.intent.move.move_name), intent_hover_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) + "\n" + enemy_point_text(_en));
 					if (_movable && mouse_check_button_pressed(mb_left)) throw_error("Not enough ink", "Moving it costs " + string(INK_COST_MOVE) + " ink.");
@@ -4045,30 +4045,36 @@ function combat_timeline_draw(_ink = false) {
 			// the marker: dark, edged in its colour; letter, icon, number
 			var _num = intent_has_numbers(_en.intent.move) ? intent_number_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) : "";
 			draw_set_font(font_tip());
-			var _w = 62 + ((_num != "") ? string_width(_num) + 8 : 0) + (_movable ? 26 : 0); // room for the grip
+			var _parts = string_split(_en.intent.move.action_type, "/"); // a move that attacks and blocks shows both icons (Jared, 2026-11-28)
+			var _np = min(2, array_length(_parts));
+			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? string_width(_num) + 8 : 0) + (_movable ? 26 : 0); // room for the grip
 			if (_can) wet_ink_rect(_gx - _w / 2 - 3, _my - 20, _gx + _w / 2 + 3, _my + 20, 12); // the edge sloshes: it can be moved
 			draw_set_color(_col);
 			draw_roundrect_ext(_gx - _w / 2 - 3, _my - 17 - 3, _gx + _w / 2 + 3, _my + 17 + 3, 12, 12, false);
 			draw_set_color(make_color_rgb(42, 32, 26));
 			draw_roundrect_ext(_gx - _w / 2, _my - 17, _gx + _w / 2, _my + 17, 10, 10, false);
 			combat_enemy_badge(_gx - _w / 2 + 16, _my, _en, 0.9, _a);
-			var _type = string_split(_en.intent.move.action_type, "/")[0];
+			for (var _pi = 0; _pi < _np; _pi++) {
+				var _type = _parts[_pi];
+				// sIntentIcons frames: 0 attack, 1 block, 2 heal, 3 other (X), 4 unknown (?), 5 exit (smoke), 6 attack + block (not drawn yet)
 			var _ix = 3, _icol = c_white;
-			switch (_type) {
-				case "ATK": _ix = 0; _icol = global.color_attack; break;
-				case "BLK": _ix = 1; _icol = global.color_block; break;
-				case "HEAL": _ix = 2; _icol = global.color_heal; break;
-				case "EXIT": _ix = 5; _icol = c_orange; break;
-				case "MIMIC": _ix = 0; _icol = global.color_attack; break; // the echo: the red sword
+				switch (_type) {
+					case "ATK": _ix = 0; _icol = global.color_attack; break;
+					case "BLK": _ix = 1; _icol = global.color_block; break;
+					case "HEAL": _ix = 2; _icol = global.color_heal; break;
+					case "EXIT": _ix = 5; _icol = c_orange; break;
+					case "MIMIC": _ix = 0; _icol = global.color_attack; break; // the echo: the red sword
+				}
+				var _icx = _gx - _w / 2 + 42 + 24 * _pi;
+				if (_type == "DRAIN") ui_drain_icon(_icx, _my, 0.5, _a); // the red ink pot
+				else draw_sprite_ext(sIntentIcons, _ix, _icx, _my, (_np > 1) ? 0.3 : 0.36, (_np > 1) ? 0.3 : 0.36, 0, _icol, _a);
 			}
-			if (_type == "DRAIN") ui_drain_icon(_gx - _w / 2 + 42, _my, 0.5, _a); // the red ink pot
-			else draw_sprite_ext(sIntentIcons, _ix, _gx - _w / 2 + 42, _my, 0.36, 0.36, 0, _icol, _a);
 			if (_num != "") {
 				draw_set_halign(fa_left);
 				draw_set_valign(fa_middle);
 				draw_set_alpha(_a);
 				draw_set_color(global.ui_col.paper_hi);
-				draw_text(_gx - _w / 2 + 58, _my + 1, _num);
+				draw_text(_gx - _w / 2 + 58 + 24 * (_np - 1), _my + 1, _num);
 			}
 			if (_movable) {
 				// the grip: two pale arrows pointing apart at its right end, and the cost on its corner

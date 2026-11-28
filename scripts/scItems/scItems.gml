@@ -388,7 +388,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 5,
 		name: "Crow's Nest Clarity",
-		description: "Gain 10 ink next turn.",
+		description: "Gain 12 ink.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
@@ -410,12 +410,13 @@ function define_items() {
 			},
 			modify: function(_context) {
 				with (oCombat) {
-					var amount = 10;
-					apply_buff("player", oRunManager.buff_intel, 1, amount, oRunManager.buff_intel.remove_next_turn, { source: "player", index: -1 });
+					var amount = 12;
+					// the ink comes at once, up to your most (it used to arrive next turn as a buff)
+					player_intel = min(intel_max(), player_intel + amount);
 					num = spawn_floating_number("player", amount, -1, global.text_intel, 1, -1, 0);
 					num.x += 20;
 					num.y -= 20;
-					particle_emit( num.x, num.y, "rise", global.text_intel);
+					particle_emit_later(num.x, num.y, "rise", global.text_intel);
 				}
 			}
 		},

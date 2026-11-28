@@ -699,6 +699,7 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		for (var i = 0; i < array_length(intent_array); i++) {
 			
 			if ((reveal_intent_single && e == enemy_target_index) || reveal_intent_all || intent_array[i] == "EXIT") {
+				// sIntentIcons frames: 0 attack, 1 block, 2 heal, 3 other (X), 4 unknown (?), 5 exit (smoke), 6 attack + block together (INTENT_ATTACK_BLOCK = 6, not drawn yet)
 				switch (intent_array[i]) {
 					case "ATK": col = global.color_attack; index = 0; break;
 					case "BLK": col = global.color_block; index = 1; break;

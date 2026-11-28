@@ -232,12 +232,11 @@ if (is_struct(wb_held) && wb_held.kind == "tool" && wb_job == undefined) {
 		case "scissors": case "cutters": _how = "Release over a die to cut 2 sides off it. You get a coin."; break;
 		default: _how = "Release over a die to use it.";
 	}
-	// two notes in a column under the cursor, left edges together (Jared, 2026-11-24): what it would do where it is,
-	// then how to use it
+	// one note under the cursor (Jared, 2026-11-28: three stacked was too many): what it would do where it is, or why
+	// it can't, and otherwise how to use it
 	var _notes = [];
 	if (is_struct(wb_target) && wb_target.text != "") array_push(_notes, { text: wb_target.text, ok: wb_target.ok });
-	array_push(_notes, { text: _how, ok: true });
-	array_push(_notes, { text: wb_cost_text(_ht.kind), ok: true });
+	else array_push(_notes, { text: _how, ok: true });
 	draw_set_font(font_tip());
 	var _col_w = 0;
 	for (var _ni = 0; _ni < array_length(_notes); _ni++) _col_w = max(_col_w, string_width(_notes[_ni].text) + 34);

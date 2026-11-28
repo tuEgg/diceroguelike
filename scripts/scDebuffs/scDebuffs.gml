@@ -133,7 +133,7 @@ function define_buffs_and_debuffs() {
 	    duration: 1,  // lasts 1 full turn
 		amount: 1,
 	    desc: "A random slot doesn't act this turn.",
-	    icon_index: 5,
+	    icon_index: 10,
 		debuff: true,
 		color: c_dkgray,
 		stackable: false, // if false, increase duration when adding more, otherwise increase amount
@@ -155,7 +155,7 @@ function define_buffs_and_debuffs() {
 	    duration: 1,  // lasts 1 full turn
 		amount: 1,
 	    desc: "Cannot act this turn.",
-	    icon_index: 5,
+	    icon_index: 11,
 		debuff: true,
 		color: c_white,
 		stackable: false, // if false, increase duration when adding more, otherwise increase amount
@@ -221,7 +221,7 @@ function define_buffs_and_debuffs() {
 	    duration: 1,  // lasts 1 full turn
 		amount: 1,
 	    desc: "Lowers your ink. Your target is locked on this enemy this turn.",
-	    icon_index: 2,
+	    icon_index: 12,
 		debuff: true,
 		color: c_red,
 		stackable: true, // if false, increase duration when adding more, otherwise increase amount
@@ -312,7 +312,7 @@ function define_buffs_and_debuffs() {
 	    duration: 1,  // lasts 1 full turn
 		amount: 1,
 	    desc: "Keep a die for next turn.",
-	    icon_index: 1,
+	    icon_index: 13,
 		debuff: false,
 		color: c_lime,
 		stackable: true, // if false, increase duration when adding more, otherwise increase amount
@@ -358,7 +358,7 @@ function define_buffs_and_debuffs() {
 	    duration: 2,
 		amount: 1,
 	    desc: "Gain ink at the start of each turn.",
-	    icon_index: 2,
+	    icon_index: 14,
 		debuff: false,
 		color: make_color_rgb(230, 190, 40),
 		stackable: true, // more of it adds to the amount (it all runs out together)
@@ -450,7 +450,7 @@ function define_buffs_and_debuffs() {
 	    duration: 3,  // lasts 1 full turn
 		amount: 8,
 	    desc: "Blocks 2 damage from each hit. A layer breaks at 8, 10 and 12 total damage, stunning the Conch.",
-	    icon_index: 8,
+	    icon_index: 15,
 		debuff: false,
 		color: make_colour_rgb(60, 180, 240),
 		stackable: true, // if false, increase duration when adding more, otherwise increase amount
@@ -519,7 +519,7 @@ function define_buffs_and_debuffs() {
 	};
 
 	// the ones a player meets by name, explained wherever their name is written (glossary_terms, F137)
-	global.status_glossary = [debuff_mock, debuff_barnacle_bind, debuff_bind, debuff_stunned, debuff_rot, buff_reserve, buff_might, buff_balance];
+	global.status_glossary = [debuff_mock, debuff_barnacle_bind, debuff_bind, debuff_stunned, debuff_rot, buff_reserve, buff_might, buff_balance, buff_shiny_scales, buff_spines];
 }
 
 /// @func die_is_mocked(_die)

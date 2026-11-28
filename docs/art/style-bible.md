@@ -62,3 +62,7 @@ The approved pieces new work is compared with. Currently: the ten icons from the
 ## Cores
 
 Each core is a faceted geometric block with its own outline (hexagon, octagon, diamond, bell, dome, triangle, square, pentagon, tall slab, heptagon, star), lit from the top left, with brass weights set on the side the dice favour, like lead drilled into a die. A weight always sits on a corner of the block (or the middle, where the facet lines meet), never loose on a face. Blue-grey for neutral cores, teal for alignment ones. Source: `tools/art/cores.js`.
+
+## Glyph icons
+
+Keyword, intent and buff/debuff icons (`sets/glyphs.js`, `node tools/art/export_glyphs.js`) are WHITE with an ink outline because the game tints them in code: sDebuffIcon 16 frames (one per buff template, `icon_index` in scDebuffs), sIntentIcons 7 (6 is attack+block), sKeywordIcons 11. `node tools/art/glyphs_tinted.js` shows them tinted.

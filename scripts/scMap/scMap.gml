@@ -1259,6 +1259,9 @@ function start_new_chapter() {
 	boat_data.x = 300;
 	boat_data.y = display_get_gui_height() / 2;
 	
+	// the quartermaster again (Jared, 2026-11-28): a die with a core, and a full heal when you take it
+	quartermaster_visit();
+
 	// the chapter break is a safe place to resume from
 	save_game(1);
 }

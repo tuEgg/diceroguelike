@@ -31,6 +31,7 @@
 | Batch | Cards | Branch / commit | Status |
 |---|---|---|---|
 | 57: Giant Conch update (still v0.3.0) | F320 | `dev` | **Not yet play-tested.** The Conch shows the damage left on this layer; layers break at 8 / 10 / 12; hits lose 2 (1 on the last layer). |
+| 59: playtest feedback 6 (2026-11-28) | F325-F333 | `dev` | **Not yet play-tested.** Crow's Nest gives ink at once, Sticky stays a turn when it claims a slot, Lodestone steeper, take-back clack, the quartermaster at chapters 2 and 3 (heals to full), attack+block icons in the queue, debuff boxes beside the intent tooltip, grown dice drawn at their new size, one workbench note. Glyph icons: F334. |
 | 58: art pass wired in (2026-11-25) | F321-F324 | `dev` | **Not yet play-tested; GameMaker needs reopening.** New code-drawn icons for every keepsake, core, potion and tool; big workbench tools with a closed-cutters frame; the Bin as a sprite. |
 | 56: keepsake changes (Jared, 2026-11-24) | F316-F327 | `dev` | **Not yet play-tested.** Twelve keepsakes reworked (see docs/keepsakes.md). |
 | 55: map glitch, Topographic Map, event font | F313-F315 | `dev` | **Not yet play-tested.** Nothing should shift when you embark; Topographic Map is "when a die rolls its max, it gains +1"; event options in ftTipBold. |
@@ -90,6 +91,16 @@
 - F322 Cores: the items, the core on a die's tooltip, the drill's chuck and the delete-item popup show the new faceted cores (12 frames; Compass is frame 10 and Lodestone 11 now, no longer sharing Odd and Even's). Potions in the top bar, shop and bounty show the new bottles (potion order unchanged).
 - F323 Workbench: the tools are the big new art, grabbed by the grip. Check each is held where it looks right, the hammer swings onto the gap between dice, the drill's bit sits over the die (its crank flutes animate through 6 frames) and the core shows in its chuck, the cutters snip with the closed frame, and the rack layout and grab boxes don't overlap badly. Tweak wb_tool_vec / wb_tool_box in oWorkbenchManager Create if anything is off.
 - F324 The Bin: its area on the workbench shows the sWorkbenchBin art (full after use); the toolbag and shop show the small tool icons in colour (hammer, cutters, drill, bin).
+- F325 Crow's Nest Clarity: 12 ink at once, this turn (up to your most), with the number floating and a rise of particles.
+- F326 Sticky: a Sticky die stays one extra turn even when it was the first die in its slot (claiming an empty slot used to make it an ordinary die). Check a Sticky die in an empty slot, and one added to a slot with dice in.
+- F327 Lodestone core: at 0 or 100 alignment the top face about half the time, the rest halving down, the bottom face never (d6: 0 3 7 13 27 50). At neutral it's still mostly low. Check the distribution in the bag at different alignments.
+- F328 Taking a die back out of a slot plays the same clack as playing one. Rubble stays for slots built and taken apart.
+- F329 The quartermaster's offer comes again at the start of chapters 2 and 3: three dice with cores, and taking one heals you to full (the heading says so). The first one at the start of the run is unchanged.
+- F330 An enemy move that attacks and blocks (Flap, Rapid Spin, Vengeance) shows both icons on its marker in the queue (the sword then the shield), with the number.
+- F331 Hovering an enemy that will put a debuff on you reads "Puts Mock on you for 1 turn." and the debuff's own explanation is a separate box under it (Shiny Scales and Spines were added to the status boxes).
+- F332 In a fight a die that effects have made bigger (Unholy die) is drawn as its new size in your hand and the queue (a d6 raised to a max of 8 draws as a d8).
+- F333 The workbench shows one note while you hold a tool: what it would do where it is (or why it can't), otherwise how to use it. The cost line is only on the rack hover.
+- F334 New white glyph icons (tinted in code): every buff and debuff has its own icon (16), Barnacle Bind is a die with a minus, intents are redrawn (attack, block, heal, other, ?, exit), keywords redrawn. Reopen GameMaker first. Check buff rows for you and enemies, the intent tags over enemies, and the keyword icons on dice. Only Might and Balance keyword frames show in-game today; the others are ready.
 - F303 Hover a die that has a core (bag, hand, queue, workbench): the core is the first box under its tip, with its icon, name and what it does. Check an alignment core at neutral.
 
 **Batch 51 test list (playtest feedback 3)**
@@ -322,6 +333,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - Q8 Between pages: answered by the strait and buoy (F112, F125, F126): the spread ends in sea stops on the map.
 
 ## 📌 DECISIONS
+- 2026-11-28 **Roadmap:** v0.4 = the art pass and more content; then look at meta progression for v0.5 or v0.6. Marketing and Steam page timing are in docs/marketing/plan.md (a Steam page after v0.4, no heavy devlog).
 
 - 2026-11-22 **The free workbench (F224):** no slots; tools work where they land; each tool once per visit (a "Used" tag); misses cost nothing; hovering a tool over dice says what it will do instead of a faded preview; dice from the bag any time, no limit; Continue sends the table's dice back.
 - 2026-11-22 **The queue shows four places (F205):** your slots, the one to build, locked ones up to four; a move is moved by dragging its handle along the track for 4 ink (F206), not by arrows.

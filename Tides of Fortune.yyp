@@ -38,7 +38,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.1.0.27",
+    "IDEVersion":"2026.1.1.34",
   },
   "name":"Tides of Fortune",
   "resources":[
@@ -230,9 +230,9 @@
     {"id":{"name":"sToolbag","path":"sprites/sToolbag/sToolbag.yy",},},
     {"id":{"name":"sToolButton","path":"sprites/sToolButton/sToolButton.yy",},},
     {"id":{"name":"sToolSilhouettes","path":"sprites/sToolSilhouettes/sToolSilhouettes.yy",},},
-    {"id":{"name":"sWorkbenchBin","path":"sprites/sWorkbenchBin/sWorkbenchBin.yy",},},
     {"id":{"name":"sTopBar","path":"sprites/sTopBar/sTopBar.yy",},},
     {"id":{"name":"sTopBarSlot","path":"sprites/sTopBarSlot/sTopBarSlot.yy",},},
+    {"id":{"name":"sWorkbenchBin","path":"sprites/sWorkbenchBin/sWorkbenchBin.yy",},},
     {"id":{"name":"sWorldBook","path":"sprites/sWorldBook/sWorldBook.yy",},},
     {"id":{"name":"sWorldBookWater","path":"sprites/sWorldBookWater/sWorldBookWater.yy",},},
   ],

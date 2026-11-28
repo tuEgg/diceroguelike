@@ -327,8 +327,8 @@ function intent_hover_text(_enemy, _intel_level) {
 }
 
 /// @func intent_status_text(_move)
-/// @desc What a buff or debuff move does and to whom (F138): "Mocks you for 1 turn. Mock: attacks cannot roll higher
-///       than 1." A debuff lands on you; a buff on itself, or its allies (target "other").
+/// @desc What a buff or debuff move does and to whom (F138): "Puts Mock on you for 1 turn." A debuff lands on you; a buff on
+///       itself, or its allies (target "other"). What the status does is its own tooltip box.
 function intent_status_text(_move) {
 	if (!variable_struct_exists(_move, "debuff") || !is_struct(_move.debuff)) return "";
 	var _b = _move.debuff;
@@ -342,9 +342,8 @@ function intent_status_text(_move) {
 	else if (variable_struct_exists(_move, "include_self") && _move.include_self) _who = "Gives an ally, or itself, " + _name;
 	else if (variable_struct_exists(_move, "target") && _move.target == "other") _who = "Gives its allies " + _name;
 	else _who = "Gives itself " + _name;
-	var _desc = string(_b.desc);
-	if (string_char_at(_desc, string_length(_desc)) != ".") _desc += ".";
-	return _who + _for + ". " + _b.name + ": " + _desc;
+	// the status itself is explained in its own box under the tooltip (it's in global.status_glossary), not in this line (Jared, 2026-11-28)
+	return _who + _for + ".";
 }
 
 /// @func intent_number_text(_enemy, _intel_level)

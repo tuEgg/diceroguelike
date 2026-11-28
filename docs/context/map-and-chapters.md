@@ -48,3 +48,5 @@ Players read **"leg"** for what the code calls a spread (two facing pages: your 
 ## Encounter pools
 
 `possible_encounters`, `possible_elites`, `possible_alignment_encounters` (string keys; refilled when empty), switched to harder sets after `nodes_cleared` thresholds in Room End. Bounties temporarily replace `possible_elites`.
+
+- **The quartermaster again (2026-11-28):** `start_new_chapter` calls `quartermaster_visit()` (scHelpers): `offering_generate` makes a fresh three and `new_run_offering` shows it; `offering_take` heals to full.
