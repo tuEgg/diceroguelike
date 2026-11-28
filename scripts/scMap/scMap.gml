@@ -1197,8 +1197,6 @@ function start_drafting() {
 
 #macro CHAPTER_SPREADS 4				// drafted spreads before the boss spread (Q13: was 7, then 3; 4 since 2026-11-21)
 #macro CHAPTER_COUNT 3				// chapters in a voyage, beating the last boss wins the run
-#macro CHAPTER_ENEMY_HP_GROWTH 0.5		// each chapter after the first adds this fraction of an enemy's health
-#macro CHAPTER_ENEMY_BONUS_GROWTH 3		// each chapter after the first adds this to every enemy attack and block
 #macro ENEMY_ATTACK_BOOST 0.2			// every enemy attack, from chapter 1, adds about this share of its average roll (Q11)
 
 /// @desc Picks the paper art for every page of this chapter's book, never the same twice in a row.
@@ -1333,27 +1331,15 @@ function start_new_chapter() {
 	save_game(1);
 }
 
-/// @desc Enemies get tougher each chapter. Works on the per-fight copy, never the shared definition.
-function enemy_apply_chapter_scaling(_enemy_copy) {
-	// every attack hits about a fifth harder, from the first chapter (Q11): at least +1, from its average roll
+/// @desc Every enemy attack hits about a fifth harder (Q11). There is no chapter scaling (Jared, 2026-11-28): each enemy's
+///       health, attack and block are hard-coded. Works on the per-fight copy, never the shared definition.
+function enemy_apply_attack_boost(_enemy_copy) {
+	// at least +1, from the move's average roll
 	for (var m = 0; m < ds_list_size(_enemy_copy.moves); m++) {
 		var _mv = _enemy_copy.moves[| m];
 		if (string_pos("ATK", _mv.action_type) > 0) {
 			var _avg = _mv.dice_amount * (_mv.dice_value + 1) / 2 + _mv.bonus_amount;
 			if (_avg > 0) _mv.bonus_amount += max(1, round(_avg * ENEMY_ATTACK_BOOST));
-		}
-	}
-
-	var _extra_chapters = oWorldManager.chapter - 1;
-	if (_extra_chapters <= 0) return;
-	
-	_enemy_copy.max_hp = round(_enemy_copy.max_hp * (1 + CHAPTER_ENEMY_HP_GROWTH * _extra_chapters));
-	_enemy_copy.current_hp = _enemy_copy.max_hp;
-	
-	for (var m = 0; m < ds_list_size(_enemy_copy.moves); m++) {
-		var _move = _enemy_copy.moves[| m];
-		if (string_pos("ATK", _move.action_type) > 0 || string_pos("BLK", _move.action_type) > 0 || _move.action_type == "MIMIC") {
-			_move.bonus_amount += CHAPTER_ENEMY_BONUS_GROWTH * _extra_chapters;
 		}
 	}
 }

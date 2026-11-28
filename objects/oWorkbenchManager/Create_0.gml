@@ -59,9 +59,9 @@ wb_in_bin = function(_x, _y) { return wb_has_bin && _x > bin_area.x1 && _x < bin
 wb_tool_vec = function(_kind) {
 	switch (_kind) {
 		// the sprites' origin is the grip (art pass, 2026-11-25), so ox and oy are 0; wx, wy: the working point from the grip, in sprite px
-		// gripped under the knob (art y 105), so the chuck and core hang clear below the cursor; works at the bit's tip.
-		// the sprite's origin is 250 px below that grip (art y 290), so the rack position is unchanged
-		case "drill": return { wx: 0, wy: 520, ox: 0, oy: 250 };
+		// gripped at the crank handle (Jared, 2026-11-28), under the knob and above the chuck, so the core and bit hang in view;
+		// works at the bit's tip. The sprite's origin is 118 px below that grip, so the rack position is unchanged
+		case "drill": return { wx: 0, wy: 388, ox: 0, oy: 118 };
 		case "hammer": return { wx: 0, wy: -421, ox: 0, oy: 0 }; // low on the handle; works at the head
 		case "bin": return { wx: 0, wy: 0, ox: 0, oy: 0 }; // held and working at its middle, drawn there (draw_bin_icon)
 		default: return { wx: 0, wy: 0, ox: 0, oy: 0 }; // the cutters: gripped and working at the pivot

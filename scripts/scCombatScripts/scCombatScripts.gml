@@ -1674,7 +1674,7 @@ function add_enemy_to_fight(_enemy) {
 	// Every enemy in a fight gets its own copy of its data and moves, so changes made mid-fight
 	// (Shiny Scales, Stunned, used-up triggers) never reach other enemies or later fights
 	_enemy = enemy_copy_for_fight(_enemy);
-	enemy_apply_chapter_scaling(_enemy);
+	enemy_apply_attack_boost(_enemy);
 	// an alignment fight's enemy has at least 30 HP (Jared, 2026-11-24): you choose to spare or kill what's left
 	if (instance_exists(oWorldManager) && oWorldManager.current_node_type == NODE_TYPE.ALIGNMENT && _enemy.max_hp < 30) {
 		_enemy.max_hp = 30;

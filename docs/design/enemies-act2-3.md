@@ -2,7 +2,7 @@
 
 Act 1 has 17 enemies. The aim is about 50 in the game (see `docs/art/enemy-pipeline.md`). Each act gets its own sea, a one-line identity per enemy and one mechanic hook, so fights feel different and the art has something to draw.
 
-**Scale rule.** Stats are written at the Act 1 scale. Chapter scaling (`enemy_apply_chapter_scaling`: +50% health and +3 attack and block per chapter, plus the 20% attack boost) lifts them. If Act 2 feels too soft or too hard, change the macros before changing every enemy.
+**Scale rule (changed 2026-11-28).** No chapter scaling: every enemy's health, attack and block are hard-coded in `scEnemies`. The Act 2 numbers below are the old chapter 2 values (+50% health, +3 attack and block on the first draft). Only the 20% attack boost (`enemy_apply_attack_boost`) is still applied at fight start.
 
 **Art.** Every new enemy uses an Act 1 sprite index as a placeholder (0 pirate, 2 seagull, 3 kraken, 4 barrel, 6 driftnet fish, 7 parrot). The Midjourney pipeline replaces them.
 
@@ -11,6 +11,8 @@ Act 1 has 17 enemies. The aim is about 50 in the game (see `docs/art/enemy-pipel
 ## Act 2: the Smugglers' Reach (built, batch 60)
 
 Fog, coves and drowned ships. Crews that hide, plot and steal; creatures of the reef.
+
+HP below are the first-draft Act 1-scale values; the game now has them x1.5 (Smuggler 33, Queen 98, Admiral 158...).
 
 | Enemy | HP | Identity and hook |
 |---|---|---|
@@ -69,6 +71,6 @@ New cast (14 Act 2, about 16 Act 3) goes through `docs/art/enemy-pipeline.md`. O
 
 ## Open questions for Jared
 
-- Is chapter scaling still right once the enemies are different per act? (Right now chapter 2 enemies get +50% health on top of their own numbers.)
+- ~~Chapter scaling~~: removed, numbers are hard-coded.
 - Does Act 3 want to go darker and stranger, or stay comic-adventure?
 - Which of the Act 3 mechanics are worth building first?

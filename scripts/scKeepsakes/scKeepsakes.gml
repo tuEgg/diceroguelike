@@ -1005,11 +1005,11 @@ function define_keepsakes() {
 	ks_iron_grip = {
 	    _id: "iron_grip",
 	    name: "Iron Grip",
-	    desc: "Each time you drink a potion, gain 3 Might this turn.",
+	    desc: "Each time you drink a potion, gain 1 Might.",
 		sub_image: 45,
 	    trigger: function(event, data) {
 			if (event == "on_consumable_used" && room == rmCombat && instance_exists(oCombat)) {
-				apply_buff("player", oRunManager.buff_might, 1, 3, false, { source: "player", index: -1 });
+				apply_buff("player", oRunManager.buff_might, 1, 1, false, { source: "player", index: -1 });
 				trigger_keepsake_visual();
 			}
 	    }
@@ -1020,7 +1020,7 @@ function define_keepsakes() {
 	ks_war_drum = {
 	    _id: "war_drum",
 	    name: "War Drum",
-	    desc: "If a slot holds 4 dice at the end of your turn, gain 3 Might next turn.",
+	    desc: "Each slot holding 4 dice at the end of your turn gives 1 Might next turn.",
 		sub_image: 46,
 		state: { slots: 0 },
 	    trigger: function(event, data) {
@@ -1034,7 +1034,7 @@ function define_keepsakes() {
 			if (event == "on_turn_start") {
 				if (data.turn_count <= 1) self.state.slots = 0; // a new fight
 				else if (self.state.slots > 0) {
-					apply_buff("player", oRunManager.buff_might, 1, 3 * self.state.slots, false, { source: "player", index: -1 });
+					apply_buff("player", oRunManager.buff_might, 1, self.state.slots, false, { source: "player", index: -1 });
 					trigger_keepsake_visual();
 				}
 				self.state.slots = 0;
@@ -1080,12 +1080,12 @@ function define_keepsakes() {
 	ks_weathervane = {
 	    _id: "weathervane",
 	    name: "Weathervane",
-	    desc: "If alignment is below 30 or above 70, start each combat with 3 Might and 3 Balance for the first turn.",
+	    desc: "If alignment is below 30 or above 70, start each combat with 1 Might and 1 Balance.",
 		sub_image: 49,
 	    trigger: function(event, data) {
 			if (event == "on_turn_start" && data.turn_count <= 1 && (global.player_alignment < 30 || global.player_alignment > 70)) {
-				apply_buff("player", oRunManager.buff_might, 1, 3, false, { source: "player", index: -1 });
-				apply_buff("player", oRunManager.buff_balance, 1, 3, false, { source: "player", index: -1 });
+				apply_buff("player", oRunManager.buff_might, 1, 1, false, { source: "player", index: -1 });
+				apply_buff("player", oRunManager.buff_balance, 1, 1, false, { source: "player", index: -1 });
 				trigger_keepsake_visual();
 			}
 	    }

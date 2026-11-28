@@ -2,6 +2,9 @@
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
 /// @function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, [_permanent])
 function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, _permanent = false) {
+	// Might and Balance always last all fight (Jared, 2026-11-28), whatever the caller asked for
+	if (_template._id == "might" || _template._id == "balance") _permanent = true;
+	
 	switch (_template._id) {
 		case "bind": case "barnacle_bind": sfx_play(soRope, AUDIO_GROUP.SFX, 0.05, 0.9); break;
 		case "spines": sfx_play(soThorns, AUDIO_GROUP.SFX, 0.05, 0.9); break;
@@ -425,22 +428,36 @@ function define_buffs_and_debuffs() {
 	passive_turtle_shell = {
 	    _id: "turtle_shell",
 		name: "Turtle Shell",
-	    duration: 1,  // lasts 1 full turn
-		amount: 0,
-	    desc: "Keeps its block between turns.",
+	    duration: 1,
+		amount: 20,   // damage left before the shell breaks (the white number on its icon)
+	    desc: "Blocks 2 damage from each hit. Keeps its block between turns. Breaks after 20 damage.",
 	    icon_index: 8,
 		debuff: false,
 		color: make_colour_rgb(40, 150, 60),
-		stackable: false, // if false, increase duration when adding more, otherwise increase amount
+		stackable: false,
 		remove_next_turn: false,
 		removal_event: "on_round_end",
 	    effects: [
 	        {
 	            trigger: "on_enemy_turn_end",
 	            modify: function(_ctx) {
-					_ctx.owner.keep_block_between_turns = true;
+						_ctx.owner.keep_block_between_turns = true;
+					}
+	        },
+			{
+				trigger: "before_enemy_take_damage",
+	            modify: function(_ctx) {
+					// every hit counts towards the 20 whole, then loses 2 to the shell (Jared, 2026-11-28: no layers)
+					_ctx.debuff.amount -= _ctx.amount;
+					_ctx.amount = max(0, _ctx.amount - 2);
+					if (_ctx.debuff.amount <= 0) {
+						// the shell is gone, and with it the kept block
+						_ctx.owner.keep_block_between_turns = false;
+						var _at = ds_list_find_index(_ctx.target.debuffs, _ctx.debuff);
+						if (_at != -1) ds_list_delete(_ctx.target.debuffs, _at);
+					}
 				}
-	        }
+			},
 	    ]
 	};
 	
@@ -584,27 +601,20 @@ function buff_icon_text(_inst) {
 		return { text: ((_inst.amount > 0) ? "+" : "") + string(_inst.amount), col: (_inst.amount > 0) ? c_lime : c_red };
 	}
 	if (_inst.template._id == "conch_layers") return { text: string(max(0, _inst.remaining)), col: c_white }; // the layers left
+	if (_inst.template._id == "turtle_shell") return { text: string(max(0, _inst.amount)), col: c_white }; // the damage left
 	if (_inst.permanent || _inst.remaining <= 0) return { text: "", col: c_white };
 	return { text: string(_inst.remaining), col: c_white };
 }
 
 /// @func buff_icon_draw(_x, _y, _inst, _list, _is_player)
 /// @desc One buff or debuff icon with its number and hover tooltip, at its top left; returns its width. Used for the
-///       player's row and for each enemy's (oCombat Draw GUI). A permanent one wears a brass ring.
+///       player's row and for each enemy's (oCombat Draw GUI).
 function buff_icon_draw(_x, _y, _inst, _list, _is_player) {
 	var _w = sprite_get_width(sDebuffIcon), _h = sprite_get_height(sDebuffIcon);
 	var _cx = _x + _w / 2, _cy = _y + _h / 2;
 	// ink coming: the inkwell, as you click for the ink view (Jared, 2026-11-22)
 	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7, 1, false);
 	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, 1, 1, 0, _inst.template.color, 1.0);
-	if (_inst.permanent) {
-		draw_set_color(global.ui_col.brass);
-		draw_set_alpha(0.9);
-		draw_circle(_cx, _cy, _w * 0.56, true);
-		draw_circle(_cx, _cy, _w * 0.56 + 1, true);
-		draw_set_alpha(1);
-		draw_set_color(c_white);
-	}
 	// a Conch shell: the damage left before this layer breaks, bottom left (its layers left are the number on the right)
 	if (_inst.template._id == "conch_layers") {
 		draw_set_font(ftDefault);
@@ -661,6 +671,7 @@ function buff_tooltip_text(_inst, _list = undefined) {
 		}
 	} else {
 		if (_inst.template._id == "conch_layers") array_push(_bits, string(max(0, _inst.remaining)) + ((_inst.remaining == 1) ? " layer left" : " layers left") + ", " + string(max(0, _inst.amount)) + " damage to break this one");
+		else if (_inst.template._id == "turtle_shell") array_push(_bits, string(max(0, _inst.amount)) + " damage left");
 		else if (_inst.permanent) array_push(_bits, "Lasts all fight");
 		else if (_inst.remaining == 1) array_push(_bits, "1 turn left");
 		else if (_inst.remaining > 1) array_push(_bits, string(_inst.remaining) + " turns left");

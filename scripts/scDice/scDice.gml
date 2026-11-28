@@ -1330,15 +1330,17 @@ function generate_dice_bag() {
 	// --- Alignment extremes: a push you can repeat
 	global.die_mercy = make_die_struct(
 	    1, 4, "BLK", "BLK", "", "Mercy die",
-	    "When played: +1 alignment.",
+	    "If it rolls {max}, +1 alignment.",
 		"common",
 		30,
 	    [
 	        {
-	            trigger: "on_dice_played_to_slot",
+	            trigger: "on_die_rolled", // only its top face moves it (Jared, 2026-11-28: it was every play)
 	            modify: function(_context) {
-					if (_context._d_struct.uid != _context._die_struct_source.uid) return;
-					gain_alignment(1);
+	            	if (_context.min_roll < _context.max_roll && _context.face == _context.max_roll) {
+	            		die_effect_popup(_context._die_struct, "+1 alignment", c_white);
+	            		gain_alignment(1);
+	            	}
 	            }
 	        }
 	    ]
@@ -1347,15 +1349,17 @@ function generate_dice_bag() {
 
 	global.die_cutthroat = make_die_struct(
 	    1, 4, "ATK", "ATK", "", "Cutthroat die",
-	    "When played: -1 alignment.",
+	    "If it rolls {min}, -1 alignment.",
 		"common",
 		30,
 	    [
 	        {
-	            trigger: "on_dice_played_to_slot",
+	            trigger: "on_die_rolled", // only its bottom face moves it (Jared, 2026-11-28: it was every play)
 	            modify: function(_context) {
-					if (_context._d_struct.uid != _context._die_struct_source.uid) return;
-					gain_alignment(-1);
+	            	if (_context.min_roll < _context.max_roll && _context.face == _context.min_roll) {
+	            		die_effect_popup(_context._die_struct, "-1 alignment", c_white);
+	            		gain_alignment(-1);
+	            	}
 	            }
 	        }
 	    ]

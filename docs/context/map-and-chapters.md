@@ -54,3 +54,5 @@ Players read **"leg"** for what the code calls a spread (two facing pages: your 
 ## Encounters by chapter (v0.4)
 
 `chapter_fill_encounters(list, elites)` (scMap) fills the encounter and elite pools for the current chapter: chapter 1 uses "Encounter n" / "Elite n" (Act 1), chapter 2 only "Reach n" / "Reach Elite n" (the Smugglers' Reach), chapter 3 both until Act 3 exists. `get_combat_enemies` maps each key to its enemies; chapter 2's boss is The Drowned Admiral, other chapters the Barnacle Titan. Bounties (`generate_bounties`) pick elite keys the same way. Cast and plans: `docs/design/enemies-act2-3.md`.
+
+Enemy numbers are hard-coded per enemy; there is no per-chapter scaling (2026-11-28). Chapter 3 mixes both pools and the Barnacle Titan until Act 3 exists.
