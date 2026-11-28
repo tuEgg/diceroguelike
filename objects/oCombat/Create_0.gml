@@ -48,6 +48,10 @@ played_uids = [];              // dice played this turn (uid): "when played" eff
 rerolls_used = 0;              // rerolls this turn (right-click a die in hand, 3 insight each: combat_reroll_die)
 redraws_used = 0;              // unused now: a redraw is paid as you discard (combat_discard_and_redraw)
 overboard_dice = [];
+dice_hidden = false;    // Mist: your hand is face down this turn (set by an enemy rule in on_turn_start, drawn by oDice)
+bargain_pending = [];     // choices an enemy forces on you (combat_bargain_queue), shown when your turn starts
+bargain_choice = -1;      // the option clicked in the popup (combat_bargain_draw); Step applies it (combat_bargain_resolve)
+bargain_locked = false;   // Step holds UI_LAYER.POPUP while a bargain waits, so nothing under it takes a click
 // F242 content pass: counted each turn (reset in START_TURN) or for the fight
 ink_max_bonus = 0;            // Inkpot dice played this fight: +2 max ink each (intel_max)
 ink_actions_this_turn = 0;    // Calligrapher's die: ink actions taken this turn

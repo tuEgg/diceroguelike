@@ -207,6 +207,7 @@ enum WORLD_STATE {
 	STRAIT // the spread is done: its sea stops are on the map (strait_draw), then TURNING (added last so saved numbers keep their meaning)
 }
 world_state = WORLD_STATE.OPENING;
+boss_preview = true; // the book opens on the chapter's boss (boss_preview_draw); never saved, a loaded game turns it off
 
 book_open_scale = 0;
 page_turn_scale = 1;

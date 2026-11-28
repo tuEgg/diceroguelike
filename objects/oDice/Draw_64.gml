@@ -7,6 +7,8 @@ image_blend = get_dice_color(struct.possible_type);
 // ("d6") elsewhere, a multitype die split in its colours. The sprite only if it somehow has no struct.
 var _coded = is_struct(struct);
 var _die_r = 36 * scale * (1 + 0.22 * land_pop);
+// Mist: a die in hand is face down (its number never drawn or told) until revealed or played (die_is_hidden)
+var _hide_face = (_coded && room == rmCombat && !tumbling && die_has_faces(struct) && die_is_hidden(struct));
 if (_coded) {
 	var _face = tumbling ? flick_face : (die_has_faces(struct) ? die_face_total(struct) : -1);
 	var _wobble = over_discard ? sin(current_time / 70) * 9 : 0;
@@ -15,10 +17,11 @@ if (_coded) {
 	// in hand, what it gets on top of its roll wherever it's played (its own effect, keepsakes, Might...): the face shows
 	// the final total and the corner says "roll+bonus", as in a slot (Jared, 2026-11-24); slot bonuses only count once it's in a slot
 	var _hand_bonus = 0, _roll_only = _face;
-	if (room == rmCombat && !tumbling && instance_exists(oCombat) && !oCombat.show_rewards) {
+	if (room == rmCombat && !tumbling && !_hide_face && instance_exists(oCombat) && !oCombat.show_rewards) {
 		_hand_bonus = get_dice_output(struct, -1, -1, true, "player").keepsake_dice_bonus_amount; // read only
 		if (_face >= 1 && _hand_bonus != 0) _face = max(0, _face + _hand_bonus);
 	}
+	if (_hide_face) _face = -2;
 	draw_die(x, y, _die_r * _jig.scale, dice_value, _face, over_discard ? colours_merge(_cols, c_black, 0.25) : _cols, tumble_angle + _wobble + _jig.angle, image_alpha, struct);
 	// (its roll+bonus corner note is drawn after the keyword icons below, so it sits in front of them)
 	// over the discard pile: letting go discards it (redraws are bought in the insight phase)
@@ -105,7 +108,8 @@ if (!_kw_hover && mouse_hovering(x, y, sprite_width, sprite_height, true)) {
 	var _r_now = (_coded ? 36 * scale : sprite_height / 2);
 	// in an event, a click sends it to the bag (F149, oDice Step); not while the plank waits for one
 	var _ev_hint = (room == rmEvent && !(instance_exists(oEventManager) && oEventManager.deleting_die == 1)) ? "Click to bag it." : "";
-	queue_die_tip(struct, x, y - _r_now * 1.25, undefined, _ev_hint);
+	// Mist: the tip says the range, never the roll
+	queue_die_tip(struct, x, y - _r_now * 1.25, _hide_face ? string(dice_output.min_roll) + "-" + string(dice_output.max_roll) : undefined, _hide_face ? "Mist: dice are face down this turn." : _ev_hint);
 	
 	var off_x = 0;
 	var off_y = 0;

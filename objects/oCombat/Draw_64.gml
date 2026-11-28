@@ -62,6 +62,8 @@ dice_played_scale = lerp(dice_played_scale, 1.0, 0.05);
 dice_played_color = merge_colour(dice_played_color, c_white, 0.05);
 tokens_args = { cx: _et_cx, right: gui_w - 30, y: _et_cy - _et_h / 2 - 24 };
 if (!show_rewards) combat_turn_tokens_draw(tokens_args.cx, tokens_args.right, tokens_args.y, false);
+// Mist: a cloud over the plays row while your dice are face down (hover says so)
+if (dice_hidden && state == CombatState.PLAYER_INPUT && !show_rewards) combat_mist_note_draw(tokens_args.cx, tokens_args.y - 70);
 draw_set_font(ftBig);
 
 // Click handling
@@ -623,7 +625,7 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		if (current_time - enemy.death_t < 130) _e_flash = true;
 	}
 	if (_e_flash) hit_flash_set(true);
-	draw_sprite_ext(sEnemies, enemy.data.index, enemy.pos_x, enemy.pos_y + 60 + _e_sink, enemy.scale, enemy.scale, _e_ang, c_white, enemy.alpha);
+	draw_sprite_ext(sEnemies, enemy.data.index, enemy.pos_x, enemy.pos_y + 60 + _e_sink, enemy.scale * enemy.data.size, enemy.scale * enemy.data.size, _e_ang, enemy.data.tint, enemy.alpha);
 	if (_e_flash) hit_flash_set(false);
 	
 	// X and Y coordinates for testing: turned off (flip to true when placing enemies)
@@ -734,6 +736,29 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		}
 		
 		draw_outline_text(text, global.ui_col.paper_hi, global.ui_col.ink, 1, text_x, yy, enemy.intent.scale, enemy.intent.alpha); // ink on the tag
+
+		// Tide preview (data.show_next): the moves that follow this one, faded on a small tag at its right (enemy_next_moves)
+		var _next_moves = reveal_intent_all ? enemy_next_moves(enemy) : [];
+		if (array_length(_next_moves) > 0) {
+			var _ps = 0.5 * _is, _pgap = 6 * _is;
+			var _pw = 24 * _is;
+			for (var nm = 0; nm < array_length(_next_moves); nm++) _pw += combat_move_icon_w(_next_moves[nm], _ps) + _pgap;
+			var _ph = sprite_get_height(sIntentIcons) * _ps + 16 * _is;
+			var _px1 = xx + tag_w / 2 + 8, _pa = enemy.intent.alpha * 0.6;
+			ui_paper(_px1, yy - _ph / 2, _px1 + _pw, yy + _ph / 2, e * 11 + 9, global.ui_col.paper, _pa, 2, false);
+			draw_set_alpha(_pa);
+			draw_set_color(global.ui_col.ink);
+			draw_triangle(_px1 + 6 * _is, yy - 6 * _is, _px1 + 6 * _is, yy + 6 * _is, _px1 + 14 * _is, yy, false); // a small arrow: what comes next
+			var _ix = _px1 + 22 * _is;
+			for (var nm = 0; nm < array_length(_next_moves); nm++) {
+				var _iw = combat_move_icon_w(_next_moves[nm], _ps);
+				combat_move_icon_draw(_ix + _iw / 2, yy, _next_moves[nm], _ps, _pa);
+				_ix += _iw + _pgap;
+			}
+			draw_set_alpha(1);
+			draw_set_color(c_white);
+			if (!show_rewards && mouse_hovering(_px1, yy - _ph / 2, _pw, _ph, false)) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Next", enemy_next_text(enemy));
+		}
 
 		// Quill: click an intent, then choose Reroll (the enemy picks a different move) or Halve (its numbers this turn)
 		var _intent_hover = mouse_hovering(xx, yy, tag_w, tag_h, true);

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scEnemyRules",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scEnemyRules",
+  "parent":{
+    "name":"scripts",
+    "path":"folders/scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

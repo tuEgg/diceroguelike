@@ -33,6 +33,7 @@
 | 57: Giant Conch update (still v0.3.0) | F320 | `dev` | **Not yet play-tested.** The Conch shows the damage left on this layer; layers break at 8 / 10 / 12; hits lose 2 (1 on the last layer). |
 | 59: playtest feedback 6 (2026-11-28) | F325-F333 | `dev` | **Not yet play-tested.** Crow's Nest gives ink at once, Sticky stays a turn when it claims a slot, Lodestone steeper, take-back clack, the quartermaster at chapters 2 and 3 (heals to full), attack+block icons in the queue, debuff boxes beside the intent tooltip, grown dice drawn at their new size, one workbench note. Glyph icons: F334. |
 | 61: Jared's feedback 7 (2026-11-28): shell, permanent Might and Balance, alignment dice, no chapter scaling, drill grip | F337-F341 | `dev` | **Not yet play-tested.** Turtle Shell is a white 20 that breaks; Might and Balance always last the fight (provisional rebalance, to discuss); the alignment dice only move it on their extreme face; chapter scaling is gone and Act 2 numbers are hard-coded; the drill is held at its handle. |
+| 62: v0.4 enemy pass: new mechanics, Act 1 Bosun, Act 2 and Act 3 casts, Pirate King, Mist/Tide/Bargain, boss preview, debug tools | F342-F350 | `dev` | **Not yet play-tested; nothing has been compiled.** Conch shell reworked (one layer), the Bosun and Brawler, 8 new Act 2 enemies and retrofits, 18 Act 3 regulars, 3 Act 3 elites and a three-bar Pirate King. Chapter 3 is Act 3 only. Use F1 > Fight and F1 > Chapter to test everything. |
 | 60: v0.4 Act 2 enemies + workbench drill grip | F335, F336 | `dev` | **Not yet play-tested.** The Smugglers' Reach: 10 regulars, 3 elites and a boss for chapter 2 (Act 1 art as placeholders); chapter 2 draws only from them. The drill is held by its handle with its note beside it. |
 | 58: art pass wired in (2026-11-25) | F321-F324 | `dev` | **Not yet play-tested; GameMaker needs reopening.** New code-drawn icons for every keepsake, core, potion and tool; big workbench tools with a closed-cutters frame; the Bin as a sprite. |
 | 56: keepsake changes (Jared, 2026-11-24) | F316-F327 | `dev` | **Not yet play-tested.** Twelve keepsakes reworked (see docs/keepsakes.md). |
@@ -109,6 +110,15 @@
 - F339 Mercy die: "If it rolls {max}, +1 alignment." Cutthroat die: "If it rolls {min}, -1 alignment." Nothing on other faces.
 - F340 Chapter scaling is removed. Act 1 enemies keep their numbers (the 20% attack boost stays); the Act 2 cast now has its old chapter 2 numbers written into scEnemies (+50% health, +3 attack and block). Chapter 3 is easier until Act 3 exists (Act 1 and 2 enemies unscaled, Barnacle Titan boss at its Act 1 numbers).
 - F341 Workbench: the drill is held at its crank handle, under the knob and above the chuck; its note sits above and beside the handle.
+- F342 Giant Conch: its icon shows a white 20. It blocks 2 damage from every hit and breaks after it has lost 20 health (damage that got past block), stunning it. It stays broken. The Turtle (and the Reef Crab's old shell) only keeps its block between turns.
+- F343 Act 1: the Brawler (Encounter 8 and 9) gains 1 Might the first time you play a Block die each turn; The Bosun (Elite 3, in place of the duplicate Captain fight) opens with Bellow (+2 Might) and gains 1 Might for every Block die you play. Race him or take a hit. The new Chain Shot die hits every other enemy for half its roll.
+- F344 Act 2 retrofits and new enemies (F1 > Fight, Act 2): Powder Monkey's Fuse (6 damage before it acts puts it out), Reef Crab's Clam (6 block on the first hit each turn), Fog Wraith's Ink Sac, Navigator's cycle with a next-move preview, Phantom Quartermaster's Impound (a Strongbox holds your biggest die until it breaks), Brine Hag's Kelp Snare (Seaweed), the Drowned Admiral's Barnacle Shot; new: Kelp Tangler, Albatross (half damage until hit three times), Ink Eater, Man o' War (splits), Sea Urchin (Barbs), Reef Warden, Moray Matriarch. Check Seaweed never outlasts the fight and an impounded die always comes back.
+- F345 Act 3 regulars: Storm Petrel, Lava Crab, Magma Imp, Marine, Cannoneer and Powder Boy, Kraken Tentacle, Reaper's Crow, Anchor Golem, Shipwreck Ghoul, Grey Galleon (survive 5 turns), Mist Wight, Thing in the Net, Fire Ship, Brittle Idol, Sea's Judge, Siren, Tide Witch, Deep Angler. Chapter 3 draws only from these ("Edge 1-18").
+- F346 Act 3 elites (bounties and the map): The Warden of the Volcano (Embers burn you for 3 if left in hand), The Drowned Knight (every other turn each die deals 1), Calypso (Bargain: a choice popup).
+- F347 The Pirate King (chapter 3 boss): three separate health bars. Bar 1 impounds your biggest die and has Marines; bar 2 has Mist, Seaweed and a next-move preview; bar 3 caps the health he can lose each turn and gains Might. Check the phase changes, the Marines and that the die comes back.
+- F348 Mist: dice in hand show "?" until placed (ink view: an eye reveals one for 1 ink). Tide preview: Navigator, Tide Witch and the King's second bar show their next two moves faded beside the intent. The Bargain popup blocks everything until you pick.
+- F349 Boss preview: at the start of each chapter (after the quartermaster) a page shows the chapter's boss; Continue turns to the first spread.
+- F350 Debug (F1): the Fight list is grouped by act and scrolls; a Chapter tab jumps to chapter 2 or 3 and fights the chapter's boss; in a fight M adds Might, V Balance, J Seaweed, K Embers, I fills ink, O toggles an enemy state overlay.
 - F336 Workbench: the drill hangs from its handle under the cursor, so the chuck, core and bit stay in view; its one note sits beside the handle.
 - F303 Hover a die that has a core (bag, hand, queue, workbench): the core is the first box under its tip, with its icon, name and what it does. Check an alignment core at neutral.
 
@@ -280,6 +290,10 @@ All known P0 bugs are fixed, see DONE.
 Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discussion.
 
 **Open from the playtests (2026-11-19 and 2026-11-20)**
+
+- F351 (later) Show the chapter's boss at the start of each chapter and name the chapter after the boss (a simple boss page is in batch 62; the naming and a fuller preview wait).
+- F352 (later) Real art for the v0.4 cast (docs/art/enemy-pipeline.md); every new enemy is a tinted, resized Act 1 frame for now, and the new buffs reuse icon frames.
+
 - F139 Giant Conch (parked by Jared, 2026-11-19; the summon intent icon is done): its echo attack uses the normal attack icon, no separate normal attack, less damage reduction (discuss numbers).
 - F151 (alignment cores done, batch 20) Cores beyond weighted/loaded: every core should be worth taking (no reason to take weighted or loaded otherwise). Alignment cores (chaotic rolls the lower your alignment, central rolls the higher).
 - F152 Alignment in combat: e.g. start with a d4 shaped by alignment.

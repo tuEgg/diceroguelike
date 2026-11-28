@@ -26,13 +26,7 @@ if (room == rmMap) {
 		// Change enemy encounters after we've cleared 4 nodes
 		if (nodes_cleared == 4) {
 			ds_list_clear(possible_encounters);
-			ds_list_add(possible_encounters, "Encounter 1");
-			ds_list_add(possible_encounters, "Encounter 2");
-			ds_list_add(possible_encounters, "Encounter 3");
-			ds_list_add(possible_encounters, "Encounter 4");
-			ds_list_add(possible_encounters, "Encounter 5");
-			ds_list_add(possible_encounters, "Encounter 6");
-			ds_list_add(possible_encounters, "Encounter 7");
+			chapter_fill_encounters(possible_encounters, false); // the whole chapter pool (Encounter 8 and 9 included)
 		}
 		
 		// Start pushing for bounties after node 3

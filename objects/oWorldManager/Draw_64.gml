@@ -249,7 +249,8 @@ if (room == rmMap || peek_now) {
 		if (world_state == WORLD_STATE.OPENING) {		
 			book_open_scale = lerp(book_open_scale, 1.0, 0.08);
 			
-			if (book_open_scale > 0.99) {
+			// the draft waits while the chapter boss is on show (boss_preview_draw, last in this event)
+			if (book_open_scale > 0.99 && !boss_preview) {
 				world_state = WORLD_STATE.DRAFTING;
 			}
 			
@@ -523,6 +524,9 @@ if (room == rmMap || peek_now) {
 			}
 		}
 	}
+
+	// a new chapter: its boss on a page of the book before the first spread
+	if (room == rmMap && world_state == WORLD_STATE.OPENING && boss_preview && book_open_scale > 0.97) boss_preview_draw();
 
 }
 

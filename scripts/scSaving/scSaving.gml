@@ -2,7 +2,7 @@
 #macro SAVE_VERSION 2
 // the build players see in the corner of the main menu and pause menu. dev shows the next version with -dev;
 // set the plain number when releasing to main (and tag the commit with it, e.g. v0.1.2)
-#macro GAME_VERSION "0.3.0"
+#macro GAME_VERSION "0.4.0-dev"
 
 function save_game(_slot) {
 	// Serialise dice bag
@@ -189,6 +189,7 @@ function load_game(_slot) {
 	oWorldManager.choices_locked = _save.choices_locked;
 	//oWorldManager.next_node = _save.next_node;
     oWorldManager.world_state = _save.world_state;
+	oWorldManager.boss_preview = false; // the boss page is shown once as a chapter begins, never after a load
 	oWorldManager.pages_cleared = _save.pages_cleared;
 	oWorldManager.spreads_cleared = _save.spreads_cleared;
 	oWorldManager.page_image_indices = _save.page_image_indices;

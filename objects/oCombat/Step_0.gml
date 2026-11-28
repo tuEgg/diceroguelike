@@ -38,31 +38,50 @@ switch (state) {
 			var enemy_data = room_enemies[| e].data;
 			var enemy = room_enemies[| e];
 			
-			if (enemy.dead) continue;
+			if (enemy.dead || enemy.turn_done) continue; // a summon that came in mid-round sits this one out
 			
 			// pick this turn's move by the enemy's move_order (triggers below can override it)
+			var _prev_move = enemy.move_number;
 			enemy.move_number = enemy_pick_move_index(enemy);
 			
 			var _intent_move = enemy_data.moves[| enemy.move_number];
 			
 			// Overwrite the above with priority triggers
+			var _forced = false; // a FIRST, HEALTH 50 or PRIORITY move took the turn
 			for (var i = 0; i < ds_list_size(enemy_data.moves); i++) {
 				var _move = enemy_data.moves[| i];
 				if (variable_struct_exists(_move, "use_trigger")) {
 					switch (_move.use_trigger) {
 						case "FIRST":
-							if (turn_count == 1) _intent_move = _move;
+							if (turn_count == 1) { _intent_move = _move; _forced = true; }
 						break;
 						
 						case "HEALTH 50":
 							if (enemy.hp <= enemy.max_hp/2 && !variable_struct_exists(_move, "trigger_used")) {
 								_intent_move = _move;
+								_forced = true;
 								_move.trigger_used = true; // once per fight, this move struct belongs to this enemy only
 							}
 						break;
 						
 						case "PRIORITY":
 							_intent_move = _move;
+							_forced = true;
+						break;
+					}
+				}
+			}
+			
+			if (_forced && enemy_data.move_order == "ordered") enemy.move_number = _prev_move; // the cycle did not advance
+			// the other HEALTH n triggers, after the rest so a FIRST or PRIORITY move wins without using the trigger up
+			if (!_forced) {
+				for (var i = 0; i < ds_list_size(enemy_data.moves); i++) {
+					var _move = enemy_data.moves[| i];
+					if (!variable_struct_exists(_move, "use_trigger")) continue;
+					var _hp_pct = enemy_hp_threshold(_move.use_trigger); // HEALTH n for any n (HEALTH 50 is handled above)
+					if (_hp_pct >= 0 && _hp_pct != 50 && enemy.hp <= enemy.max_hp * _hp_pct / 100 && !variable_struct_exists(_move, "trigger_used")) {
+						_intent_move = _move;
+						_move.trigger_used = true;
 						break;
 					}
 				}
@@ -113,6 +132,7 @@ switch (state) {
 			turn_count: turn_count,
 		};
 		
+		dice_hidden = false; // Mist (an enemy rule sets it again in on_turn_start)
 		combat_trigger_effects("on_turn_start", turn_start_data);
 		// Balance earned last turn (Balanced die rolled its max)
 		if (balance_next_turn > 0) { apply_buff("player", oRunManager.buff_balance, balance_next_turn, 1, false, { source: "player", index: -1 }); balance_next_turn = 0; }
@@ -563,17 +583,25 @@ if (state == CombatState.PLAYER_INPUT && !insight_phase_done && !is_dealing_dice
 if (ink_waiting && (insight_view || actions_submitted || dice_played > 0 || state != CombatState.PLAYER_INPUT)) ink_waiting = false;
 if (ink_waiting) ink_pulse = max(ink_pulse, 21); else if (ink_pulse > 0) ink_pulse--;
 if (insight_view) ink_pulse = 0;
+// a bargain (combat_bargain_queue) holds the screen once your hand is dealt: its click is applied here, and until each is
+// answered nothing under the popup takes a click (UI_LAYER.POPUP), Enter included
+if (bargain_choice >= 0) combat_bargain_resolve();
+var _bargain_up = combat_bargain_blocking();
+if (_bargain_up) {
+	bargain_locked = true;
+	if (global.ui_layer == UI_LAYER.BASE) global.ui_layer = UI_LAYER.POPUP;
+}
 // Enter confirms (closes the log), like the button that stands in for End Turn (it can't be reopened until next turn)
 var _sealed_now = false;
-if (keyboard_check_pressed(vk_enter) && insight_view && insight_view_age > 0) { combat_insight_view_set(false); _sealed_now = true; }
+if (keyboard_check_pressed(vk_enter) && insight_view && insight_view_age > 0 && !_bargain_up) { combat_insight_view_set(false); _sealed_now = true; }
 // Tab toggles the ink view, as clicking the inkwell does (Jared, 2026-11-24)
-if (keyboard_check_pressed(vk_tab) && !show_rewards && !global.all_input_disabled && !global.show_settings) {
+if (keyboard_check_pressed(vk_tab) && !show_rewards && !global.all_input_disabled && !global.show_settings && !_bargain_up) {
 	if (insight_view) { if (insight_view_age > 0) combat_insight_view_set(false); }
 	else if (state == CombatState.PLAYER_INPUT && !intel_is_blotted() && global.ui_layer == UI_LAYER.BASE && !tutorial_active()) combat_insight_view_set(true);
 }
 if (insight_view && (state != CombatState.PLAYER_INPUT || show_rewards || intel_is_blotted())) combat_insight_view_set(false);
 
-if (keyboard_check_pressed(vk_enter) && !_sealed_now && state == CombatState.PLAYER_INPUT && !is_dealing_dice && !insight_view && !global.map_peek && tutorial_allows("end_turn")) {
+if (keyboard_check_pressed(vk_enter) && !_sealed_now && state == CombatState.PLAYER_INPUT && !is_dealing_dice && !insight_view && !global.map_peek && !_bargain_up && !bargain_locked && tutorial_allows("end_turn")) {
     actions_submitted = true;
 }
 

@@ -24,7 +24,7 @@ function debug_menu_init() {
 		scroll: 0,
 		prev_ui_layer: UI_LAYER.BASE,
 
-		tabs: ["Run", "Fight", "Combat", "Dice", "Keepsakes", "Items", "Events", "Rooms", "Hotkeys"],
+		tabs: ["Run", "Fight", "Chapter", "Combat", "Dice", "Keepsakes", "Items", "Events", "Rooms", "Hotkeys"],
 
 		// Fight builder
 		enemy_names: ["Deckhand", "Baby Kraken", "Seagull", "Thug", "Pirate Ruffian", "Parrot", "Peg-leg", "Elizabeak", "Bill",
@@ -32,6 +32,9 @@ function debug_menu_init() {
 			// Act 2 (v0.4)
 			"Smuggler", "Lookout", "Cutpurse", "Reef Crab", "Moray Eel", "Powder Monkey", "Drowned Sailor", "Jellyfish", "Fog Wraith", "Navigator",
 			"Smuggler Queen", "Phantom Quartermaster", "Brine Hag", "The Drowned Admiral"],
+		enemy_lines: [],			// the Fight tab's rows, grouped by act (debug_build_enemy_lines)
+		enemy_lines_size: -1,		// size of global.enemy_list when they were built, to notice a changed list
+		overlay: false,				// enemy state overlay in a fight (O)
 		fight_picks: [],			// enemy names in the fight being built
 		fight_type: 0,				// index into fight_types
 		fight_types: [
@@ -119,6 +122,7 @@ function debug_in_run() {
 function debug_menu_open() {
 	var dbg = global.dbg;
 	dbg.open = true;
+	debug_build_enemy_lines();
 	dbg.prev_ui_layer = global.ui_layer;
 	global.ui_layer = UI_LAYER.DEBUG; // blocks hovers and clicks on the game underneath
 }
@@ -172,6 +176,12 @@ function debug_menu_step() {
 function debug_hotkeys() {
 	if (global.all_input_disabled) exit;
 
+	// O: enemy state overlay (drawn in a fight, off by default)
+	if (keyboard_check_pressed(ord("O"))) {
+		global.dbg.overlay = !global.dbg.overlay;
+		debug_say("Enemy overlay " + (global.dbg.overlay ? "on" : "off"));
+	}
+
 	var in_run = instance_exists(oRunManager) && instance_exists(oWorldManager);
 	if (!in_run) exit;
 
@@ -198,6 +208,15 @@ function debug_hotkeys() {
 		oCombat.is_dealing_dice = true;
 	}
 
+	// combat testing keys: M / V buffs, J / K junk, I ink
+	if (in_combat) {
+		if (keyboard_check_pressed(ord("M"))) debug_player_buff(oRunManager.buff_might, "Might");
+		if (keyboard_check_pressed(ord("V"))) debug_player_buff(oRunManager.buff_balance, "Balance");
+		if (keyboard_check_pressed(ord("J"))) debug_add_junk("seaweed");
+		if (keyboard_check_pressed(ord("K"))) debug_add_junk("ember");
+		if (keyboard_check_pressed(ord("I"))) debug_ink_full();
+	}
+
 	// N: complete this spread (on the map)
 	if (keyboard_check_pressed(ord("N")) && room == rmMap) {
 		debug_complete_spread();
@@ -215,6 +234,175 @@ function debug_kill_all_and_end_turn() {
 	with (oCombat) {
 		if (state == CombatState.PLAYER_INPUT && !is_dealing_dice && !show_rewards) actions_submitted = true;
 	}
+}
+
+/// +1 of a buff on the player (Might and Balance are always permanent, apply_buff forces it).
+function debug_player_buff(_template, _name) {
+	if (room != rmCombat || !instance_exists(oCombat)) { debug_say("Only works during a fight"); exit; }
+	apply_buff("player", _template, 1, 1, false, { source: "player", index: -1 });
+	debug_say("+1 " + _name);
+}
+
+/// Two junk dice (scEnemyRules) into the bag for this fight.
+function debug_add_junk(_kind) {
+	if (room != rmCombat || !instance_exists(oCombat)) { debug_say("Only works during a fight"); exit; }
+	combat_add_junk(_kind, 2);
+	debug_say("+2 " + ((_kind == "ember") ? "Embers" : "Seaweed") + " in the bag");
+}
+
+function debug_ink_full() {
+	if (room != rmCombat || !instance_exists(oCombat)) { debug_say("Only works during a fight"); exit; }
+	oCombat.player_intel = intel_max();
+	debug_say("Ink full");
+}
+
+/// The bosses, one per chapter (chapter 1, 2, 3).
+function debug_boss_names() {
+	return ["Barnacle Titan", "The Drowned Admiral", "Pirate King"];
+}
+
+/// Enemies that only ever arrive by being summoned, listed apart in the picker.
+function debug_helper_names() {
+	return ["Strongbox", "Pirate Strongbox", "Man o' War Half", "Ghoul Shard"];
+}
+
+/// 0 regular, 1 elite, 2 boss, 3 summon-only helper
+function debug_enemy_group(_enemy) {
+	if (array_contains(debug_boss_names(), _enemy.name)) return 2;
+	if (array_contains(debug_helper_names(), _enemy.name)) return 3;
+	return _enemy.elite ? 1 : 0;
+}
+
+/// Rebuild the Fight tab's rows from global.enemy_list: a header per act and kind, then the names two to a row.
+/// A row is { head } or { a, b }. Falls back to the typed enemy_names when the list doesn't exist.
+function debug_build_enemy_lines() {
+	var dbg = global.dbg;
+	var _lines = [];
+	var _have_list = variable_global_exists("enemy_list") && ds_safe_exists(global.enemy_list, ds_type_list);
+
+	if (!_have_list) {
+		array_push(_lines, { head: "All enemies" });
+		for (var i = 0; i < array_length(dbg.enemy_names); i += 2) {
+			array_push(_lines, { a: dbg.enemy_names[i], b: (i + 1 < array_length(dbg.enemy_names)) ? dbg.enemy_names[i + 1] : "" });
+		}
+		dbg.enemy_lines = _lines;
+		dbg.enemy_lines_size = -1;
+		return;
+	}
+
+	var _kinds = ["Regular", "Elite", "Boss", "Summoned only"];
+	for (var _act = 1; _act <= 3; _act++) {
+		for (var _kind = 0; _kind < 4; _kind++) {
+			// the names in this group, A to Z so one is quick to find
+			var _names = [];
+			for (var i = 0; i < ds_list_size(global.enemy_list); i++) {
+				var _e = global.enemy_list[| i];
+				var _e_act = clamp(variable_struct_exists(_e, "act") ? _e.act : 1, 1, 3);
+				if (_e_act != _act || debug_enemy_group(_e) != _kind) continue;
+				array_push(_names, _e.name);
+				var _at = array_length(_names) - 1;
+				while (_at > 0 && _names[_at - 1] > _names[_at]) {
+					var _swap = _names[_at];
+					_names[_at] = _names[_at - 1];
+					_names[_at - 1] = _swap;
+					_at--;
+				}
+			}
+			if (array_length(_names) == 0) continue;
+
+			array_push(_lines, { head: "ACT " + string(_act) + "  -  " + _kinds[_kind] + "  (" + string(array_length(_names)) + ")" });
+			for (var i = 0; i < array_length(_names); i += 2) {
+				array_push(_lines, { a: _names[i], b: (i + 1 < array_length(_names)) ? _names[i + 1] : "" });
+			}
+		}
+	}
+
+	dbg.enemy_lines = _lines;
+	dbg.enemy_lines_size = ds_list_size(global.enemy_list);
+}
+
+/// Jump the run forward to a chapter, as turning to it would (map only). Never goes back.
+function debug_goto_chapter(_target) {
+	if (!debug_in_run()) exit;
+	if (room != rmMap) { debug_say("Go to the map first"); exit; }
+	if (_target > CHAPTER_COUNT || oWorldManager.chapter >= _target) { debug_say("Only forward, to a later chapter"); exit; }
+	while (oWorldManager.chapter < _target) {
+		with (oWorldManager) start_new_chapter();
+	}
+	debug_menu_close(true);
+	// the quartermaster's offer is a popup that start_new_chapter raised, and closing the menu reset the layer
+	if (variable_instance_exists(oRunManager, "new_run_offering") && oRunManager.new_run_offering) global.ui_layer = UI_LAYER.POPUP;
+	debug_say("Chapter " + string(oWorldManager.chapter));
+}
+
+/// A value as short text for the overlay.
+function debug_value_text(_value) {
+	if (is_struct(_value)) return "{..}";
+	if (is_array(_value)) return "[" + string(array_length(_value)) + "]";
+	if (is_method(_value) || is_undefined(_value)) return "-";
+	return string(_value);
+}
+
+/// The enemy state overlay (O): per living enemy, its numbers and every buff with its state struct.
+/// Drawn from oDebugger's Draw GUI so it never touches oCombat.
+function debug_enemy_overlay_draw() {
+	var dbg = global.dbg;
+	if (!dbg.overlay) exit;
+	if (room != rmCombat || !instance_exists(oCombat)) exit;
+	if (!ds_safe_exists(oCombat.room_enemies, ds_type_list)) exit;
+
+	var gui_w = display_get_gui_width();
+	var gui_h = display_get_gui_height();
+
+	draw_set_font(ftTiny);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
+	var _lh = string_height("Ag") + 2;
+
+	for (var i = 0; i < ds_list_size(oCombat.room_enemies); i++) {
+		var _e = oCombat.room_enemies[| i];
+		if (_e.dead) continue;
+
+		var _lines = [];
+		array_push(_lines, _e.data.name + "   HP " + string(_e.hp) + "/" + string(_e.max_hp));
+		array_push(_lines, "phase " + string(variable_struct_exists(_e, "phase_index") ? _e.phase_index : 0) + "   block " + string(_e.block_amount));
+		array_push(_lines, string(_e.data.move_order) + "   move# " + string(_e.move_number));
+
+		if (ds_safe_exists(_e.debuffs, ds_type_list)) {
+			for (var d = 0; d < ds_list_size(_e.debuffs); d++) {
+				var _inst = _e.debuffs[| d];
+				var _text = _inst.template.name + " x" + string(_inst.amount) + (_inst.permanent ? " perm" : " " + string(_inst.remaining) + "t");
+				if (variable_struct_exists(_inst, "state") && is_struct(_inst.state)) {
+					var _keys = variable_struct_get_names(_inst.state);
+					for (var k = 0; k < array_length(_keys); k++) {
+						_text += "  " + _keys[k] + "=" + debug_value_text(_inst.state[$ _keys[k]]);
+					}
+				}
+				array_push(_lines, _text);
+			}
+		}
+
+		var _w = 0;
+		for (var l = 0; l < array_length(_lines); l++) _w = max(_w, string_width(_lines[l]));
+		var _h = array_length(_lines) * _lh;
+
+		// above the enemy, kept on screen
+		var _bx = clamp(_e.pos_x - _w / 2, 4, max(4, gui_w - _w - 12));
+		var _by = clamp(_e.pos_y - 330, 60, max(60, gui_h - _h - 8));
+
+		draw_set_alpha(0.75);
+		draw_set_color(c_black);
+		draw_rectangle(_bx - 4, _by - 2, _bx + _w + 4, _by + _h + 2, false);
+		draw_set_alpha(1.0);
+		for (var l = 0; l < array_length(_lines); l++) {
+			draw_set_color(l == 0 ? c_yellow : c_white);
+			draw_text(_bx, _by + l * _lh, _lines[l]);
+		}
+	}
+
+	draw_set_alpha(1.0);
+	draw_set_color(c_white);
+	draw_set_font(ftDefault);
 }
 
 /// Called on every room start from oDebugger.
@@ -377,6 +565,9 @@ function debug_menu_draw() {
 	if (!DEBUG_TOOLS) exit;
 
 	var dbg = global.dbg;
+
+	debug_enemy_overlay_draw();
+
 	if (!dbg.open) exit;
 
 	var gui_w = display_get_gui_width();
@@ -444,6 +635,10 @@ function debug_menu_draw() {
 				["H",			"Heal to full"],
 				["D",			"Draw a die (in a fight)"],
 				["N",			"Complete this spread (on the map)"],
+				["M / V",		"+1 Might / +1 Balance (in a fight)"],
+				["J / K",		"+2 Seaweed / +2 Embers in the bag (in a fight)"],
+				["I",			"Ink to full (in a fight)"],
+				["O",			"Enemy state overlay on / off"],
 				["R",			"Restart the game"],
 				["C / L / A",	"Go to a normal / elite / alignment fight"],
 				["S / E / B / T / W / X", "Shop / event / bounty / treasure / workbench / map"],
@@ -562,7 +757,7 @@ function debug_menu_draw() {
 
 			// Current line-up
 			var lineup = "Line-up: ";
-			if (array_length(dbg.fight_picks) == 0) lineup += "(click enemies below, up to 3)";
+			if (array_length(dbg.fight_picks) == 0) lineup += "(click enemies below, up to 5)";
 			for (var i = 0; i < array_length(dbg.fight_picks); i++) {
 				lineup += (i > 0 ? " + " : "") + dbg.fight_picks[i];
 			}
@@ -581,17 +776,58 @@ function debug_menu_draw() {
 			if (debug_button(cx + half_w, yy, half_w, row_h, "Clear line-up")) dbg.fight_picks = [];
 			yy += row_h * 1.5;
 
-			// Enemy list, two columns
-			for (var i = 0; i < array_length(dbg.enemy_names); i++) {
-				var col = i mod 2;
-				var row = i div 2;
-				if (debug_button(cx + half_w * col, yy + row * row_h, half_w, row_h, dbg.enemy_names[i])) {
-					if (array_length(dbg.fight_picks) < 3) {
-						array_push(dbg.fight_picks, dbg.enemy_names[i]);
-					} else {
-						debug_say("A fight holds 3 enemies at most");
+			// Enemy list from global.enemy_list, grouped by act; the wheel scrolls it
+			if (variable_global_exists("enemy_list") && ds_safe_exists(global.enemy_list, ds_type_list) && ds_list_size(global.enemy_list) != dbg.enemy_lines_size) debug_build_enemy_lines();
+			var _lines = dbg.enemy_lines;
+			var list_rows = max(1, floor((cy + ch - yy) / row_h));
+			dbg.scroll = clamp(dbg.scroll, 0, max(0, array_length(_lines) - list_rows));
+
+			for (var i = dbg.scroll; i < min(array_length(_lines), dbg.scroll + list_rows); i++) {
+				var _ly = yy + (i - dbg.scroll) * row_h;
+				var _line = _lines[i];
+				if (variable_struct_exists(_line, "head")) {
+					debug_label(cx, _ly + 6, _line.head, c_yellow);
+					continue;
+				}
+				var _picks = [_line.a, _line.b];
+				for (var c = 0; c < 2; c++) {
+					if (_picks[c] == "") continue;
+					if (debug_button(cx + half_w * c, _ly, half_w, row_h, _picks[c])) {
+						if (array_length(dbg.fight_picks) < ENEMY_CAP) {
+							array_push(dbg.fight_picks, _picks[c]);
+						} else {
+							debug_say("A fight holds " + string(ENEMY_CAP) + " enemies at most");
+						}
 					}
 				}
+			}
+		break;
+
+		// -------------------------------------------------------------
+		case "Chapter":
+			if (!in_run) {
+				debug_label(cx, cy, "Start a run first.");
+				break;
+			}
+
+			var yy = cy;
+			var _bosses = debug_boss_names();
+			var _boss = _bosses[clamp(oWorldManager.chapter - 1, 0, array_length(_bosses) - 1)];
+
+			debug_label(cx, yy + 6, "Chapter " + string(oWorldManager.chapter) + " of " + string(CHAPTER_COUNT) + "   boss: " + _boss, c_aqua);
+			yy += row_h * 1.5;
+
+			debug_label(cx, yy + 6, "Jump forward (on the map)");
+			yy += row_h;
+			for (var i = 2; i <= CHAPTER_COUNT; i++) {
+				if (debug_button(cx + half_w * (i - 2), yy, half_w, row_h, "Chapter " + string(i), oWorldManager.chapter == i, room == rmMap && oWorldManager.chapter < i)) {
+					debug_goto_chapter(i);
+				}
+			}
+			yy += row_h * 1.5;
+
+			if (debug_button(cx, yy, cw, row_h, "Fight this chapter's boss: " + _boss, true)) {
+				debug_start_fight([_boss], NODE_TYPE.BOSS);
 			}
 		break;
 
@@ -642,6 +878,18 @@ function debug_menu_draw() {
 			if (debug_button(cx + half_w, yy, half_w, row_h, "Clear my buffs and debuffs")) {
 				ds_list_clear(global.player_debuffs);
 			}
+			yy += row_h;
+
+			if (debug_button(cx, yy, half_w, row_h, "+1 Might (M)"))		debug_player_buff(oRunManager.buff_might, "Might");
+			if (debug_button(cx + half_w, yy, half_w, row_h, "+1 Balance (V)"))	debug_player_buff(oRunManager.buff_balance, "Balance");
+			yy += row_h;
+			if (debug_button(cx, yy, half_w, row_h, "+2 Seaweed in bag (J)"))	debug_add_junk("seaweed");
+			if (debug_button(cx + half_w, yy, half_w, row_h, "+2 Embers in bag (K)"))	debug_add_junk("ember");
+			yy += row_h;
+			if (debug_button(cx, yy, half_w, row_h, "Ink to full (I)"))			debug_ink_full();
+			if (debug_button(cx + half_w, yy, half_w, row_h, "HP to full (H)"))	global.player_hp = global.player_max_hp;
+			yy += row_h;
+			if (debug_button(cx, yy, cw, row_h, "Enemy state overlay (O): " + (dbg.overlay ? "on" : "off"), dbg.overlay)) dbg.overlay = !dbg.overlay;
 			yy += row_h * 1.5;
 
 			// Live read-out
@@ -1011,11 +1259,8 @@ function debug_complete_spread() {
 ///       enemy scaling all follow oWorldManager.chapter.
 function debug_next_chapter() {
 	if (!debug_in_run()) exit;
-	if (room != rmMap) { debug_say("Go to the map first"); exit; }
 	if (oWorldManager.chapter >= CHAPTER_COUNT) { debug_say("Already in the last chapter"); exit; }
-	with (oWorldManager) start_new_chapter();
-	debug_menu_close(true);
-	debug_say("Chapter " + string(oWorldManager.chapter));
+	debug_goto_chapter(oWorldManager.chapter + 1);
 }
 
 /// @func debug_reset_tips()

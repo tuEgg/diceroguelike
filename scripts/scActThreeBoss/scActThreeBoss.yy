@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scActThreeBoss",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scActThreeBoss",
+  "parent":{
+    "name":"scripts",
+    "path":"folders/scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -164,6 +164,7 @@ function die_roll_faces(_die) {
 /// @func die_effect_popup(_die, _text, _col)
 /// @desc A die's "when rolled" effect firing: a word over it in your hand (or where dice are dealt, as it comes out).
 function die_effect_popup(_die, _text, _col) {
+	if (die_is_hidden(_die)) return; // Mist: a face-down die shows nothing of its effect
 	die_jiggle(_die); // and the die wobbles (F40)
 	var _x = global.gui.bag_x_deal, _y = global.gui.bag_y_deal - 60;
 	with (oDice) if (struct == _die) { _x = x; _y = y - 60; }
@@ -1366,6 +1367,31 @@ function generate_dice_bag() {
 	);
 	ds_list_add(global.master_dice_list, clone_die(global.die_cutthroat, ""));
 
+	// --- Area damage: the first die that hits more than one enemy
+	global.die_chain_shot = make_die_struct(
+	    1, 6, "ATK", "ATK", "", "Chain Shot die",
+	    "Also hits every other enemy for half its roll.",
+		"uncommon",
+		50,
+	    [
+	        {
+	            trigger: "after_roll_die",
+	            modify: function(_context) {
+					if (_context.die.uid != _context._die_struct_source.uid || !instance_exists(oCombat) || _context._c_slot_type != "ATK") return; // only as an attack
+					var _half = max(1, floor(_context._d_amount / 2));
+					var _main = oCombat.enemy_target_index;
+					var _count = ds_list_size(oCombat.room_enemies); // not an enemy this hit splits off
+					for (var e = 0; e < _count; e++) {
+						var _en = oCombat.room_enemies[| e];
+						if (e == _main || _en.dead) continue;
+						with (oCombat) process_action(_en, 0, _half, 0, "player", -1, "ATK");
+					}
+	            }
+	        }
+	    ]
+	);
+	ds_list_add(global.master_dice_list, clone_die(global.die_chain_shot, ""));
+
 	// Ballast: a heavy die that never rolls low
 	global.die_ballast = make_die_struct(
 	    1, 8, "BLK", "BLK", "", "Ballast die",
@@ -2495,7 +2521,7 @@ function die_rot_y(_y, _px, _py, _angle) { return _y - _px * dsin(_angle) + _py 
 
 /// @func draw_die(_x, _y, _r, _sides, _face, _col, [_angle], [_alpha], [_die])
 /// @desc A die drawn in code: its shape by size, filled with its type colour (or die_colours, split), a shadow and outline, and _face as pips
-///       (1-9; a numeral from 10, or 0). _face -1: not rolled, shows its size ("d6"). _r is about half its width.
+///       (1-9; a numeral from 10, or 0). _face -1: not rolled, shows its size ("d6"). _face -2: face down (Mist), shows "?". _r is about half its width.
 ///       _die (its struct, optional): a non-starter gets a ring in its rarity colour, and a few dice their signature
 ///       look (die_look). Pass it wherever a real die is drawn.
 function draw_die(_x, _y, _r, _sides, _face, _col, _angle = 0, _alpha = 1, _die = undefined) {
@@ -2563,7 +2589,7 @@ function draw_die(_x, _y, _r, _sides, _face, _col, _angle = 0, _alpha = 1, _die 
 		}
 		draw_set_alpha(1);
 	} else {
-		var _txt = (_face < 0) ? "d" + string(_sides) : string(_face);
+		var _txt = (_face == -2) ? "?" : ((_face < 0) ? "d" + string(_sides) : string(_face));
 		draw_set_font((_r >= 30) ? ftBig : ((_r >= 22) ? ftDefault : ftSmall));
 		draw_set_halign(fa_center);
 		draw_set_valign(fa_middle);

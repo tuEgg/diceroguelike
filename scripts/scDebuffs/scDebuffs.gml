@@ -16,7 +16,8 @@ function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _
 		permanent: _permanent,
 		amount: _amount,
 		remove_next_turn: _remove_next_turn,
-		source_info: _source
+		source_info: _source,
+    	state: {} // per-instance counters for enemy rules (turn flags, hit counts), see scEnemyRules
     };
 	
 	var _target_list;
@@ -429,8 +430,8 @@ function define_buffs_and_debuffs() {
 	    _id: "turtle_shell",
 		name: "Turtle Shell",
 	    duration: 1,
-		amount: 20,   // damage left before the shell breaks (the white number on its icon)
-	    desc: "Blocks 2 damage from each hit. Keeps its block between turns. Breaks after 20 damage.",
+		amount: 0,
+	    desc: "Keeps its block between turns.",
 	    icon_index: 8,
 		debuff: false,
 		color: make_colour_rgb(40, 150, 60),
@@ -443,69 +444,60 @@ function define_buffs_and_debuffs() {
 	            modify: function(_ctx) {
 						_ctx.owner.keep_block_between_turns = true;
 					}
-	        },
-			{
-				trigger: "before_enemy_take_damage",
-	            modify: function(_ctx) {
-					_ctx.amount = max(0, _ctx.amount - 2); // the shell takes 2 off every hit
-				}
-			},
-			{
-				trigger: "on_enemy_take_damage",
-	            modify: function(_ctx) {
-					// only damage that got past the shell and the block counts towards the 20 (Jared, 2026-11-28)
-					_ctx.debuff.amount -= _ctx.amount;
-					if (_ctx.debuff.amount <= 0) {
-						// the shell is gone, and with it the kept block
-						_ctx.owner.keep_block_between_turns = false;
-						var _at = ds_list_find_index(_ctx.target.debuffs, _ctx.debuff);
-						if (_at != -1) ds_list_delete(_ctx.target.debuffs, _at);
-					}
-				}
-			},
+	        }
 	    ]
 	};
 	
+	// the Giant Conch's shell (Jared, 2026-11-28): one layer. It blocks 2 damage from every hit and breaks once the Conch has
+	// lost 20 health, stunning it. Then it stays broken. A permanent buff is never removed by the usual countdown, so it deletes itself.
 	passive_conch_layers = {
 		_id: "conch_layers",
-		name: "Conch Layer",
-	    duration: 3,  // lasts 1 full turn
-		amount: 8,
-	    desc: "Blocks 2 damage from each hit. A layer breaks at 8, 10 and 12 total damage, stunning the Conch.",
+		name: "Conch Shell",
+	    duration: 1,
+		amount: 20,
+	    desc: "Blocks 2 damage from each hit. Breaks after it loses 20 health, and stuns it.",
 	    icon_index: 15,
 		debuff: false,
 		color: make_colour_rgb(60, 180, 240),
-		stackable: true, // if false, increase duration when adding more, otherwise increase amount
+		stackable: false,
 		remove_next_turn: false,
 		removal_event: "on_round_end",
 	    effects: [
 	        {
 				trigger: "before_enemy_take_damage",
 	            modify: function(_ctx) {
-					// each hit loses 2 points while 2 or 3 layers are left, 1 on the last (Jared, 2026-11-25: the first layer took 3)
-					_ctx.amount = max(0, _ctx.amount - min(2, _ctx.debuff.remaining));
+					if (variable_struct_exists(_ctx.debuff.state, "broken") && _ctx.debuff.state.broken) return; // waiting to stun, no longer blocks
+						_ctx.amount = max(0, _ctx.amount - 2);
 				}
 	        },
 			{
 	            trigger: "on_enemy_take_damage",
 	            modify: function(_ctx) {
+					if (variable_struct_exists(_ctx.debuff.state, "broken") && _ctx.debuff.state.broken) return;
+					// only health actually lost counts towards the 20
 					_ctx.debuff.amount -= _ctx.amount;
-					
 					if (_ctx.debuff.amount <= 0) {
-						apply_buff(_ctx.target, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
-						_ctx.debuff.remaining -= 1;
-						if (_ctx.debuff.remaining <= 0) {
-							// the last layer is gone: the shell goes. (It is a permanent buff, which the usual countdown
-							// never removes, so it stayed on, still blunting hits and stunning, 2026-11-24.)
+						if (_ctx.target.turn_done) {
+							// it already acted this turn: a stun now would leave a stale Stunned move in its pool (it only clears when the
+							// enemy next acts), so the shell stays on, no longer blocking, and the stun lands at the start of its next turn
+							_ctx.debuff.state.broken = true;
+						} else {
+							apply_buff(_ctx.target, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
 							var _at = ds_list_find_index(_ctx.target.debuffs, _ctx.debuff);
 							if (_at != -1) ds_list_delete(_ctx.target.debuffs, _at);
-						} else {
-							_ctx.debuff.amount = 8 + 2 * (3 - _ctx.debuff.remaining); // the next layer: 10, then 12 (kept on the buff, not a struct shared between fights)
 						}
 					}
 				}
 	        },
-			
+			{
+	            trigger: "on_turn_start",
+	            modify: function(_ctx) {
+					if (!is_struct(_ctx.owner)) return;
+					if (!variable_struct_exists(_ctx.debuff.state, "broken") || !_ctx.debuff.state.broken) return;
+					enemy_buff_remove(_ctx.owner, _ctx.debuff);
+					apply_buff(_ctx.owner, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
+				}
+	        }
 	    ]
 	};
 	
@@ -542,6 +534,9 @@ function define_buffs_and_debuffs() {
 
 	// the ones a player meets by name, explained wherever their name is written (glossary_terms, F137)
 	global.status_glossary = [debuff_mock, debuff_barnacle_bind, debuff_bind, debuff_stunned, debuff_rot, buff_reserve, buff_might, buff_balance, buff_shiny_scales, buff_spines];
+	define_enemy_rules(); // scEnemyRules, scActTwo, scActThree: the v0.4 enemy rules (after the glossary exists)
+	define_act_two_rules();
+	define_act_three_rules();
 }
 
 /// @func die_is_mocked(_die)
@@ -605,8 +600,8 @@ function buff_icon_text(_inst) {
 		if (_inst.amount == 0) return { text: "", col: c_white };
 		return { text: ((_inst.amount > 0) ? "+" : "") + string(_inst.amount), col: (_inst.amount > 0) ? c_lime : c_red };
 	}
-	if (_inst.template._id == "conch_layers") return { text: string(max(0, _inst.remaining)), col: c_white }; // the layers left
-	if (_inst.template._id == "turtle_shell") return { text: string(max(0, _inst.amount)), col: c_white }; // the damage left
+	if (_inst.template._id == "conch_layers") return { text: string(max(0, _inst.amount)), col: c_white }; // the health it can lose before the shell breaks
+	if (variable_struct_exists(_inst.template, "show_amount") && _inst.template.show_amount) return { text: string(max(0, _inst.amount)), col: c_white }; // a rule's counter (set show_amount on its template)
 	if (_inst.permanent || _inst.remaining <= 0) return { text: "", col: c_white };
 	return { text: string(_inst.remaining), col: c_white };
 }
@@ -620,13 +615,6 @@ function buff_icon_draw(_x, _y, _inst, _list, _is_player) {
 	// ink coming: the inkwell, as you click for the ink view (Jared, 2026-11-22)
 	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7, 1, false);
 	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, 1, 1, 0, _inst.template.color, 1.0);
-	// a Conch shell: the damage left before this layer breaks, bottom left (its layers left are the number on the right)
-	if (_inst.template._id == "conch_layers") {
-		draw_set_font(ftDefault);
-		draw_set_halign(fa_center);
-		draw_set_valign(fa_middle);
-		draw_outline_text(string(max(0, _inst.amount)), c_black, make_colour_rgb(255, 214, 110), 2, _x, _y + _h / 1.2, 1, 1, 0);
-	}
 	var _t = buff_icon_text(_inst);
 	if (_t.text != "") {
 		draw_set_font(ftDefault);
@@ -675,8 +663,8 @@ function buff_tooltip_text(_inst, _list = undefined) {
 			if (_t.permanent != 0 && _t.temporary != 0) array_push(_bits, "Total " + string(_t.total) + ": " + string(_t.permanent) + " permanent, " + string(_t.temporary) + " this turn");
 		}
 	} else {
-		if (_inst.template._id == "conch_layers") array_push(_bits, string(max(0, _inst.remaining)) + ((_inst.remaining == 1) ? " layer left" : " layers left") + ", " + string(max(0, _inst.amount)) + " damage to break this one");
-		else if (_inst.template._id == "turtle_shell") array_push(_bits, string(max(0, _inst.amount)) + " damage left");
+		if (_inst.template._id == "conch_layers") array_push(_bits, string(max(0, _inst.amount)) + " health to break it");
+			else if (variable_struct_exists(_inst.template, "show_amount") && _inst.template.show_amount) array_push(_bits, string(max(0, _inst.amount)) + ((variable_struct_exists(_inst.template, "amount_label")) ? " " + _inst.template.amount_label : ""));
 		else if (_inst.permanent) array_push(_bits, "Lasts all fight");
 		else if (_inst.remaining == 1) array_push(_bits, "1 turn left");
 		else if (_inst.remaining > 1) array_push(_bits, string(_inst.remaining) + " turns left");

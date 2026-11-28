@@ -5,12 +5,21 @@ if (tutorial_active()) tutorial_finish();
 
 if (surface_exists(insight_surf)) surface_free(insight_surf);
 if (surface_exists(wet_surf)) surface_free(wet_surf);
-if (insight_view) global.ui_layer = UI_LAYER.BASE;
+if (insight_view || bargain_locked) global.ui_layer = UI_LAYER.BASE;
 if (ink_writing_snd != -1) audio_stop_sound(ink_writing_snd);
 
 // dice still overboard (the fight was left some other way than winning it) go back to the bag
 for (var i = 0; i < array_length(overboard_dice); i++) ds_list_add(global.dice_bag, overboard_dice[i]);
 overboard_dice = [];
+// an impounded die goes back to the bag if the fight is left some other way than winning it (both return calls are safe to repeat)
+if (variable_global_exists("player_debuffs") && ds_safe_exists(global.player_debuffs, ds_type_list)) {
+	for (var _imp = ds_list_size(global.player_debuffs) - 1; _imp >= 0; _imp--) {
+		var _imp_inst = global.player_debuffs[| _imp];
+		if (_imp_inst.template._id == "a2_impounded") a2_impound_return(_imp_inst);
+		else if (_imp_inst.template._id == "a3c_impound") a3c_impound_release(_imp_inst);
+	}
+}
+combat_purge_junk(); // junk never outlasts the fight
 
 // --- Destroy temporary lists ---
 if (ds_safe_exists(global.discard_pile, ds_type_list)) {

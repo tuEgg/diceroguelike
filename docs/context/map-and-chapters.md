@@ -50,6 +50,7 @@ Players read **"leg"** for what the code calls a spread (two facing pages: your 
 `possible_encounters`, `possible_elites`, `possible_alignment_encounters` (string keys; refilled when empty), switched to harder sets after `nodes_cleared` thresholds in Room End. Bounties temporarily replace `possible_elites`.
 
 - **The quartermaster again (2026-11-28):** `start_new_chapter` calls `quartermaster_visit()` (scHelpers): `offering_generate` makes a fresh three and `new_run_offering` shows it; `offering_take` heals to full.
+- **Boss preview (2026-11-28):** `chapter_boss_name(chapter)` (scMap) is the one place that names a chapter's boss: the Drowned Admiral in chapter 2, the Pirate King in chapter 3 once that enemy exists, else the Barnacle Titan; `get_combat_enemies` uses it for the boss node. When a chapter's book opens (`OPENING`, from `start_new_chapter` and at run start) `oWorldManager.boss_preview` is true: once the book is open and the quartermaster's offer is taken, `boss_preview_draw` (end of oWorldManager Draw GUI) shows a parchment page (chapter line, the boss's `sEnemies` frame with its tint, "The ..." title, `chapter_boss_line`) with a Continue button, holding `UI_LAYER.POPUP`; the draft starts when it is false. It is runtime only: `load_game` sets it false, so no save field.
 
 ## Encounters by chapter (v0.4)
 

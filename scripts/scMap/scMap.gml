@@ -418,12 +418,13 @@ function enter_node(_node) {
 }
 
 /// @func chapter_fill_encounters(_list, _elites)
-/// @desc Fills a pool of encounter keys for the current chapter. Chapter 1 is Act 1, chapter 2 the Smugglers' Reach
-///       ("Reach n"), and chapter 3 mixes both until Act 3 is built.
+/// @desc Fills a pool of encounter keys for the current chapter: chapter 1 is Act 1 ("Encounter n" / "Elite n"), chapter 2 the
+///       Smugglers' Reach ("Reach n" / "Reach Elite n"), chapter 3 the Edge of the Map ("Edge n" / "Edge Elite n").
 function chapter_fill_encounters(_list, _elites) {
 	var _ch = oWorldManager.chapter;
-	if (_ch != 2) for (var i = 1; i <= (_elites ? 3 : 7); i++) ds_list_add(_list, (_elites ? "Elite " : "Encounter ") + string(i));
-	if (_ch >= 2) for (var i = 1; i <= (_elites ? 3 : 8); i++) ds_list_add(_list, (_elites ? "Reach Elite " : "Reach ") + string(i));
+	if (_ch <= 1) for (var i = 1; i <= (_elites ? 3 : 9); i++) ds_list_add(_list, (_elites ? "Elite " : "Encounter ") + string(i));
+	else if (_ch == 2) for (var i = 1; i <= (_elites ? 5 : 13); i++) ds_list_add(_list, (_elites ? "Reach Elite " : "Reach ") + string(i));
+	else for (var i = 1; i <= (_elites ? 3 : 18); i++) ds_list_add(_list, (_elites ? "Edge Elite " : "Edge ") + string(i));
 }
 
 /// @param _node			the node being entered (an event may have turned into a combat clone)
@@ -503,6 +504,17 @@ function get_combat_enemies(_node, _memory_node = _node) {
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Pufferfish"));
 			break;
 			
+			// Grudge, taught cheaply before the Bosun (v0.4)
+			case "Encounter 8":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Brawler"));
+			break;
+			
+			case "Encounter 9":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Brawler"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Seagull"));
+			break;
+			
+			
 			// chapter 2: the Smugglers' Reach (docs/design/enemies-act2-3.md)
 			case "Reach 1":
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
@@ -545,6 +557,126 @@ function get_combat_enemies(_node, _memory_node = _node) {
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lookout"));
 			break;
+			
+			case "Reach 9":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Kelp Tangler"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
+			break;
+			
+			case "Reach 10":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Albatross"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Albatross"));
+			break;
+			
+			case "Reach 11":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Ink Eater"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Cutpurse"));
+			break;
+			
+			case "Reach 12":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Man o' War"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
+			break;
+			
+			case "Reach 13":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Sea Urchin"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lookout"));
+			break;
+			
+			// chapter 3: the Edge of the Map
+			case "Edge 1":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+			break;
+			
+			case "Edge 2":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Storm Petrel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lava Crab"));
+			break;
+			
+			case "Edge 3":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Magma Imp"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lava Crab"));
+			break;
+			
+			case "Edge 4":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Magma Imp"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Marine"));
+			break;
+			
+			case "Edge 5":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Marine"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Cannoneer"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Powder Boy"));
+			break;
+			
+			case "Edge 6":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Cannoneer"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Powder Boy"));
+			break;
+			
+			case "Edge 7":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Kraken Tentacle"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Kraken Tentacle"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Kraken Tentacle"));
+			break;
+			
+			case "Edge 8":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Reaper's Crow"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Marine"));
+			break;
+			
+			case "Edge 9":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Anchor Golem"));
+			break;
+			
+			case "Edge 10":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Anchor Golem"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Powder Boy"));
+			break;
+			
+			case "Edge 11":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Shipwreck Ghoul"));
+			break;
+			
+			case "Edge 12":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Shipwreck Ghoul"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Reaper's Crow"));
+			break;
+			
+			case "Edge 13":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Grey Galleon"));
+			break;
+			
+			case "Edge 14":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Mist Wight"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Deep Angler"));
+			break;
+			
+			case "Edge 15":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Thing in the Net"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Tide Witch"));
+			break;
+			
+			case "Edge 16":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Fire Ship"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Brittle Idol"));
+			break;
+			
+			case "Edge 17":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Sea's Judge"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Siren"));
+			break;
+			
+			case "Edge 18":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Tide Witch"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Mist Wight"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Fire Ship"));
+			break;
+			
 		}
 
 		
@@ -569,8 +701,7 @@ function get_combat_enemies(_node, _memory_node = _node) {
 			break;
 			
 			case "Elite 3":
-				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Pirate Captain"));
-				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Deckhand"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("The Bosun"));
 			break;
 			
 			case "Reach Elite 1":
@@ -586,6 +717,29 @@ function get_combat_enemies(_node, _memory_node = _node) {
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Brine Hag"));
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
 			break;
+			
+			case "Reach Elite 4":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Reef Warden"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Albatross"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Albatross"));
+			break;
+			
+			case "Reach Elite 5":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Moray Matriarch"));
+			break;
+			
+			case "Edge Elite 1":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("The Warden of the Volcano"));
+			break;
+			
+			case "Edge Elite 2":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("The Drowned Knight"));
+			break;
+			
+			case "Edge Elite 3":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Calypso"));
+			break;
+			
 		}
 
 	} else if (_node.type == NODE_TYPE.ALIGNMENT) {
@@ -606,8 +760,8 @@ function get_combat_enemies(_node, _memory_node = _node) {
 		}
 
 	} else if (_node.type == NODE_TYPE.BOSS) {
-		// chapter 2 has its own boss; chapter 3 reuses the Titan until Act 3 is built
-		ds_list_add(oWorldManager.room_enemies, enemy_find_by_name((oWorldManager.chapter == 2) ? "The Drowned Admiral" : "Barnacle Titan"));
+		// the chapter's boss (chapter_boss_name: the one place that says who it is)
+		ds_list_add(oWorldManager.room_enemies, enemy_find_by_name(chapter_boss_name(oWorldManager.chapter)));
 	}
 	
 	
@@ -1222,6 +1376,77 @@ function page_is_boss(_page) {
 	return variable_struct_exists(_page, "is_boss") && _page.is_boss;
 }
 
+/// @desc Who waits at the end of a chapter: get_combat_enemies fights it and the book's boss page (boss_preview_draw) shows it.
+///       Chapter 3 is the Pirate King once that enemy exists, else the Titan again.
+function chapter_boss_name(_chapter) {
+	if (_chapter == 2) return "The Drowned Admiral";
+	if (_chapter >= 3 && enemy_find_by_name("Pirate King") != undefined) return "Pirate King";
+	return "Barnacle Titan";
+}
+
+/// @desc The short line under the boss's name on its page (boss_preview_draw).
+function chapter_boss_line(_name) {
+	switch (_name) {
+		case "Barnacle Titan": return "It feeds on wrecks. Yours is next.";
+		case "The Drowned Admiral": return "His fleet sank. He still gives orders.";
+		case "Pirate King": return "The last crown on the water.";
+	}
+	return "It waits at the end of the chapter.";
+}
+
+/// @desc oWorldManager Draw GUI, while the book opens on a new chapter (WORLD_STATE.OPENING): the chapter's boss on a page of its
+///       own before the first spread. Continue (or the book moving on) ends it; the draft starts once boss_preview is false.
+///       Runtime only: nothing is saved, so a loaded game goes straight to the draft.
+function boss_preview_draw() {
+	if (!instance_exists(oRunManager) || oRunManager.new_run_offering) return; // the quartermaster's offer first
+	var _e = enemy_find_by_name(chapter_boss_name(chapter));
+	if (_e == undefined) { boss_preview = false; return; }
+	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+	if (global.ui_layer == UI_LAYER.BASE) global.ui_layer = UI_LAYER.POPUP; // nothing under the page takes a click
+
+	draw_set_color(c_black);
+	draw_set_alpha(0.55);
+	draw_rectangle(0, ui_top_bar_h(), _gw, _gh, false);
+	draw_set_alpha(1);
+
+	var _pw = 700, _ph = 640;
+	var _px1 = _gw / 2 - _pw / 2, _py1 = max(ui_top_bar_h() + 16, _gh * 0.5 - _ph / 2);
+	ui_paper(_px1, _py1, _px1 + _pw, _py1 + _ph, 91 + chapter, global.ui_col.paper_hi);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_font(ftDefault);
+	draw_set_color(global.ui_col.ink_soft);
+	draw_text(_gw / 2, _py1 + 44, "Chapter " + string(chapter) + ": " + chapter_title(chapter));
+
+	// the boss, standing on a shadow (its sprite is anchored at its feet, as in a fight), shrunk to fit the page
+	var _fit = 270 / sprite_get_height(sEnemies);
+	var _foot = _py1 + 372;
+	draw_set_alpha(0.35);
+	draw_set_color(c_black);
+	draw_ellipse(_gw / 2 - 110, _foot - 8, _gw / 2 + 110, _foot + 14, false);
+	draw_set_alpha(1);
+	draw_sprite_ext(sEnemies, _e.index, _gw / 2, _foot, _fit, _fit, 0, _e.tint, 1);
+
+	var _title = (string_pos("The ", _e.name) == 1) ? _e.name : "The " + _e.name;
+	draw_set_font(ftHuge);
+	draw_set_color(global.ui_col.ink);
+	var _ts = min(1, (_pw - 80) / max(1, string_width(_title)));
+	draw_text_transformed(_gw / 2, _py1 + 424, _title, _ts, _ts, 0);
+	draw_set_font(ftBigger);
+	draw_set_color(global.ui_col.ink_soft);
+	draw_text_ext(_gw / 2, _py1 + 484, chapter_boss_line(_e.name), -1, _pw - 100);
+
+	var _btn = ui_primary(_gw / 2, _py1 + _ph - 62, 300, 80, "Continue", true, "", UI_LAYER.POPUP);
+	if (_btn.click) {
+		boss_preview = false;
+		global.ui_layer = UI_LAYER.BASE;
+	}
+	draw_set_color(c_white);
+	draw_set_alpha(1);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
+}
+
 /// @desc Name shown on the chapter title screen.
 function chapter_title(_chapter) {
 	switch (_chapter) {
@@ -1320,6 +1545,7 @@ function start_new_chapter() {
 	book_open_scale = 0;
 	chapter_end_alpha = 0;
 	world_state = WORLD_STATE.OPENING;
+	boss_preview = true; // the chapter's boss on a page first (boss_preview_draw)
 	
 	boat_data.x = 300;
 	boat_data.y = display_get_gui_height() / 2;

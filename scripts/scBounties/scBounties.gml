@@ -8,8 +8,8 @@ function generate_bounties(_num) {
 		
 		// chapter 2 posts the Reach's elites (chapter 3 any, until Act 3 has its own)
 		var _keys = ["Elite 1", "Elite 2", "Elite 3"];
-		if (instance_exists(oWorldManager) && oWorldManager.chapter == 2) _keys = ["Reach Elite 1", "Reach Elite 2", "Reach Elite 3"];
-		else if (instance_exists(oWorldManager) && oWorldManager.chapter >= 3) _keys = ["Elite 1", "Elite 2", "Elite 3", "Reach Elite 1", "Reach Elite 2", "Reach Elite 3"];
+		if (instance_exists(oWorldManager) && oWorldManager.chapter == 2) _keys = ["Reach Elite 1", "Reach Elite 2", "Reach Elite 3", "Reach Elite 4", "Reach Elite 5"];
+		else if (instance_exists(oWorldManager) && oWorldManager.chapter >= 3) _keys = ["Edge Elite 1", "Edge Elite 2", "Edge Elite 3"];
 		var random_elite_encounter = _keys[irandom(array_length(_keys) - 1)];
 		
 		if (array_length(bounty) > 0) {
@@ -24,6 +24,11 @@ function generate_bounties(_num) {
 			case "Reach Elite 1": random_elite = "Smuggler Queen"; break;
 			case "Reach Elite 2": random_elite = "Phantom Quartermaster"; break;
 			case "Reach Elite 3": random_elite = "Brine Hag"; break;
+				case "Reach Elite 4": random_elite = "Reef Warden"; break;
+				case "Reach Elite 5": random_elite = "Moray Matriarch"; break;
+				case "Edge Elite 1": random_elite = "The Warden of the Volcano"; break;
+				case "Edge Elite 2": random_elite = "The Drowned Knight"; break;
+				case "Edge Elite 3": random_elite = "Calypso"; break;
 
 			case "Elite 1":
 				random_elite = "Pirate Captain";
@@ -34,7 +39,7 @@ function generate_bounties(_num) {
 			break;
 			
 			case "Elite 3":
-				random_elite = "Pirate Captain"; // Elite 3 is currently the same fight as Elite 1 (see get_combat_enemies)
+				random_elite = "The Bosun";
 			break;
 		}
 		

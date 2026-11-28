@@ -625,6 +625,9 @@ global.damage_text_late = false;
 // the first voyage's map notes and the one-time tips, above every window
 tips_draw();
 
+// a bargain an enemy forces on you (combat_bargain_queue): a popup over the fight until each choice is made
+combat_bargain_draw();
+
 // an item waiting for room (the wreck when your slots are full)
 pending_item_draw();
 

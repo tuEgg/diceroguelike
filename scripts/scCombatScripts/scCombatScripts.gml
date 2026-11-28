@@ -316,6 +316,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 	            inst_color = c_red;
 				
 				// Enemy death event
+				if (_target.hp <= 0 && !_target.dead) enemy_try_next_phase(_target); // a phased boss starts its next bar instead of dying (scEnemyRules)
 				if (_target.hp <= 0 && !_target.dead) {
 					//show_debug_message("Enemy target index: " + string(enemy_target_index));
 					
@@ -390,6 +391,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 					player_hit_t = current_time; // a white flash on your ship
 					screen_shake(clamp(2 + final_damage * 0.5, 3, 12)); // you feel every hit, more the bigger it is
 					run_stat_add("damage_taken", final_damage);
+					combat_trigger_effects("on_player_damaged", { enemy: _source, amount: final_damage }); // health lost to an enemy hit (enemy rules, scEnemyRules)
 				
 	            }
 
@@ -532,7 +534,9 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 		break;
 
 		case "SUMMON":
+			if (enemy_living_count() >= ENEMY_CAP) break; // no room on the screen
 			add_enemy_to_fight(enemy_find_by_name(_source.intent.move.summon));
+			room_enemies[| ds_list_size(room_enemies) - 1].turn_done = true; // acts from next turn (never counted in enemy_turns_remaining)
 			enemies_left_this_combat++;
 			
 			//global.enemy_x = display_get_gui_width() / 2 + 650 + (enemies_left_this_combat*110);
@@ -725,6 +729,7 @@ function apply_dice_to_slot(_die, _slot_i) {
 		_added.played_turn = turn_count;
 		_added.play_locked = die_has_effect_trigger(die.struct, "on_dice_played_to_slot");
 		_added.built_slot = false; // played into a slot, not building one
+		_added.revealed_turn = turn_count; // Mist: a die in a slot is face up, and stays so if it's taken back this turn
 	}
 
     //-----------------------------------------
@@ -900,6 +905,7 @@ function sacrifice_die(_die) {
 
 	var _copy = clone_die(_die.struct, "temporary");
 	_copy.played_turn = turn_count; // it can be taken back until the slot is built (combat_take_back, slot -1)
+	_copy.revealed_turn = turn_count; // Mist: face up on the tile
 	_copy.play_locked = false;
 	ds_list_add(global.sacrifice_list, _copy);
 
@@ -918,6 +924,7 @@ function sacrifice_die(_die) {
 /// @desc Why this die can't go on the new-slot tile, or "" if it can. A generic (neutral) die can't start a slot (B36,
 ///       Jared 2026-11-20), but once a coloured die is on the tile it can help build it (Jared, 2026-11-21).
 function die_cant_build_slot_reason(_die_struct) {
+	if (die_is_junk(_die_struct)) return "Junk can't build a slot.";
 	if (_die_struct.possible_type == "None" && !new_slot_has_coloured()) return "Add a coloured die first.";
 	return "";
 }
@@ -1273,6 +1280,7 @@ function win_fight() {
 	}
 			
 	if (!show_rewards && combat_end_effects_triggered) {
+		combat_purge_junk(); // Seaweed and Embers never outlast the fight
 		// once per fight won, for the end-of-voyage summary
 		run_stat_add("fights_won", 1);
 		if (oWorldManager.current_node_type == NODE_TYPE.ELITE) run_stat_add("elites_won", 1);
@@ -1471,6 +1479,12 @@ function discard_dice_in_play(_all = false) {
 		
 			if (room == rmCombat) {
 				trigger_die_effects_single(d_struct, "on_not_used", {});
+				// an Ember left in your hand when the turn ends burns you (scEnemyRules junk dice)
+				if (!_all && die_has_keyword(d_struct, "Ember")) {
+					global.player_hp = max(0, global.player_hp - 3);
+					spawn_floating_number("player", 3, -1, c_red, -1, -1, 0);
+					run_stat_add("damage_taken", 3);
+				}
 			}
 
 		    // Pick color by action type
@@ -1675,6 +1689,11 @@ function add_enemy_to_fight(_enemy) {
 	// (Shiny Scales, Stunned, used-up triggers) never reach other enemies or later fights
 	_enemy = enemy_copy_for_fight(_enemy);
 	enemy_apply_attack_boost(_enemy);
+	// a small random range on health (Jared, 2026-11-28), so a kill turn can't be memorised. The fight's own seed (oCombat Create) keeps a reload the same.
+	if (_enemy.max_hp >= 10) {
+		_enemy.max_hp += irandom_range(-ENEMY_HP_JITTER, ENEMY_HP_JITTER);
+		_enemy.current_hp = _enemy.max_hp;
+	}
 	// an alignment fight's enemy has at least 30 HP (Jared, 2026-11-24): you choose to spare or kill what's left
 	if (instance_exists(oWorldManager) && oWorldManager.current_node_type == NODE_TYPE.ALIGNMENT && _enemy.max_hp < 30) {
 		_enemy.max_hp = 30;
@@ -1717,6 +1736,7 @@ move_history: ds_list_create(),
 		debuffs: ds_list_create(),
 		taken_damage_this_turn: false,
 		keep_block_between_turns: false,
+		phase_index: 0, // which bar of a phased boss (enemy_try_next_phase)
 		alignment_choices_shown: false, // have we shown them their alignment choices yet
 		alignment_choice: "", // have they picked to either kill or spare
 		alignment_option_btn_1_scale: 1,
@@ -3148,9 +3168,10 @@ function combat_reroll_die(_inst) {
 	rerolls_used++;
 	if (tutorial_active()) global.tut.inked = true;
 	var _was = die_face_total(_inst.struct);
+	var _blind = die_is_hidden(_inst.struct); // Mist: the new number isn't shown either
 	combat_seed_next();
 	die_roll_faces(_inst.struct);
-	float_text(_inst.x, _inst.y - 70, string(_was) + " to " + string(die_face_total(_inst.struct)), c_white); // what changed (Jared, 2026-11-22)
+	float_text(_inst.x, _inst.y - 70, _blind ? "Rerolled" : string(_was) + " to " + string(die_face_total(_inst.struct)), c_white); // what changed (Jared, 2026-11-22)
 	trigger_die_effects_single(_inst.struct, "on_die_inked", { _die_struct: _inst.struct, redrawn: false });
 	_inst.roll_anim = 18; // it tumbles in place, then lands on the new roll
 	particle_emit(_inst.x, _inst.y, "burst", get_dice_color(_inst.struct.possible_type), 20);
@@ -3616,19 +3637,22 @@ function combat_insight_view_draw() {
 		// your dice in hand, lit above the log, each with two labelled buttons over it: Reroll and Redraw. (Left- and
 		// right-clicking the die still work.) Not while it's still rolling in.
 		var _rr_can = combat_insight_can(INSIGHT_COST_REROLL), _rd_can = combat_insight_can(INSIGHT_COST_REDRAW);
+		var _rv_can = combat_insight_can(INSIGHT_COST_REVEAL); // Mist: turn a hidden die face up
 		var _clicked = noone, _clicked_what = "";
 		combat_hand_row(); // the hand in its even row (it always is now), so each die's buttons have room
 		with (oDice) {
 			if (still || in_slot) continue;
 			var _r = 36 * scale * (1 + 0.22 * land_pop);
 			var _face = tumbling ? flick_face : (die_has_faces(struct) ? die_face_total(struct) : -1);
+			var _hid = !tumbling && die_has_faces(struct) && die_is_hidden(struct); // Mist
+			if (_hid) _face = -2;
 			var _ready = !is_dragging && !tumbling && die_has_faces(struct);
 			var _hov = _ready && mouse_hovering(x, y, 84, 84, true, noone, noone, true, UI_LAYER.POPUP);
 			// a die made for ink (Deepdiver: does something when rerolled or redrawn) gets a wide halo that breathes
 			// faster, and an ink drop on its corner (Jared, 2026-11-20)
 			var _inky = !tumbling && die_has_trigger(struct, "on_die_inked");
 			var _ring_k = die_is_special(struct) ? 1.2 : 1; // edges sit outside its rarity ring
-			var _lit = _rr_can || _rd_can; // can't afford either: left in ink with the page (the frame under, through shInk)
+			var _lit = _rr_can || _rd_can || (_hid && _rv_can); // can't afford either: left in ink with the page (the frame under, through shInk)
 			if (_lit) {
 			if (_inky) {
 				var _ip = 0.5 + 0.5 * sin(current_time / 110);
@@ -3647,8 +3671,14 @@ function combat_insight_view_draw() {
 			if (_ready) {
 				// two icon buttons over the die, side by side (Jared, 2026-11-22): reroll left, redraw right
 				var _top_y = y - _r * _ring_k - 30;
-				var _b1 = ink_icon_button(x - 30, _top_y, "reroll", INSIGHT_COST_REROLL, _rr_can);
-				var _b2 = ink_icon_button(x + 30, _top_y, "redraw", INSIGHT_COST_REDRAW, _rd_can);
+				var _bdx = _hid ? 56 : 30; // a face-down die has a third button between the two
+				var _b1 = ink_icon_button(x - _bdx, _top_y, "reroll", INSIGHT_COST_REROLL, _rr_can);
+				var _b2 = ink_icon_button(x + _bdx, _top_y, "redraw", INSIGHT_COST_REDRAW, _rd_can);
+				if (_hid) {
+					var _b3 = ink_icon_button(x, _top_y, "reveal", INSIGHT_COST_REVEAL, _rv_can);
+					if (_b3.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Reveal", "Turn this die face up.\nMist: dice are face down this turn.", undefined, 0, undefined, INSIGHT_COST_REVEAL, "ink");
+					if (_b3.click) { _clicked = id; _clicked_what = "reveal"; }
+				}
 				if (_b1.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Reroll", "Roll this die again.\nOr left-click the die." + (die_is_mocked(struct) ? "\nMocked: it still rolls 1." : "") + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REROLL, "ink");
 				if (_b2.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Redraw", "Discard this die and draw a new one.\nOr right-click the die." + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REDRAW, "ink");
 				if (_b1.click) { _clicked = id; _clicked_what = "reroll"; }
@@ -3662,6 +3692,7 @@ function combat_insight_view_draw() {
 		}
 		if (_clicked != noone) {
 			if (_clicked_what == "reroll") combat_reroll_die(_clicked);
+			else if (_clicked_what == "reveal") combat_reveal_die(_clicked);
 			else combat_redraw_die(_clicked);
 		}
 
@@ -4786,4 +4817,181 @@ function ink_costs_draw() {
 		draw_set_halign(fa_left);
 		draw_set_valign(fa_top);
 	}
+}
+
+// =====================================================================
+// MIST, TIDE PREVIEW, BARGAIN (v0.4, enemy rules in scEnemyRules)
+// =====================================================================
+
+/// @func die_is_hidden(_die)
+/// @desc Mist: is this die in your hand face down? True while oCombat.dice_hidden is set (an enemy rule, on its turn) until
+///       the die is revealed (combat_reveal_die) or played into a slot (apply_dice_to_slot): both stamp revealed_turn with
+///       the turn count, so it clears itself the next turn. Only for dice in hand: a die in a slot is always face up.
+function die_is_hidden(_die) {
+	if (room != rmCombat || !instance_exists(oCombat) || !oCombat.dice_hidden || !is_struct(_die)) return false;
+	return !(variable_struct_exists(_die, "revealed_turn") && _die.revealed_turn == oCombat.turn_count);
+}
+
+/// @func combat_reveal_die(_inst)
+/// @desc In the ink view: for 1 ink a face-down die in hand turns face up (it still rolls as it did; only the display hid it).
+function combat_reveal_die(_inst) {
+	if (!instance_exists(_inst) || !die_has_faces(_inst.struct) || !die_is_hidden(_inst.struct)) return;
+	if (!combat_insight_spend(INSIGHT_COST_REVEAL)) return;
+	_inst.struct.revealed_turn = oCombat.turn_count;
+	float_text(_inst.x, _inst.y - 70, "Rolled " + string(die_face_total(_inst.struct)), c_white);
+}
+
+/// @func combat_mist_note_draw(_cx, _cy)
+/// @desc A small cloud and "Mist" while your dice are face down (oCombat Draw GUI, above the plays row). Hover says what it is.
+function combat_mist_note_draw(_cx, _cy) {
+	var _hov = mouse_hovering(_cx - 56, _cy - 18, 112, 36, false);
+	var _s = _hov ? 1.1 : 1;
+	for (var p = 0; p < 2; p++) {
+		var _g = (p == 0) ? 2 : 0; // an ink outline, then the pale cloud inside it
+		draw_set_color((p == 0) ? global.ui_col.ink : make_color_rgb(206, 213, 220));
+		draw_circle(_cx - 38 * _s, _cy + 2 * _s, (8 * _s) + _g, false);
+		draw_circle(_cx - 28 * _s, _cy - 4 * _s, (10 * _s) + _g, false);
+		draw_circle(_cx - 17 * _s, _cy - 1 * _s, (8 * _s) + _g, false);
+		draw_roundrect_ext(_cx - 48 * _s - _g, _cy - _g, _cx - 8 * _s + _g, _cy + 10 * _s + _g, 5, 5, false);
+	}
+	draw_set_font(ftDefault);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_middle);
+	draw_outline_text("Mist", c_black, c_white, 2, _cx - 2, _cy + 2, 1, 1, 0);
+	draw_set_color(c_white);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
+	if (_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Mist", "Dice are face down this turn. Ink reveals one.");
+}
+
+/// @func enemy_next_moves(_enemy)
+/// @desc Tide preview: the moves an "ordered" enemy with data.show_next = N makes after this turn's (an array of move structs,
+///       up to N, skipping use_trigger moves). Empty when it does not show them, or is Stunned or dead.
+function enemy_next_moves(_enemy) {
+	var _out = [];
+	if (!is_struct(_enemy) || _enemy.dead || !is_struct(_enemy.data)) return _out;
+	if (!variable_struct_exists(_enemy.data, "show_next") || _enemy.data.move_order != "ordered") return _out;
+	if (!ds_safe_exists(_enemy.data.moves, ds_type_list)) return _out;
+	if (variable_struct_exists(_enemy, "intent") && is_struct(_enemy.intent) && is_struct(_enemy.intent.move) && _enemy.intent.move.move_name == "Stunned") return _out;
+	var _n = ds_list_size(_enemy.data.moves);
+	if (_n < 2) return _out;
+	for (var k = 1; k <= _n && array_length(_out) < _enemy.data.show_next; k++) {
+		var _m = _enemy.data.moves[| (_enemy.move_number + k) mod _n];
+		if (variable_struct_exists(_m, "use_trigger")) continue; // those fire on their own trigger, not in turn
+		array_push(_out, _m);
+	}
+	return _out;
+}
+
+/// @func enemy_next_text(_enemy)
+/// @desc The Tide preview's hover words: "Next: Name, then Name."
+function enemy_next_text(_enemy) {
+	var _moves = enemy_next_moves(_enemy);
+	var _text = "Next: ";
+	for (var i = 0; i < array_length(_moves); i++) _text += ((i > 0) ? ", then " : "") + string(_moves[i].move_name);
+	return _text + ".";
+}
+
+/// @func combat_move_icon_w(_move, _scale)
+/// @desc How wide combat_move_icon_draw draws a move (one icon per part of a combined move, two at most).
+function combat_move_icon_w(_move, _scale) {
+	return sprite_get_width(sIntentIcons) * _scale * min(2, array_length(string_split(_move.action_type, "/")));
+}
+
+/// @func combat_move_icon_draw(_x, _y, _move, _scale, _alpha)
+/// @desc A move's intent icon(s), centred on _x, _y, as the tag draws them but without the number: for the Tide preview.
+function combat_move_icon_draw(_x, _y, _move, _scale, _alpha) {
+	var _parts = string_split(_move.action_type, "/");
+	var _n = min(2, array_length(_parts));
+	var _w = sprite_get_width(sIntentIcons) * _scale;
+	for (var i = 0; i < _n; i++) {
+		var _px = _x + (i - (_n - 1) / 2) * _w;
+		var _sprite = sIntentIcons, _index = 3, _col = global.ui_col.ink, _sc = _scale;
+		switch (_parts[i]) {
+			case "ATK": case "MIMIC": case "DRAIN": _col = global.color_attack; _index = 0; break;
+			case "BLK": _col = global.color_block; _index = 1; break;
+			case "HEAL": _col = global.color_heal; _index = 2; break;
+			case "EXIT": _col = c_orange; _index = 5; break;
+			case "SUMMON": _col = make_color_rgb(230, 150, 60); break;
+			case "DEBUFF": case "BUFF":
+				if (variable_struct_exists(_move, "debuff") && is_struct(_move.debuff)) {
+					_sprite = sDebuffIcon;
+					_index = _move.debuff.icon_index;
+					_col = (_move.debuff.color == c_white) ? global.ui_col.ink : _move.debuff.color;
+					_sc = _scale * 1.5;
+				}
+			break;
+		}
+		draw_sprite_ext(_sprite, _index, _px, _y, _sc, _sc, 0, _col, _alpha);
+	}
+}
+
+/// @func combat_bargain_blocking()
+/// @desc Is a bargain (combat_bargain_queue) holding the screen? True once your hand is dealt and nothing else is open: the
+///       popup shows (combat_bargain_draw), oCombat Step keeps UI_LAYER.POPUP up so nothing under it takes a click, and
+///       Enter and Tab are ignored. It ends when each queued choice has been answered (combat_bargain_resolve).
+function combat_bargain_blocking() {
+	if (room != rmCombat || !instance_exists(oCombat) || !variable_instance_exists(oCombat, "bargain_pending")) return false;
+	if (array_length(oCombat.bargain_pending) == 0) return false;
+	return oCombat.state == CombatState.PLAYER_INPUT && !oCombat.show_rewards && !oCombat.is_dealing_dice && oCombat.dice_to_deal <= 0 && !oCombat.insight_view && combat_no_die_dragged();
+}
+
+/// @func combat_bargain_resolve()
+/// @desc oCombat Step, after a choice was clicked (oCombat.bargain_choice, set while drawing): takes that bargain off the queue,
+///       does the option's apply() once, and hands the screen back when none are left.
+function combat_bargain_resolve() {
+	with (oCombat) {
+		var _i = bargain_choice;
+		bargain_choice = -1;
+		if (array_length(bargain_pending) == 0) return;
+		var _b = bargain_pending[0];
+		array_delete(bargain_pending, 0, 1);
+		if (_i >= 0 && _i < array_length(_b.options)) {
+			var _o = _b.options[_i];
+			if (is_struct(_o) && variable_struct_exists(_o, "apply") && is_callable(_o.apply)) _o.apply();
+			add_feed_entry("You chose: " + string(_o.label));
+		}
+		sfx_play(soClick4, AUDIO_GROUP.UI, 0.05, 1);
+		if (array_length(bargain_pending) == 0 && bargain_locked) {
+			bargain_locked = false;
+			// Step only raises the layer from BASE, so BASE is the value to give back, unless another popup took over the screen
+			var _other_popup = instance_exists(oRunManager) && (oRunManager.run_over != undefined || oRunManager.new_run_offering);
+			if (!insight_view && !_other_popup && global.ui_layer == UI_LAYER.POPUP) global.ui_layer = UI_LAYER.BASE;
+		}
+	}
+}
+
+/// @func combat_bargain_draw()
+/// @desc oRunManager Draw GUI End (above the fight): the first queued bargain on a parchment page, its title and one button per
+///       option (label). A click only records the choice (oCombat.bargain_choice): Step applies it, outside the drawing.
+function combat_bargain_draw() {
+	if (!combat_bargain_blocking()) return;
+	if (global.all_input_disabled || global.ui_layer > UI_LAYER.POPUP) return; // settings, the bag view and the like sit above it
+	var _b = oCombat.bargain_pending[0];
+	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+	var _n = array_length(_b.options);
+	draw_set_alpha(0.6);
+	draw_set_color(c_black);
+	draw_rectangle(0, 0, _gw, _gh, false);
+	draw_set_alpha(1);
+	var _pw = 760, _bw = _pw - 160, _bh = 84, _gap = 18;
+	draw_set_font(ftBigger);
+	var _title_h = string_height_ext(string(_b.title), -1, _pw - 100);
+	var _ph = 40 + _title_h + 36 + _n * _bh + max(0, _n - 1) * _gap + 44;
+	var _px = (_gw - _pw) / 2, _py = (_gh - _ph) / 2;
+	ui_paper(_px, _py, _px + _pw, _py + _ph, 31, global.ui_col.paper_hi);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_top);
+	draw_set_color(global.ui_col.ink);
+	draw_text_ext(_gw / 2, _py + 40, string(_b.title), -1, _pw - 100);
+	var _by = _py + 40 + _title_h + 36 + _bh / 2;
+	for (var i = 0; i < _n; i++) {
+		var _btn = ui_primary(_gw / 2, _by, _bw, _bh, string(_b.options[i].label), true, "", UI_LAYER.POPUP);
+		if (_btn.click && oCombat.bargain_choice < 0) oCombat.bargain_choice = i;
+		_by += _bh + _gap;
+	}
+	draw_set_color(c_white);
+	draw_set_alpha(1);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
 }

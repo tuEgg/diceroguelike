@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scActTwo",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scActTwo",
+  "parent":{
+    "name":"scripts",
+    "path":"folders/scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
