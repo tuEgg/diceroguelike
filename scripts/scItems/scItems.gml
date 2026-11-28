@@ -428,7 +428,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 6,
 		name: "Grog of Grit",
-		description: "Gain 2 Might.",
+		description: "Gain 1 Might.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
@@ -449,7 +449,7 @@ function define_items() {
 				return dice_exist;
 			},
 			modify: function(_context) {
-				apply_buff("player", oRunManager.buff_might, 1, 2, false, { source: "player", index: -1 }); // all fight like every Might (2026-11-28: +3 once was too much)
+				apply_buff("player", oRunManager.buff_might, 1, 1, false, { source: "player", index: -1 }); // all fight like every Might (2026-11-28: +3 once was too much)
 				particle_emit( global.player_x, global.player_y, "rise", c_orange);
 			}
 		},

@@ -447,9 +447,14 @@ function define_buffs_and_debuffs() {
 			{
 				trigger: "before_enemy_take_damage",
 	            modify: function(_ctx) {
-					// every hit counts towards the 20 whole, then loses 2 to the shell (Jared, 2026-11-28: no layers)
+					_ctx.amount = max(0, _ctx.amount - 2); // the shell takes 2 off every hit
+				}
+			},
+			{
+				trigger: "on_enemy_take_damage",
+	            modify: function(_ctx) {
+					// only damage that got past the shell and the block counts towards the 20 (Jared, 2026-11-28)
 					_ctx.debuff.amount -= _ctx.amount;
-					_ctx.amount = max(0, _ctx.amount - 2);
 					if (_ctx.debuff.amount <= 0) {
 						// the shell is gone, and with it the kept block
 						_ctx.owner.keep_block_between_turns = false;
