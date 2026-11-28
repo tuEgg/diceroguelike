@@ -50,3 +50,7 @@ Players read **"leg"** for what the code calls a spread (two facing pages: your 
 `possible_encounters`, `possible_elites`, `possible_alignment_encounters` (string keys; refilled when empty), switched to harder sets after `nodes_cleared` thresholds in Room End. Bounties temporarily replace `possible_elites`.
 
 - **The quartermaster again (2026-11-28):** `start_new_chapter` calls `quartermaster_visit()` (scHelpers): `offering_generate` makes a fresh three and `new_run_offering` shows it; `offering_take` heals to full.
+
+## Encounters by chapter (v0.4)
+
+`chapter_fill_encounters(list, elites)` (scMap) fills the encounter and elite pools for the current chapter: chapter 1 uses "Encounter n" / "Elite n" (Act 1), chapter 2 only "Reach n" / "Reach Elite n" (the Smugglers' Reach), chapter 3 both until Act 3 exists. `get_combat_enemies` maps each key to its enemies; chapter 2's boss is The Drowned Admiral, other chapters the Barnacle Titan. Bounties (`generate_bounties`) pick elite keys the same way. Cast and plans: `docs/design/enemies-act2-3.md`.

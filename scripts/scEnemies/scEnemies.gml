@@ -155,6 +155,89 @@ function define_enemies() {
 	];
 	var driftnet_fish = enemy_create("Driftnet Fish", 6, 1, 14, 10, 0, driftnet_fish_moves, "weighted");
 	ds_list_add(global.enemy_list, driftnet_fish);
+
+	// -------------------------------
+	// ACT 2: THE SMUGGLERS' REACH (v0.4, docs/design/enemies-act2-3.md)
+	// Stats are written at the Act 1 scale: chapter scaling (+50% health, +3 attack and block) lifts them in chapter 2.
+	// All use the Act 1 art (index 0 and friends) until the Act 2 art exists.
+	// -------------------------------
+
+	// Hit-and-hide crew. The plain Act 2 body.
+	var smuggler_moves = [
+	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 2, move_name: "Quick Stab", weight: 60 },
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 3, move_name: "Hide the Goods", weight: 40 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Smuggler", 0, 1, 22, 15, 0, smuggler_moves, "weighted"));
+
+	// Buffs the crew. Kill it first or everything hits harder.
+	var lookout_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Signal", timing: "first", debuff: buff_might, weight: 40, target: "other", amount: 1, duration: -1 },
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 1, move_name: "Sling Shot", weight: 60 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Lookout", 7, 0.7, 14, 12, 0, lookout_moves, "weighted"));
+
+	// Takes your ink, then hits.
+	var cutpurse_moves = [
+	    { dice_amount: 0, dice_value: 3, action_type: "DRAIN", bonus_amount: 0, move_name: "Distract", timing: "first", weight: 35 },
+	    { dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 2, move_name: "Knife in the Ribs", weight: 65 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Cutpurse", 0, 1, 20, 14, 0, cutpurse_moves, "weighted"));
+
+	// Keeps its block between turns, like the Turtle, but hits in a flurry.
+	var reef_crab_moves = [
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 5, move_name: "Burrow", timing: "first" },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 3, move_name: "Pinch" },
+	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Snip Snip", timing: "last" },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Reef Crab", 3, 1, 26, 17, 12, reef_crab_moves, "pseudo_random", false, passive_turtle_shell));
+
+	// Hides, then lunges and binds a slot.
+	var moray_moves = [
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 4, move_name: "Slip Into the Rocks", timing: "first" },
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 3, move_name: "Lunge", timing: "last" },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Coil", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Moray Eel", 3, 1, 26, 18, 0, moray_moves, "ordered"));
+
+	// Lights a fuse, then blows. Like the Peg-leg: a big hit on a clock.
+	var powder_monkey_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Lighting Fuse" },
+	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 8, move_name: "Boom", timing: "last" },
+	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Scampering", timing: 2 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Powder Monkey", 7, 0.7, 12, 16, 0, powder_monkey_moves, "ordered"));
+
+	// Heals itself once when low. Slow to put down.
+	var drowned_sailor_moves = [
+	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 3, move_name: "Waterlogged Swing", weight: 60 },
+	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 3, move_name: "Sink Down", weight: 40 },
+	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 5, move_name: "Rise Again", timing: "last", use_trigger: "HEALTH 40", weight: 0 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Drowned Sailor", 0, 1, 26, 17, 0, drowned_sailor_moves, "weighted"));
+
+	// Pack enemy: little hits that leave Rot.
+	var jellyfish_moves = [
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 1, move_name: "Sting", weight: 65 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Venom", timing: "last", debuff: debuff_rot, amount: 1, duration: 1, weight: 35 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Jellyfish", 6, 0.6, 12, 9, 0, jellyfish_moves, "weighted"));
+
+	// Blots your insight, then comes out of the fog.
+	var fog_wraith_moves = [
+	    { dice_amount: 0, dice_value: 4, action_type: "DRAIN", bonus_amount: 0, move_name: "Thicken the Fog", timing: "first", weight: 30 },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 2, move_name: "Chill Touch", weight: 50 },
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 3, move_name: "Fade", weight: 20 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Fog Wraith", 7, 1, 20, 18, 0, fog_wraith_moves, "weighted"));
+
+	// Plots a course (block bonus), then closes in with a plays-down debuff.
+	var navigator_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Plot a Course", timing: "first", debuff: buff_balance, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 2, move_name: "Boarding Axe", weight: 45 },
+	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 3, move_name: "Brace", weight: 35 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Tangle the Lines", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 20 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Navigator", 0, 1, 24, 18, 0, navigator_moves, "weighted"));
 	
 	// -------------------------------
 	// ELITES
@@ -182,6 +265,34 @@ function define_enemies() {
 	];
 	var giant_conch = enemy_create("Giant Conch", 0, 1.25, 55, 50, 0, giant_conch_moves, "weighted", true, passive_conch_layers);
 	ds_list_add(global.enemy_list, giant_conch);
+
+	// Act 2 elites. Same note as the regulars: Act 1 scale, lifted by chapter scaling.
+	// Calls her crew when hurt and hits hard behind them.
+	var smuggler_queen_moves = [
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Gilded Cutlass", weight: 40 },
+	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 7, move_name: "Counting House", weight: 30 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Jeer", timing: "last", debuff: debuff_mock, amount: 1, duration: 1, weight: 30 },
+	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Call the Crew", timing: "last", weight: 0, summon: "Smuggler", use_trigger: "HEALTH 50" },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Smuggler Queen", 0, 1.2, 65, 45, 0, smuggler_queen_moves, "weighted", true));
+
+	// Takes your ink and your plays, and copies your last action.
+	var phantom_moves = [
+	    { dice_amount: 0, dice_value: 6, action_type: "DRAIN", bonus_amount: 0, move_name: "Cold Ledger", timing: "first", weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 2, dice_value: 4, action_type: "MIMIC", bonus_amount: 3, move_name: "Audit", timing: "last", weight: 35 },
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 3, move_name: "Dock Pay", weight: 35 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Short Hands", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 30 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Phantom Quartermaster", 7, 1.2, 60, 45, 0, phantom_moves, "weighted", true));
+
+	// Rots and binds, and mends itself.
+	var brine_hag_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Curse of Rot", timing: "first", debuff: debuff_rot, amount: 1, duration: 1, weight: 30 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Seaweed Snare", timing: "last", debuff: debuff_bind, amount: 1, duration: 1, weight: 25 },
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Barnacled Nails", weight: 30 },
+	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 4, move_name: "Brine Broth", timing: "last", weight: 15 },
+	];
+	ds_list_add(global.enemy_list, enemy_create("Brine Hag", 4, 1.2, 62, 45, 0, brine_hag_moves, "weighted", true));
 	
 	//// Elite that buffs others and summons minions to the fight.
 	//var pirate_captain_moves = [
@@ -205,6 +316,17 @@ function define_enemies() {
 	];
 	var titan = enemy_create("Barnacle Titan", 0, 1.5, 125, 151, 0, titan_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, titan);
+
+	// Chapter 2's boss. Rises in cycles: shields, a heavy hit, a bind, and (once hurt) calls up his drowned crew.
+	var admiral_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Raise the Flag", timing: "first", debuff: buff_might, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 3, dice_value: 6, action_type: "ATK", bonus_amount: 5, move_name: "Broadside", timing: "last", weight: 35 },
+	    { dice_amount: 2, dice_value: 6, action_type: "BLK", bonus_amount: 6, move_name: "Ghostly Hull", timing: "first", weight: 30 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Anchor Chain", timing: "last", debuff: debuff_bind, amount: 1, duration: 1, weight: 20 },
+	    { dice_amount: 0, dice_value: 5, action_type: "DRAIN", bonus_amount: 0, move_name: "Tolling Bell", timing: "first", weight: 15 },
+	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Raise the Crew", timing: "last", weight: 0, summon: "Drowned Sailor", use_trigger: "HEALTH 50" },
+	];
+	ds_list_add(global.enemy_list, enemy_create("The Drowned Admiral", 0, 1.5, 105, 151, 0, admiral_moves, "weighted"));
 }
 
 /// @func enemy_copy_for_fight(_enemy)

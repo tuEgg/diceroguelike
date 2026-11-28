@@ -32,6 +32,7 @@
 |---|---|---|---|
 | 57: Giant Conch update (still v0.3.0) | F320 | `dev` | **Not yet play-tested.** The Conch shows the damage left on this layer; layers break at 8 / 10 / 12; hits lose 2 (1 on the last layer). |
 | 59: playtest feedback 6 (2026-11-28) | F325-F333 | `dev` | **Not yet play-tested.** Crow's Nest gives ink at once, Sticky stays a turn when it claims a slot, Lodestone steeper, take-back clack, the quartermaster at chapters 2 and 3 (heals to full), attack+block icons in the queue, debuff boxes beside the intent tooltip, grown dice drawn at their new size, one workbench note. Glyph icons: F334. |
+| 60: v0.4 Act 2 enemies + workbench drill grip | F335, F336 | `dev` | **Not yet play-tested.** The Smugglers' Reach: 10 regulars, 3 elites and a boss for chapter 2 (Act 1 art as placeholders); chapter 2 draws only from them. The drill is held by its handle with its note beside it. |
 | 58: art pass wired in (2026-11-25) | F321-F324 | `dev` | **Not yet play-tested; GameMaker needs reopening.** New code-drawn icons for every keepsake, core, potion and tool; big workbench tools with a closed-cutters frame; the Bin as a sprite. |
 | 56: keepsake changes (Jared, 2026-11-24) | F316-F327 | `dev` | **Not yet play-tested.** Twelve keepsakes reworked (see docs/keepsakes.md). |
 | 55: map glitch, Topographic Map, event font | F313-F315 | `dev` | **Not yet play-tested.** Nothing should shift when you embark; Topographic Map is "when a die rolls its max, it gains +1"; event options in ftTipBold. |
@@ -101,6 +102,8 @@
 - F332 In a fight a die that effects have made bigger (Unholy die) is drawn as its new size in your hand and the queue (a d6 raised to a max of 8 draws as a d8).
 - F333 The workbench shows one note while you hold a tool: what it would do where it is (or why it can't), otherwise how to use it. The cost line is only on the rack hover.
 - F334 New white glyph icons (tinted in code): every buff and debuff has its own icon (16), Barnacle Bind is a die with a minus, intents are redrawn (attack, block, heal, other, ?, exit), keywords redrawn. Reopen GameMaker first. Check buff rows for you and enemies, the intent tags over enemies, and the keyword icons on dice. Only Might and Balance keyword frames show in-game today; the others are ready.
+- F335 Chapter 2 fights are the Smugglers' Reach (docs/design/enemies-act2-3.md): Smuggler, Lookout, Cutpurse, Reef Crab, Moray Eel, Powder Monkey, Drowned Sailor, Jellyfish, Fog Wraith, Navigator; elites Smuggler Queen, Phantom Quartermaster, Brine Hag; boss The Drowned Admiral. F1 > Fight lists them all. Check each fight loads (including the Queen calling a Smuggler at half health and the Admiral summoning a Drowned Sailor), the bounty board in chapter 2 posts the Reach elites, and chapter 3 mixes both pools (boss still the Barnacle Titan). Numbers are a first guess: say which fights are too hard or too soft.
+- F336 Workbench: the drill hangs from its handle under the cursor, so the chuck, core and bit stay in view; its one note sits beside the handle.
 - F303 Hover a die that has a core (bag, hand, queue, workbench): the core is the first box under its tip, with its icon, name and what it does. Check an alignment core at neutral.
 
 **Batch 51 test list (playtest feedback 3)**
@@ -297,7 +300,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - F15 Summon intent icon, buff animation, clearer "Nav Chart fired" feedback
 
 **Content**
-- F20 Enemies: 17 now (Giant Conch is a stub) → target ~15 normals + 2 elites + 2 bosses that *work*
+- F20 Enemies: 31 now (Act 2 built in batch 60, Act 3 proposed in docs/design/enemies-act2-3.md) → about 50, with art (docs/art/enemy-pipeline.md)
 - F21 Dice: 37 now → target? (GDD says 100 for 0.1; the playtest list says +30)
 - F22 Keepsakes: 42 now (25 rollable) → finish the stubs (Deep Lens, Bandage, Lucky Coin, Crossword)
 - F23 Events: 16 now → 25; "craft your own die" event

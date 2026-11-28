@@ -417,6 +417,15 @@ function enter_node(_node) {
 	room_goto(_node.linked_room);
 }
 
+/// @func chapter_fill_encounters(_list, _elites)
+/// @desc Fills a pool of encounter keys for the current chapter. Chapter 1 is Act 1, chapter 2 the Smugglers' Reach
+///       ("Reach n"), and chapter 3 mixes both until Act 3 is built.
+function chapter_fill_encounters(_list, _elites) {
+	var _ch = oWorldManager.chapter;
+	if (_ch != 2) for (var i = 1; i <= (_elites ? 3 : 7); i++) ds_list_add(_list, (_elites ? "Elite " : "Encounter ") + string(i));
+	if (_ch >= 2) for (var i = 1; i <= (_elites ? 3 : 8); i++) ds_list_add(_list, (_elites ? "Reach Elite " : "Reach ") + string(i));
+}
+
 /// @param _node			the node being entered (an event may have turned into a combat clone)
 /// @param _memory_node	the node on the map, which remembers the encounter it rolled
 function get_combat_enemies(_node, _memory_node = _node) {
@@ -431,7 +440,7 @@ function get_combat_enemies(_node, _memory_node = _node) {
 
 		// Refill the pool if we've fought everything, so we never start an empty fight
 		if (ds_list_size(possible_encounters) == 0) {
-			for (var i = 1; i <= 7; i++) ds_list_add(possible_encounters, "Encounter " + string(i));
+			chapter_fill_encounters(possible_encounters, false);
 		}
 
 		// Find a random encounter in the list of possible encounters
@@ -493,6 +502,49 @@ function get_combat_enemies(_node, _memory_node = _node) {
 			case "Encounter 7":
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Pufferfish"));
 			break;
+			
+			// chapter 2: the Smugglers' Reach (docs/design/enemies-act2-3.md)
+			case "Reach 1":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lookout"));
+			break;
+			
+			case "Reach 2":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Reef Crab"));
+			break;
+			
+			case "Reach 3":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
+			break;
+			
+			case "Reach 4":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Moray Eel"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Cutpurse"));
+			break;
+			
+			case "Reach 5":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Powder Monkey"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Powder Monkey"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
+			break;
+			
+			case "Reach 6":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Drowned Sailor"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Drowned Sailor"));
+			break;
+			
+			case "Reach 7":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Fog Wraith"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Navigator"));
+			break;
+			
+			case "Reach 8":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Lookout"));
+			break;
 		}
 
 		
@@ -500,7 +552,7 @@ function get_combat_enemies(_node, _memory_node = _node) {
 
 		// Refill the pool if it's empty, so we never start an empty fight
 		if (ds_list_size(possible_elites) == 0) {
-			for (var i = 1; i <= 3; i++) ds_list_add(possible_elites, "Elite " + string(i));
+			chapter_fill_encounters(possible_elites, true);
 		}
 
 		// Find a random encounter in the list of possible encounters
@@ -519,6 +571,20 @@ function get_combat_enemies(_node, _memory_node = _node) {
 			case "Elite 3":
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Pirate Captain"));
 				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Deckhand"));
+			break;
+			
+			case "Reach Elite 1":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Smuggler Queen"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Cutpurse"));
+			break;
+			
+			case "Reach Elite 2":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Phantom Quartermaster"));
+			break;
+			
+			case "Reach Elite 3":
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Brine Hag"));
+				ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Jellyfish"));
 			break;
 		}
 
@@ -540,7 +606,8 @@ function get_combat_enemies(_node, _memory_node = _node) {
 		}
 
 	} else if (_node.type == NODE_TYPE.BOSS) {
-		ds_list_add(oWorldManager.room_enemies, enemy_find_by_name("Barnacle Titan"));
+		// chapter 2 has its own boss; chapter 3 reuses the Titan until Act 3 is built
+		ds_list_add(oWorldManager.room_enemies, enemy_find_by_name((oWorldManager.chapter == 2) ? "The Drowned Admiral" : "Barnacle Titan"));
 	}
 	
 	
@@ -1236,9 +1303,9 @@ function start_new_chapter() {
 	
 	// every regular and elite encounter is available again
 	ds_list_clear(possible_encounters);
-	for (var i = 1; i <= 7; i++) ds_list_add(possible_encounters, "Encounter " + string(i));
+	chapter_fill_encounters(possible_encounters, false);
 	ds_list_clear(possible_elites);
-	for (var i = 1; i <= 3; i++) ds_list_add(possible_elites, "Elite " + string(i));
+	chapter_fill_encounters(possible_elites, true);
 
 	// elites, the bounty board and the crossroads fight come back each chapter (F239, Jared 2026-11-23: they were once
 	// a run, so chapter 3 could have no elites and keepsakes dried up)

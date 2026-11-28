@@ -28,7 +28,10 @@ function debug_menu_init() {
 
 		// Fight builder
 		enemy_names: ["Deckhand", "Baby Kraken", "Seagull", "Thug", "Pirate Ruffian", "Parrot", "Peg-leg", "Elizabeak", "Bill",
-			"Pufferfish", "Corsair Gunner", "Turtle", "Barrel o' Fish", "Driftnet Fish", "Pirate Captain", "Giant Conch", "Barnacle Titan"],
+			"Pufferfish", "Corsair Gunner", "Turtle", "Barrel o' Fish", "Driftnet Fish", "Pirate Captain", "Giant Conch", "Barnacle Titan",
+			// Act 2 (v0.4)
+			"Smuggler", "Lookout", "Cutpurse", "Reef Crab", "Moray Eel", "Powder Monkey", "Drowned Sailor", "Jellyfish", "Fog Wraith", "Navigator",
+			"Smuggler Queen", "Phantom Quartermaster", "Brine Hag", "The Drowned Admiral"],
 		fight_picks: [],			// enemy names in the fight being built
 		fight_type: 0,				// index into fight_types
 		fight_types: [

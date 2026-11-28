@@ -241,6 +241,8 @@ if (is_struct(wb_held) && wb_held.kind == "tool" && wb_job == undefined) {
 	var _col_w = 0;
 	for (var _ni = 0; _ni < array_length(_notes); _ni++) _col_w = max(_col_w, string_width(_notes[_ni].text) + 34);
 	var _hx = clamp(_mx - 20, 20, gui_w - _col_w - 20), _hy = _my + 70;
+	// the drill hangs below its handle, so its note sits beside the handle and keeps the chuck and core in view
+	if (_ht.kind == "drill") { _hx = clamp(_mx + 50, 20, gui_w - _col_w - 20); _hy = _my - 22; }
 	for (var _ni = 0; _ni < array_length(_notes); _ni++) {
 		var _nt = _notes[_ni];
 		ui_paper(_hx, _hy, _hx + _col_w, _hy + 44, 3 + _ni * 6, _nt.ok ? global.ui_col.paper_hi : global.ui_col.paper_shade);

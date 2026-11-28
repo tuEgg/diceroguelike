@@ -6,17 +6,25 @@ function generate_bounties(_num) {
 	
 	repeat(_num) {
 		
-		var random_elite_encounter = choose("Elite 1", "Elite 2", "Elite 3");
+		// chapter 2 posts the Reach's elites (chapter 3 any, until Act 3 has its own)
+		var _keys = ["Elite 1", "Elite 2", "Elite 3"];
+		if (instance_exists(oWorldManager) && oWorldManager.chapter == 2) _keys = ["Reach Elite 1", "Reach Elite 2", "Reach Elite 3"];
+		else if (instance_exists(oWorldManager) && oWorldManager.chapter >= 3) _keys = ["Elite 1", "Elite 2", "Elite 3", "Reach Elite 1", "Reach Elite 2", "Reach Elite 3"];
+		var random_elite_encounter = _keys[irandom(array_length(_keys) - 1)];
 		
 		if (array_length(bounty) > 0) {
 			do {
-				random_elite_encounter = choose("Elite 1", "Elite 2", "Elite 3");
+				random_elite_encounter = _keys[irandom(array_length(_keys) - 1)];
 			} until (random_elite_encounter != bounty[0].elite_encounter);
 		}
 		
 		var random_elite = "";
 		
 		switch (random_elite_encounter) {
+			case "Reach Elite 1": random_elite = "Smuggler Queen"; break;
+			case "Reach Elite 2": random_elite = "Phantom Quartermaster"; break;
+			case "Reach Elite 3": random_elite = "Brine Hag"; break;
+
 			case "Elite 1":
 				random_elite = "Pirate Captain";
 			break;
