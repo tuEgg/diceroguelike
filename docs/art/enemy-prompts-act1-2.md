@@ -2,6 +2,8 @@
 
 Ready-to-paste prompts for every Act 1 and Act 2 enemy in `scEnemies` and `scActTwo`. Follows `docs/art/enemy-pipeline.md` (workflow, template, per-class lines), `docs/art/style-bible.md` (palette, outline, sizes) and `docs/design/enemies-act2-3.md` (what each enemy does). Names are exactly as in the code. Written 2026-11-28; nothing here is verified until the pictures come out.
 
+> **Elites and bosses (2026-11-29):** the humanoid ones use adult proportions instead of chibi ("head one quarter of body height, broad shoulders, strong jaw") so they read apart from the regulars. Hulking ones use a heavy broad build. Creatures (Moray Matriarch, Giant Conch) stay as they were. If the Ruffian reference pulls the result too childish, drop its Omni weight to about 25.
+
 ## How to use
 
 > **Style code (2026-11-29):** every prompt carries `--p m7525836703105431461`, the Midjourney moodboard built from the five cleaned anchors (Ruffian, Parrot, Baby Kraken, Turtle, Pufferfish; flattened on pure white). It replaces the old `--sref` golden set and icon sheet. Keep the moodboard to those five. Characters go in the **Omni Reference** slot (Midjourney V7), not in the prompt text.
@@ -109,7 +111,7 @@ a grumpy round pufferfish half inflated standing upright on two small fins, shor
 - **Silhouette and what it must communicate:** Bigger than the Ruffian, with one oversized feature: a huge plumed tricorn that makes the silhouette top-heavy. Pistol raised, a small barrel under his arm. Reads 'leader, brings friends'.
 
 ```
-a stout pirate captain with one huge oversized tricorn hat wider than his shoulders, a red coat, one arm raised holding a pistol, angry brow lines and dot eyes, no nose, simple rounded shapes, big head small body, full body, side view facing left, thick dark brown outline of even weight, flat colours, one soft flat shadow tone, plain white background --p m7525836703105431461 --ar 3:4 --s 100 --no gradients, glow, 3d, realistic, texture, beard detail, background scenery
+a stout pirate captain with one huge oversized tricorn hat wider than his shoulders, a red coat, one arm raised holding a pistol, angry brow lines and dot eyes, no nose, simple rounded shapes, adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, full body, side view facing left, thick dark brown outline of even weight, flat colours, one soft flat shadow tone, plain white background --p m7525836703105431461 --ar 3:4 --s 100 --no gradients, glow, 3d, realistic, texture, beard detail, background scenery
 ```
 
 **If the result is wrong:**
@@ -129,7 +131,7 @@ The Act 2 cast starts here (the design doc says elites and boss first). All 1536
 - **Silhouette and what it must communicate:** A grand woman in a long coat with a huge feathered hat and gold braid. Gold is her accent. Reads 'rich boss with a crew to call'.
 
 ```
-a smug smuggler queen, larger, a huge oversized feathered tricorn hat and gold braid and a bulging coin purse at her belt as the one oversized feature, holding a gilded cutlass, long teal coat, gold accent, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a smug smuggler queen, larger, a huge oversized feathered tricorn hat and gold braid and a bulging coin purse at her belt as the one oversized feature, holding a gilded cutlass, long teal coat, gold accent, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
@@ -144,7 +146,7 @@ a smug smuggler queen, larger, a huge oversized feathered tricorn hat and gold b
 - **Silhouette and what it must communicate:** Hunched, crooked, long barnacle-crusted claws held out in front, kelp for hair. The claws are the oversized feature. Green accent.
 
 ```
-a hunched sea hag, larger, enormous barnacle-crusted claw hands held out in front as the one oversized feature, tangled kelp hair, tattered green dress, a small bubbling cauldron hooked on her belt, sea-green accent, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a hunched sea hag, larger, enormous barnacle-crusted claw hands held out in front as the one oversized feature, tangled kelp hair, tattered green dress, a small bubbling cauldron hooked on her belt, sea-green accent, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
@@ -159,7 +161,7 @@ a hunched sea hag, larger, enormous barnacle-crusted claw hands held out in fron
 - **Silhouette and what it must communicate:** A ghostly quartermaster with a wisp tail instead of legs, hugging a huge ledger book and quill. The ledger is the oversized feature (Audit, Cold Ledger); a ring of keys at his belt (Impound). Pale teal accent.
 
 ```
-a ghostly pirate quartermaster, larger, flat pale teal ghost with a wisp tail instead of legs, hugging a huge oversized ledger book as the one oversized feature, a quill in one hand and a big ring of iron keys at his belt, tiny round spectacles, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a ghostly pirate quartermaster, larger, flat pale teal ghost with a wisp tail instead of legs, hugging a huge oversized ledger book as the one oversized feature, a quill in one hand and a big ring of iron keys at his belt, tiny round spectacles, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
@@ -174,7 +176,7 @@ a ghostly pirate quartermaster, larger, flat pale teal ghost with a wisp tail in
 - **Silhouette and what it must communicate:** A hulking armoured crab-man whose big clamshell shield and shoulder shells give a wide, blocky silhouette. The clam shield is the oversized feature and says Block. A conch horn at the belt calls the flock. Slate-blue accent.
 
 ```
-a hulking reef guardian, a crab-like warrior in coral armour, larger, a huge oversized clamshell shield as the one oversized feature, a coral club in the other claw, a conch horn at his belt, slate-blue accent, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a hulking reef guardian, a crab-like warrior in coral armour, larger, a huge oversized clamshell shield as the one oversized feature, a coral club in the other claw, a conch horn at his belt, slate-blue accent, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), heavy broad build, small head, huge shoulders, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
@@ -204,7 +206,7 @@ an enormous elderly moray eel rising upright in an S-curve out of a small pile o
 - **Silhouette and what it must communicate:** A towering admiral in a barnacle-crusted naval coat and bicorne with seaweed, one huge anchor on a chain as the signature weapon, a tattered flag on his back and a ship's bell at his belt. Reads 'the drowned navy'. Biggest figure of the act.
 
 ```
-a towering drowned admiral, very large fills the frame, a barnacle-crusted naval coat and a seaweed-draped bicorne hat, sea-green skin, one huge anchor on a chain slung over his shoulder as the one signature weapon, a tattered flag on his back and a small ship's bell at his belt, menacing but comic, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a towering drowned admiral, very large fills the frame, a barnacle-crusted naval coat and a seaweed-draped bicorne hat, sea-green skin, one huge anchor on a chain slung over his shoulder as the one signature weapon, a tattered flag on his back and a small ship's bell at his belt, menacing, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
@@ -584,7 +586,7 @@ a corsair gunner with one eye squinting down the barrel of a long blunderbuss, a
 - **Silhouette and what it must communicate:** A big red-faced bosun, mouth wide open bellowing, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain. The open mouth is the oversized feature. Warm skin tone.
 
 ```
-a big red-faced bosun, larger, an oversized wide-open bellowing mouth as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain around his neck, a peaked cap, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 60
+a big red-faced bosun, larger, an oversized wide-open bellowing mouth as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain around his neck, a peaked cap, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 25
 ```
 
 **If the result is wrong:**
@@ -679,7 +681,7 @@ a giant spiral conch shell on stubby legs, larger, three stacked shell plates on
 - **Silhouette and what it must communicate:** A hulking sea giant of rock and barnacles, one gigantic fist raised to slam, a heavy shell-like back, small head. The fist is the signature weapon; the barnacle crust is the Bind.
 
 ```
-a hulking sea giant made of rock and barnacles, very large fills the frame, a small head with heavy-lidded eyes between huge shoulders, one gigantic barnacle-crusted fist raised to slam as the one signature weapon, a shell-like back, moss on the shoulders, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a hulking sea giant made of rock and barnacles, very large fills the frame, a small head with heavy-lidded eyes between huge shoulders, one gigantic barnacle-crusted fist raised to slam as the one signature weapon, a shell-like back, moss on the shoulders, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), heavy broad build, small head, huge shoulders, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
 **If the result is wrong:**
