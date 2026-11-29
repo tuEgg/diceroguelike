@@ -15,7 +15,7 @@ Act 2 and 3 enemies need a theme each (their own sea, creatures and crews) befor
 ## The method: one good character kit, many variants
 
 1. **Anchors (you, once).** Pick 6 existing enemies you like and redraw or approve them in the new style. Those become the golden set and the references for everything else.
-2. **Generate in Midjourney** with your golden images as `--sref` (style reference) and `--cref` for recurring characters. Prompt pattern in the next section. Batch 4 variants, pick one.
+2. **Generate in Midjourney** with the moodboard code `--p m7525836703105431461` and `--cref` for recurring characters. Prompt pattern in the next section. Batch 4 variants, pick one.
 3. **Cleanup in Photoshop** (about 5 minutes each): remove background, redraw or thicken the outline to the standard weight, set the shadow tone, check the palette. Keep one `.psd` per enemy with layers: outline, colour, shadow.
 4. **Optional LoRA later.** Once there are 25-30 approved enemies, a trained style model makes new ones far more consistent than references. Decide after batch one.
 5. **ChatGPT / Gemini** are for edits on an approved image ("same character, different hat", "same pose, mouth open"), not for first drafts.
@@ -25,7 +25,7 @@ Act 2 and 3 enemies need a theme each (their own sea, creatures and crews) befor
 
 Template:
 
-`[subject], full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [golden images] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery`
+`[subject], full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery`
 
 Per class:
 - **Regular:** "a [crew role] pirate, [one prop], silly-serious expression"
