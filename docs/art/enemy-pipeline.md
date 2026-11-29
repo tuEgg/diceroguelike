@@ -49,7 +49,7 @@ Steam and itch.io ask whether AI was used. State it plainly on the store pages: 
 
 ## Importing finished art
 
-`powershell -File tools/art/import-enemy-frame.ps1 -Source art/final/NN-name.png -Frame N` shrinks the PNG by `-Scale` (one value per tier so the sizes you drew hold: elites 0.30, regulars and creatures 0.225, set 2026-11-29 after playtest; bosses TBD), puts the feet on the `sEnemies` origin (401x501 frame, feet at y 487) and appends it as frame N (the next free index) or overwrites frame N. Then set that index in the enemy's `enemy_create` (second argument) in `scEnemies`. Frame 0 is also the player, so leave it alone.
+`powershell -ExecutionPolicy Bypass -File tools/art/import-enemy-frame.ps1 -Source art/final/NN-name.png -Frame N` shrinks the PNG by `-Scale` (one value per tier so the sizes you drew hold: elites 0.30, regulars and creatures 0.225, set 2026-11-29 after playtest; bosses TBD), puts the feet on the `sEnemies` origin (401x501 frame, feet at y 487) and appends it as frame N (the next free index) or overwrites frame N. Then set that index in the enemy's `enemy_create` (second argument) in `scEnemies`. Frame 0 is also the player, so leave it alone.
 
 | Frame | Enemy (scale) |
 |---|---|

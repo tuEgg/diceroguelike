@@ -1,5 +1,5 @@
 # Puts a finished enemy PNG (art/final/*.png, transparent, any size) into the sEnemies sprite as a 401x501 frame.
-# Usage: powershell -File tools/art/import-enemy-frame.ps1 -Source art/final/01-pirate-ruffian.png -Frame 8
+# Usage: powershell -ExecutionPolicy Bypass -File tools/art/import-enemy-frame.ps1 -Source art/final/01-pirate-ruffian.png -Frame 8
 # -Frame is the sEnemies index. A new index (the next free one) appends a frame; an existing one is overwritten.
 # -Scale is the shrink factor; the same value for every enemy keeps the sizes you drew in relation to each other.
 param(
