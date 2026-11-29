@@ -26,6 +26,7 @@
     {"$GMSpriteFrame":"v1","%Name":"1f73acca-f480-455b-9b9f-6c43d4d0fde2","name":"1f73acca-f480-455b-9b9f-6c43d4d0fde2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"98703d9b-ca0f-4827-99a8-48aafd6a5140","name":"98703d9b-ca0f-4827-99a8-48aafd6a5140","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"f9b13ba7-08d7-4182-bb0c-c6574b94b495","name":"f9b13ba7-08d7-4182-bb0c-c6574b94b495","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"82727225-cd3a-49b3-9cd2-409193eac4d9","name":"82727225-cd3a-49b3-9cd2-409193eac4d9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -62,7 +63,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":14.0,
+    "length":15.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -123,6 +124,9 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"f9b13ba7-08d7-4182-bb0c-c6574b94b495","path":"sprites/sEnemies/sEnemies.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"3e4c9037-d22f-40a7-95fb-d60cce592c40","IsCreationKey":false,"Key":13.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"82727225-cd3a-49b3-9cd2-409193eac4d9","path":"sprites/sEnemies/sEnemies.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a6ce8620-c478-40e3-9085-677aa9e8d7bc","IsCreationKey":false,"Key":14.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

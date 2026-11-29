@@ -297,7 +297,7 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Jeer", timing: "last", debuff: debuff_mock, amount: 1, duration: 1, weight: 30 },
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Call the Crew", timing: "last", weight: 0, summon: "Smuggler", use_trigger: "HEALTH 50" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler Queen", 0, 1.2, 98, 45, 0, smuggler_queen_moves, "weighted", true), make_colour_rgb(240, 200, 90), 1.2, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler Queen", 14, 1.2, 98, 45, 0, smuggler_queen_moves, "weighted", true), c_white, 1, 2));
 
 	// Takes your ink and your plays, and copies your last action.
 	var phantom_moves = [

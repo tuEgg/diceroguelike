@@ -1,0 +1,22 @@
+Tides of Fortune - Playtest feedback
+
+# Post-art update playtest 25/11 10:30am
+* If gifted a tool from the workbench, all tools in shop should cost 50 more as if you'd paid for the one you got gifted - I think I fixed this by adding oRunManager.tools_bought to scEvents at line 1015.
+* Crow's nest clarity should gain 12 ink this turn - have updated the description and the amount, but the function needs updating to apply ink correctly.
+* Enemies that attack and block on the same turn - the symbol should show in the action queue, right now it just shows as block
+* If a die grows in size due to effects like unholy die - change the dice sprite to match its new size.
+* Need to tidy tooltips on workbench. Stacking 3 is ridiculous. Replace the existing text with more important information when necessary, always keep it to just 1 tooltip.
+* Debuffs and buffs need all new icons - I think this is planned with the art rework anyway. Barnacle bind should be a negative dice symbol, not positive.
+* When hovering enemy intent when they intend to use a debuff, have the effect of the debuff pulled out as a tooltip, not within the same description. Should read: "Puts [debuff] on you for X turns." then a separate tooltip for the debuff information.
+* Sticky doesn't seem to be working. A sticky die should stay for one additional turn.
+* Lodestone core should be even better than loaded at max alignment - push the weighting even closer to the top so its rolling the top number like 50% of the time, and the others even less - maybe the bottom number not at all?
+* At the start of Chapter 2 and 3, we should get to visit the quarter master again. Visiting the quarter master should also heal us to full.
+* Once we've done the art and content pass in v0.4, I think we should start looking at meta progression in v0.5 or 0.6.
+* I've saved and quit in early Chapter 2 - this is actually really fun???
+* I've seen some games going up on steam before they even have gameplay? Feels insane to me. Is it worth me getting a page up for the game? here's the game I was looking at: https://store.steampowered.com/app/5495450/Blastheim/ - it's being worked on by a youtuber with 350k subs so makes sense for them to announce it early.
+* think I need to start looking at marketing. I have done one video and a couple shorts, about 6 months ago: https://youtu.be/Otr43gFDRag I think devlogs can be a good way to raise awareness for a game, it worked really well for Zombies Aren't Real which just released, but I'm so far through development I'm wondering if it's actually going to work as well? I want the marketing efforts to be worthwhile, and not just me spending hundreds of hours on videos and shorts and blogs that don't get seen. I've seen some good marketing discussions on /r/gamedev and lots of posts people breaking down their steam performance in early access, on release and so on. Can we put together a realistic marketing plan that will aid in the awareness of my game? I have marketing experience in the B2B space, I'm good with videos, voiceovers, what I want to do is if we do the YouTube thing I want to make it realitsic, because I don't have time to be editing dozens of videos. Perhaps the best thing is for me to record like an hour of gameplay, and then to get you to do initial edits with XML, and perhaps a pool of pre-downloaded sound effects and music tracks? You write the script, I do the VO and with your XML rough cut I can pull something together fairly quickly?
+
+# 27/11 playtest, continuing on from above
+* Might and balance should only affect dice if the entire slots action is that type. For example, if I hvae a slot with an attack die and a block die, but the slot type is attack, only might should give its bonus for the attack die, balance should not affect block unless the slot is using the block action. Keep the bonus showing for dice in hand. On further testing I think this might be the case already actually.
+* Ejecting die should play the same sound thats played when dice are played to a slot. NOT the rubble sound. Only play the rubble sound when a slot is made/destroyed.
+* 
