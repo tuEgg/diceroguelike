@@ -1414,7 +1414,7 @@ function boss_preview_draw() {
 	draw_rectangle(0, ui_top_bar_h(), _gw, _gh, false);
 	draw_set_alpha(1);
 
-	var _pw = 700, _ph = 640;
+	var _pw = 700, _ph = 580;
 	var _px1 = _gw / 2 - _pw / 2, _py1 = max(ui_top_bar_h() + 16, _gh * 0.5 - _ph / 2);
 	ui_paper(_px1, _py1, _px1 + _pw, _py1 + _ph, 91 + chapter, global.ui_col.paper_hi);
 	draw_set_halign(fa_center);
@@ -1424,8 +1424,8 @@ function boss_preview_draw() {
 	draw_text(_gw / 2, _py1 + 44, "Chapter " + string(chapter) + ": " + chapter_title(chapter));
 
 	// the boss, standing on a shadow (its sprite is anchored at its feet, as in a fight), shrunk to fit the page
-	var _fit = 270 / sprite_get_height(sEnemies);
-	var _foot = _py1 + 372;
+	var _fit = 324 / sprite_get_height(sEnemies);
+	var _foot = _py1 + 318; // the art sits low in its frame, so the block is centred on the page
 	draw_set_alpha(0.35);
 	draw_set_color(c_black);
 	draw_ellipse(_gw / 2 - 110, _foot - 8, _gw / 2 + 110, _foot + 14, false);
@@ -1436,12 +1436,12 @@ function boss_preview_draw() {
 	draw_set_font(ftHuge);
 	draw_set_color(global.ui_col.ink);
 	var _ts = min(1, (_pw - 80) / max(1, string_width(_title)));
-	draw_text_transformed(_gw / 2, _py1 + 424, _title, _ts, _ts, 0);
+	draw_text_transformed(_gw / 2, _py1 + 372, _title, _ts, _ts, 0);
 	draw_set_font(ftBigger);
 	draw_set_color(global.ui_col.ink_soft);
-	draw_text_ext(_gw / 2, _py1 + 484, chapter_boss_line(_e.name), -1, _pw - 100);
+	draw_text_ext(_gw / 2, _py1 + 430, chapter_boss_line(_e.name), -1, _pw - 100);
 
-	var _btn = ui_primary(_gw / 2, _py1 + _ph - 62, 300, 80, "Continue", true, "", UI_LAYER.POPUP);
+	var _btn = ui_primary(_gw / 2, _py1 + _ph - 56, 300, 80, "Continue", true, "", UI_LAYER.POPUP);
 	if (_btn.click) {
 		boss_preview = false;
 		global.ui_layer = UI_LAYER.BASE;

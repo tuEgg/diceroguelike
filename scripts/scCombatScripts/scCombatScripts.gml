@@ -2061,7 +2061,7 @@ function tutorial_draw(_over_ink = false) {
 	if (oCombat.insight_view != _over_ink) return;
 
 	// Skip, top right under the bar
-	var _skip = draw_gui_button(display_get_gui_width() - 230, 90, 200, 50, 1, "Skip tutorial", global.ui_quiet, ftDefault, true, true, _over_ink ? UI_LAYER.POPUP : UI_LAYER.BASE);
+	var _skip = draw_gui_button(display_get_gui_width() - 230, ui_top_bar_h() + 18, 200, 50, 1, "Skip tutorial", global.ui_quiet, ftDefault, true, true, _over_ink ? UI_LAYER.POPUP : UI_LAYER.BASE);
 	if (_skip.click) { tutorial_skip(); return; }
 
 	if (tutorial_draw_note(_s.text, tutorial_target_rect(_s.target), variable_struct_exists(_s, "button") ? _s.button : "")) {
