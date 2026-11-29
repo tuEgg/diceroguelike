@@ -46,3 +46,16 @@ Always generate on a plain white background so cleanup is a quick cutout.
 ## Disclosure
 
 Steam and itch.io ask whether AI was used. State it plainly on the store pages: "Art made with AI assistance and hand-finished." Keep the prompts and source images in the repo (`docs/art/`) as a record.
+
+## Importing finished art
+
+`powershell -File tools/art/import-enemy-frame.ps1 -Source art/final/NN-name.png -Frame N` shrinks the PNG (default x0.30, the same for every enemy so the sizes you drew hold), puts the feet on the `sEnemies` origin (401x501 frame, feet at y 487) and appends it as frame N (the next free index) or overwrites frame N. Then set that index in the enemy's `enemy_create` (second argument) in `scEnemies`. Frame 0 is also the player, so leave it alone.
+
+| Frame | Enemy |
+|---|---|
+| 8 | Pirate Ruffian |
+| 9 | Parrot |
+| 10 | Baby Kraken |
+| 11 | Turtle |
+| 12 | Pufferfish |
+| 13 | Pirate Captain |

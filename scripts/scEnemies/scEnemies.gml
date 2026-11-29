@@ -41,7 +41,7 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 1, move_name: "Pointed Cutlass" },
 	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 3, move_name: "Block" },
 	];
-	var pirate_ruffian = enemy_create("Pirate Ruffian", 0, 1, 18, 7, 0, pirate_ruffian_moves, "pseudo_random");
+	var pirate_ruffian = enemy_create("Pirate Ruffian", 8, 1, 18, 7, 0, pirate_ruffian_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, pirate_ruffian);
 	
 	// Weak enemy that always copies the players last intent
@@ -49,7 +49,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "MIMIC", bonus_amount: 1, move_name: "Mimic", timing: "last" },
 	    { dice_amount: 3, dice_value: 2, action_type: "MIMIC", bonus_amount: 1, move_name: "Mimic", timing: "last" },
 	];
-	var parrot = enemy_create("Parrot", 7, 0.5, 8, 5, 0, parrot_moves, "pseudo_random");
+	var parrot = enemy_create("Parrot", 9, 0.5, 8, 5, 0, parrot_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, parrot);
 	
 	// Spends 2 turns charging, third turn dealing big damage, then runs away on the final turn
@@ -76,7 +76,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 0, move_name: "Coil", timing: "first" },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Bind", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 	];
-	var baby_kraken = enemy_create("Baby Kraken", 3, 1, 28, 16, 0, baby_kraken_moves, "pseudo_random");
+	var baby_kraken = enemy_create("Baby Kraken", 10, 1, 28, 16, 0, baby_kraken_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, baby_kraken);
 	
 	// Basic enemy that has attack and defend.
@@ -120,7 +120,7 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Inflate Spines", timing: "first", weight: 0, use_trigger: "FIRST", debuff: buff_spines, amount: 1, duration: -1 }, // Mock
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }  // Duck
 	];
-	var pufferfish = enemy_create("Pufferfish", 0, 1, 28, 17, 0, pufferfish_moves, "weighted");
+	var pufferfish = enemy_create("Pufferfish", 12, 1, 28, 17, 0, pufferfish_moves, "weighted");
 	ds_list_add(global.enemy_list, pufferfish);
 
 	// Moderate enemy that aims, fires, reloads on a cycle.
@@ -138,7 +138,7 @@ function define_enemies() {
 	    { dice_amount: 4, dice_value: 2, action_type: "ATK", bonus_amount: 4, move_name: "Claw" }, // Volley Fire
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK/ATK", bonus_amount: 1, move_name: "Rapid Spin" }, // Volley Fire
 	];
-	var turtle = enemy_create("Turtle", 0, 1, 16, 18, 32, turtle_moves, "pseudo_random", false, passive_turtle_shell);
+	var turtle = enemy_create("Turtle", 11, 1, 16, 18, 32, turtle_moves, "pseudo_random", false, passive_turtle_shell);
 	ds_list_add(global.enemy_list, turtle);
 	
 	// Support enemy that heals others and debuffs the player.
@@ -264,7 +264,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Take Cover", weight: 40 }, // Pistol Shot
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Open Barrel", timing: "last", weight: 0, summon: "Barrel o' Fish", use_trigger: "HEALTH 50" } // Pistol Shot
 	];
-	var pirate_captain = enemy_create("Pirate Captain", 0, 1.2, 70, 45, 0, pirate_captain_moves, "weighted", true);
+	var pirate_captain = enemy_create("Pirate Captain", 13, 1.2, 70, 45, 0, pirate_captain_moves, "weighted", true);
 	ds_list_add(global.enemy_list, pirate_captain);
 	
 	// Elite that disrupts intel, echoes attacks, and has 3 protective layers that block damage. Each hit loses 2 damage (1 on the last layer); a layer breaks at 8/10/12 total damage.

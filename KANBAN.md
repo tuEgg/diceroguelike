@@ -293,7 +293,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 **Open from the playtests (2026-11-19 and 2026-11-20)**
 
 - F351 (later) Show the chapter's boss at the start of each chapter and name the chapter after the boss (a simple boss page is in batch 62; the naming and a fuller preview wait).
-- F352 (later) Real art for the v0.4 cast (docs/art/enemy-pipeline.md); every new enemy is a tinted, resized Act 1 frame for now, and the new buffs reuse icon frames.
+- F352 (later) Real art for the v0.4 cast (docs/art/enemy-pipeline.md). In: Ruffian, Parrot, Baby Kraken, Turtle, Pufferfish, Captain (frames 8-13, import-enemy-frame.ps1). Every other new enemy is a tinted, resized Act 1 frame for now, and the new buffs reuse icon frames.
 - F353 Map icon (top right): in every room except the map and the main menu it opens a view-only peek at the map; click again to close. It never leaves the room, so nothing can be skipped or rerolled.
 - F354 Block shows one shield with its number (no shield inside a shield). Buff and debuff numbers are smaller and tucked closer; the + and - sit tight against the digit.
 - F355 With the Captain's Logbook the ink pips under the inkwell are 5 rows of 4 (one row = one rewrite); without it, as before. The contract banner shows the rule on line 1 and the counter ("Most dice in a slot: 0/3") on line 2 in a lighter font.
