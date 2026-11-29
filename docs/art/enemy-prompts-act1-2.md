@@ -7,7 +7,8 @@ Ready-to-paste prompts for every Act 1 and Act 2 enemy in `scEnemies` and `scAct
 - One sprite per enemy: single full-body figure, **side view facing left** (bosses three-quarter view), **plain white background**, no ground, no scenery, no cast shadow (the game draws the contact shadow from `shadow_scale`). Cut out in Photoshop, export a transparent PNG, **1024 high for regulars, 1536 high for elites and bosses**. Every prompt is `--ar 3:4`.
 - The template (kept word for word from the pipeline):
   `[subject], full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [golden images] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery`
-- Placeholders to fill in: `[GOLDEN]` = the approved golden-set image URLs from batch A (until then `[ICON-SHEET]` = the approved icon contact sheet, `tools/art/out/icons/`). `[RUFFIAN-GOLDEN]`, `[SMUGGLER-BASE]`, `[SEAGULL]`, `[MAN-O-WAR]` = the picked image of that enemy, used with `--cref` (lower `--cw` to loosen, raise to keep the outfit). Optional: add `--seed [SEED]` (the seed of the Ruffian or Smuggler pick) to keep a family consistent.
+- Placeholders to fill in: `[GOLDEN]` = the approved golden-set image URLs from batch A (until then `[ICON-SHEET]` = the approved icon contact sheet, `tools/art/out/icons/`). `[RUFFIAN-GOLDEN]`, `[SMUGGLER-BASE]`, `[SEAGULL]`, `[MAN-O-WAR]` = the picked image of that enemy, used with `--oref` (lower --ow to loosen, raise to keep the outfit). Optional: add `--seed [SEED]` (the seed of the Ruffian or Smuggler pick) to keep a family consistent.
+- In the Midjourney web editor: drop the style image in the **Style reference** slot (the golden set or icon sheet) and the character image in the **Omni Reference** slot; the slot adds `--oref` for you and its weight slider is `--ow`. Omni Reference is for the current model only, so drop any old `--cref`/`--cw` from earlier drafts.
 - Generate 4 variants per prompt, upscale the best. After each batch, send Claude the picks to check against the bible (palette, outline weight, silhouette at game size).
 - "Size" is `enemy_look` size (the draw scale, 1 = normal) and `shadow` is `shadow_scale` from the code. Act 1 enemies without an `enemy_look` are size 1. Keep the figures in proportion to each other: a Parrot is half a Ruffian, a Reef Warden is about a third bigger than a Ruffian, bosses fill the 1536 canvas.
 - Global fixes (apply to any prompt):
@@ -105,12 +106,12 @@ a grumpy round pufferfish half inflated standing upright on two small fins, shor
 - **Silhouette and what it must communicate:** Bigger than the Ruffian, with one oversized feature: a huge plumed tricorn that makes the silhouette top-heavy. Pistol raised, a small barrel under his arm. Reads 'leader, brings friends'.
 
 ```
-a stout pirate captain, larger, a huge oversized plumed tricorn hat as the one oversized feature, long red coat with brass buttons, a pistol raised in one hand and a small barrel under the other arm, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [ICON-SHEET] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 40
+a stout pirate captain, larger, a huge oversized plumed tricorn hat as the one oversized feature, long red coat with brass buttons, a pistol raised in one hand and a small barrel under the other arm, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [ICON-SHEET] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 60
 ```
 
 **If the result is wrong:**
 - Hat not oversized: "hat as wide as his shoulders".
-- Looks like the Ruffian: raise --cw to 20 to loosen the face, or drop --cref.
+- Looks like the Ruffian: lower --ow to 30 to loosen the face, or drop --oref.
 - Barrel unreadable: "wooden barrel with fish tails sticking out of the top".
 
 
@@ -211,7 +212,7 @@ a towering drowned admiral, very large fills the frame, a barnacle-crusted naval
 
 ## Batch C: the Act 2 crew kit (5)
 
-One body, different hats and props. Generate the **Smuggler** first (it is the base prompt), pick the best, and upload it as `[SMUGGLER-BASE]`. The other four use `--cref [SMUGGLER-BASE] --cw 60` so they keep the build and cloak while the hat, prop and pose change. If `--cref` drifts, take the Smuggler into ChatGPT or Gemini instead ("same character, different hat" is the pipeline's edit job): `keep the exact same character, outline and colours, but change [x]`. The Powder Monkey is a creature in crew kit (cap, powder barrel). Lookout and Powder Monkey are small (size 0.9); keep them clearly smaller than the Smuggler in the final PNG scale.
+One body, different hats and props. Generate the **Smuggler** first (it is the base prompt), pick the best, and upload it as `[SMUGGLER-BASE]`. The other four use `--oref [SMUGGLER-BASE] --ow 90` so they keep the build and cloak while the hat, prop and pose change. If `--oref` drifts, take the Smuggler into ChatGPT or Gemini instead ("same character, different hat" is the pipeline's edit job): `keep the exact same character, outline and colours, but change [x]`. The Powder Monkey is a creature in crew kit (cap, powder barrel). Lookout and Powder Monkey are small (size 0.9); keep them clearly smaller than the Smuggler in the final PNG scale.
 
 ### 13. Smuggler
 
@@ -235,7 +236,7 @@ a lean smuggler in a hooded patched cloak and a striped scarf, a bulging loot sa
 - **Silhouette and what it must communicate:** Smaller crew member standing tall on a crate, one arm raising a spyglass or flag. The raised arm = the buff.
 
 ```
-a small lookout in the same hooded cloak and striped scarf, standing on a wooden crate with one arm raised holding a brass spyglass, a sling hanging from the belt, wide-brimmed hat, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [SMUGGLER-BASE] --cw 60
+a small lookout in the same hooded cloak and striped scarf, standing on a wooden crate with one arm raised holding a brass spyglass, a sling hanging from the belt, wide-brimmed hat, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
 **If the result is wrong:**
@@ -250,7 +251,7 @@ a small lookout in the same hooded cloak and striped scarf, standing on a wooden
 - **Silhouette and what it must communicate:** Lean, leaning forward, dagger low behind the back, cut coin purses dangling from the belt. Reads 'steals, then stabs'.
 
 ```
-a lean cutpurse in the same hooded cloak, leaning forward with a long thin dagger low and hidden behind the back, three stolen coin purses dangling from the belt, one raised eyebrow, a smirk, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [SMUGGLER-BASE] --cw 60
+a lean cutpurse in the same hooded cloak, leaning forward with a long thin dagger low and hidden behind the back, three stolen coin purses dangling from the belt, one raised eyebrow, a smirk, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
 **If the result is wrong:**
@@ -265,13 +266,13 @@ a lean cutpurse in the same hooded cloak, leaning forward with a long thin dagge
 - **Silhouette and what it must communicate:** Tricorn, a brass sextant or compass held up in one hand and a boarding axe in the other. Reads 'plans ahead'.
 
 ```
-a navigator in the same cloak with a tricorn hat, holding up a brass sextant in one hand and a boarding axe in the other, a rolled sea chart tucked under the arm, blue accent coat collar, smug expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [SMUGGLER-BASE] --cw 60
+a navigator in the same cloak with a tricorn hat, holding up a brass sextant in one hand and a boarding axe in the other, a rolled sea chart tucked under the arm, blue accent coat collar, smug expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
 **If the result is wrong:**
 - Sextant looks like a gadget: "simple brass compass with a big needle".
 - Too many props: "drop the chart, keep sextant and axe".
-- Not like crew: raise --cw to 80.
+- Not like crew: raise --ow to 80.
 
 ### 17. Powder Monkey
 
@@ -280,7 +281,7 @@ a navigator in the same cloak with a tricorn hat, holding up a brass sextant in 
 - **Silhouette and what it must communicate:** A small monkey hugging a barrel of powder with a lit, sparking fuse on top, cap crooked, wide eyes. The fuse is the read: 'big hit coming, break it'.
 
 ```
-a small monkey in a crooked sailor cap hugging a little powder barrel with a lit fuse sparking on top, wide eyes, tail curled, rounded forms, a monkey with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [SMUGGLER-BASE] --cw 10
+a small monkey in a crooked sailor cap hugging a little powder barrel with a lit fuse sparking on top, wide eyes, tail curled, rounded forms, a monkey with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 15
 ```
 
 **If the result is wrong:**
@@ -291,7 +292,7 @@ a small monkey in a crooked sailor cap hugging a little powder barrel with a lit
 
 ## Batch D: the Act 2 reef creatures (9)
 
-Creatures of the reef, `--sref [GOLDEN]` (batch A and B picks). All take `a [sea animal] with [pirate accessory]` so they sit with the crew. Order: Reef Crab and Moray Eel first (the Moray Matriarch and Reef Warden are their elite versions, so check the family likeness: crab and eel should read as the same species as the elites, smaller and plainer), then Jellyfish, **Man o' War** (lock it, then make the Half with `--cref`), Sea Urchin, Ink Eater, Kelp Tangler, Albatross. Lock the Moray Eel as the Act 2 creature anchor.
+Creatures of the reef, `--sref [GOLDEN]` (batch A and B picks). All take `a [sea animal] with [pirate accessory]` so they sit with the crew. Order: Reef Crab and Moray Eel first (the Moray Matriarch and Reef Warden are their elite versions, so check the family likeness: crab and eel should read as the same species as the elites, smaller and plainer), then Jellyfish, **Man o' War** (lock it, then make the Half with `--oref`), Sea Urchin, Ink Eater, Kelp Tangler, Albatross. Lock the Moray Eel as the Act 2 creature anchor.
 
 ### 18. Reef Crab
 
@@ -360,12 +361,12 @@ a Portuguese man o' war with a big blue-violet bell float with a clear seam down
 - **Silhouette and what it must communicate:** Half of the Man o' War: one eye, a flat cut side with the stitch showing, tentacles on one side only. Two of them should look like one broken creature.
 
 ```
-half of a man o' war, a bell float with one flat cut side showing a stitched seam, one eye, tentacles hanging from one side only, small and lopsided, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [MAN-O-WAR] --cw 80
+half of a man o' war, a bell float with one flat cut side showing a stitched seam, one eye, tentacles hanging from one side only, small and lopsided, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [MAN-O-WAR] --ow 120
 ```
 
 **If the result is wrong:**
 - Looks like a full jellyfish: "cut vertically in half, flat side facing right".
-- Wrong colour: use cref at cw 100.
+- Wrong colour: use omni reference at --ow 150.
 - Too small to read: "larger eye".
 
 ### 23. Sea Urchin
@@ -431,7 +432,7 @@ a big white albatross with wings spread wide and raised upward, three long dark 
 
 ## Batch E: Act 2 dead and the summon-only helper (3)
 
-The dead and the box. Drowned Sailor can use `--cref [RUFFIAN-GOLDEN]` (it is a Ruffian after a bad night). Fog Wraith is a flat pale lavender ghost, same ghost language as the Phantom Quartermaster (opaque, no glow). The **Strongbox** is the summon-only helper that holds your die. Make it last, small, and read as 'something is trapped in there'.
+The dead and the box. Drowned Sailor can use `--oref [RUFFIAN-GOLDEN]` (it is a Ruffian after a bad night). Fog Wraith is a flat pale lavender ghost, same ghost language as the Phantom Quartermaster (opaque, no glow). The **Strongbox** is the summon-only helper that holds your die. Make it last, small, and read as 'something is trapped in there'.
 
 ### 27. Drowned Sailor
 
@@ -440,7 +441,7 @@ The dead and the box. Drowned Sailor can use `--cref [RUFFIAN-GOLDEN]` (it is a 
 - **Silhouette and what it must communicate:** A slumped, soggy sailor in a striped shirt, seaweed over the shoulders, barnacles on the hat, dripping. Reads 'zombie that gets back up'.
 
 ```
-a slumped waterlogged sailor in a torn striped shirt, sea-green skin, seaweed draped over the shoulders, barnacles on a droopy hat, a dripping rusty cutlass, tired heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 40
+a slumped waterlogged sailor in a torn striped shirt, sea-green skin, seaweed draped over the shoulders, barnacles on a droopy hat, a dripping rusty cutlass, tired heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 60
 ```
 
 **If the result is wrong:**
@@ -481,7 +482,7 @@ a small ironbound wooden treasure chest with a big brass padlock and a chain wra
 
 ## Batch F: the Act 1 crew kit (7)
 
-The Pirate Ruffian (batch A) is the base for the crew: use `--cref [RUFFIAN-GOLDEN] --cw 60` on all of them. Heads, hats and props change; the build stays. If the cref drifts, edit the approved Ruffian in ChatGPT or Gemini instead. Order: Deckhand, Thug, Brawler (a larger, bare-fisted build: raise --cw to 40 for the elite Bosun), Bill, Peg-leg, Corsair Gunner, **The Bosun** (elite, 1536 high, last).
+The Pirate Ruffian (batch A) is the base for the crew: use `--oref [RUFFIAN-GOLDEN] --ow 90` on all of them. Heads, hats and props change; the build stays. If the omni reference drifts, edit the approved Ruffian in ChatGPT or Gemini instead. Order: Deckhand, Thug, Brawler (a larger, bare-fisted build: raise --ow to 40 for the elite Bosun), Bill, Peg-leg, Corsair Gunner, **The Bosun** (elite, 1536 high, last).
 
 ### 30. Deckhand
 
@@ -490,7 +491,7 @@ The Pirate Ruffian (batch A) is the base for the crew: use `--cref [RUFFIAN-GOLD
 - **Silhouette and what it must communicate:** Sleeves rolled up, a bucket-and-mop in one hand and a cutlass in the other. The mop says 'the lowest rank on the ship'.
 
 ```
-a young pirate deckhand with rolled-up sleeves and a flat cap, holding a wooden mop in one hand and a cutlass in the other, a bucket at his feet, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a young pirate deckhand with rolled-up sleeves and a flat cap, holding a wooden mop in one hand and a cutlass in the other, a bucket at his feet, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -505,7 +506,7 @@ a young pirate deckhand with rolled-up sleeves and a flat cap, holding a wooden 
 - **Silhouette and what it must communicate:** A broad brute with a studded club, a smirk, and a scar. Wider than the Ruffian. The sneer says 'Mock'.
 
 ```
-a broad-shouldered pirate thug with a studded wooden club over one shoulder, a scar across the cheek, a sneering smirk, a tight sleeveless vest, an earring, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a broad-shouldered pirate thug with a studded wooden club over one shoulder, a scar across the cheek, a sneering smirk, a tight sleeveless vest, an earring, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -520,7 +521,7 @@ a broad-shouldered pirate thug with a studded wooden club over one shoulder, a s
 - **Silhouette and what it must communicate:** Bare fists wrapped in bandages, boxing stance, a black eye. No weapon: the fists are the prop. Skin tone is slightly warmer than the other pirates.
 
 ```
-a stocky bare-fisted pirate brawler in a boxing stance, bandaged knuckles on both fists, a black eye, a bare chest with suspenders and a bandana, warm peach skin, a grin, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a stocky bare-fisted pirate brawler in a boxing stance, bandaged knuckles on both fists, a black eye, a bare chest with suspenders and a bandana, warm peach skin, a grin, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -535,7 +536,7 @@ a stocky bare-fisted pirate brawler in a boxing stance, bandaged knuckles on bot
 - **Silhouette and what it must communicate:** A lovesick pirate: a whetstone in one hand and a cutlass in the other, a blue scarf that matches Elizabeak's bow, and a heart tattoo. Soft eyes. Reads 'one half of a pair'.
 
 ```
-a pirate named Bill sharpening a cutlass on a whetstone, a blue scarf at the neck and a small heart tattoo on the forearm, soft sad heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a pirate named Bill sharpening a cutlass on a whetstone, a blue scarf at the neck and a small heart tattoo on the forearm, soft sad heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -550,7 +551,7 @@ a pirate named Bill sharpening a cutlass on a whetstone, a blue scarf at the nec
 - **Silhouette and what it must communicate:** A lopsided pirate hopping on one leg with his own wooden leg raised over his head to throw. The raised leg is the telegraph. One leg only.
 
 ```
-a lopsided pirate balancing on one leg, holding his own detached wooden peg leg raised high over his head ready to throw, one trouser leg empty, a scruffy beard, a bandana, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a lopsided pirate balancing on one leg, holding his own detached wooden peg leg raised high over his head ready to throw, one trouser leg empty, a scruffy beard, a bandana, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -565,7 +566,7 @@ a lopsided pirate balancing on one leg, holding his own detached wooden peg leg 
 - **Silhouette and what it must communicate:** One eye squinting down the barrel of a long blunderbuss, a powder horn at the belt, a feathered hat. The long gun makes the silhouette lean. Reads 'aims, fires, reloads'.
 
 ```
-a corsair gunner with one eye squinting down the barrel of a long blunderbuss, a powder horn hanging from the belt, a feathered tricorn, an eyepatch over the other eye, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 60
+a corsair gunner with one eye squinting down the barrel of a long blunderbuss, a powder horn hanging from the belt, a feathered tricorn, an eyepatch over the other eye, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
 **If the result is wrong:**
@@ -580,7 +581,7 @@ a corsair gunner with one eye squinting down the barrel of a long blunderbuss, a
 - **Silhouette and what it must communicate:** A big red-faced bosun, mouth wide open bellowing, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain. The open mouth is the oversized feature. Warm skin tone.
 
 ```
-a big red-faced bosun, larger, an oversized wide-open bellowing mouth as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain around his neck, a peaked cap, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [RUFFIAN-GOLDEN] --cw 40
+a big red-faced bosun, larger, an oversized wide-open bellowing mouth as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a bosun's whistle on a chain around his neck, a peaked cap, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 60
 ```
 
 **If the result is wrong:**
@@ -591,7 +592,7 @@ a big red-faced bosun, larger, an oversized wide-open bellowing mouth as the one
 
 ## Batch G: Act 1 creatures, the Giant Conch and the Barnacle Titan (6)
 
-The rest of Act 1: three small creatures (Seagull, Elizabeak, Barrel o' Fish, Driftnet Fish), then the two big ones. Seagull and Elizabeak share a seagull body: base the Elizabeak on the approved Seagull with `--cref [SEAGULL] --cw 60`. The **Giant Conch** (elite) and **Barnacle Titan** (boss) are 1536 high; the Titan is the biggest piece in the game so far, so generate it last and give it room. `--sref [GOLDEN]` is the golden set.
+The rest of Act 1: three small creatures (Seagull, Elizabeak, Barrel o' Fish, Driftnet Fish), then the two big ones. Seagull and Elizabeak share a seagull body: base the Elizabeak on the approved Seagull with `--oref [SEAGULL] --ow 90`. The **Giant Conch** (elite) and **Barnacle Titan** (boss) are 1536 high; the Titan is the biggest piece in the game so far, so generate it last and give it room. `--sref [GOLDEN]` is the golden set.
 
 ### 37. Seagull
 
@@ -615,7 +616,7 @@ a small round white seagull with wings half spread and its beak wide open, a sto
 - **Silhouette and what it must communicate:** A plump seabird with long eyelashes and a blue bow that matches Bill's scarf, wings held up like a fan. Reads 'the other half of the pair'.
 
 ```
-a plump white seabird with long eyelashes and a blue bow on its head, wings held up like a fan, a small heart-shaped locket, soft sad heavy-lidded eyes, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [SEAGULL] --cw 60
+a plump white seabird with long eyelashes and a blue bow on its head, wings held up like a fan, a small heart-shaped locket, soft sad heavy-lidded eyes, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SEAGULL] --ow 90
 ```
 
 **If the result is wrong:**

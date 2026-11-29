@@ -6,7 +6,7 @@ Written 2026-11-28 for the v0.4 enemy pass. Follows `docs/art/enemy-pipeline.md`
 
 1. Fill the placeholders once: `[GOLDEN_1 GOLDEN_2 GOLDEN_3]` is the space-separated list of golden-set image URLs for `--sref` (the pipeline says 6 anchors; three to six work, use the same list for every prompt in a batch). After batch 1, add the batch 1 anchor picks to that list for batches 2 and 3.
 2. Paste the prompt as written. Pick one of the four, then upscale. Work one batch at a time, in the order given.
-3. `--cref [URL]` placeholders appear only where one character recurs (the King's phases, flock, tentacles, Cannon Crew, Ghoul and Shard). Fill them with the picked image from the first prompt of that family. `--cw` sets how closely to copy it: 100 is a near copy, lower lets the pose change.
+3. `--oref [URL]` placeholders appear only where one character recurs (the King's phases, flock, tentacles, Cannon Crew, Ghoul and Shard). Fill them with the picked image from the first prompt of that family. `--ow` sets how closely to copy it: 100 is a near copy, lower lets the pose change.
 4. Every prompt is self-contained: the full style string is repeated, so any one can be rerun alone.
 
 ## Act 3 direction
@@ -48,7 +48,7 @@ The elites and boss go first, as `docs/design/enemies-act2-3.md` says for the ar
 
 # Batch 1: the crew, the elites and the Pirate King
 
-Run the Marine first and lock the best one: it is a plain human in the new style, and the Siren and Tide Witch are checked against it for line weight. Then the King's Captain (lock it as the elite and boss anchor). Run the Pact and the Damned with `--cref` on the Captain so the figure stays recognisable. Run the Strongbox, then the three elites, then the Siren and the Tide Witch. Elites and the boss are drawn at 1536 high: upscale the pick and check the outline is still about 3% of the height.
+Run the Marine first and lock the best one: it is a plain human in the new style, and the Siren and Tide Witch are checked against it for line weight. Then the King's Captain (lock it as the elite and boss anchor). Run the Pact and the Damned with `--oref` on the Captain so the figure stays recognisable. Run the Strongbox, then the three elites, then the Siren and the Tide Witch. Elites and the boss are drawn at 1536 high: upscale the pick and check the outline is still about 3% of the height.
 
 ### Marine
 
@@ -81,10 +81,10 @@ the Pirate King, a towering pirate captain in a long brass-trimmed crimson coat 
 - **Silhouette and what it must say:** The same King, now bargained with the sea: same hat, coat and stance, but seaweed, barnacles and fog have started to take him, and his eyes are wrong. Must read as the same man gone strange: the Captain's silhouette plus drifting seaweed and a fog skirt.
 
 ```
-the same Pirate King, now bound by a sea pact, towering pirate captain in the same long crimson coat and black tricorn gone sodden and green-grey, strands of seaweed hanging from the hat brim and cuffs, barnacles on one shoulder and one arm, pale sea fog curling around his legs as flat rounded cloud shapes with ink outlines, a barnacle-crusted blade dripping brine in one fist, hollow pale eyes, a chain of kelp tied to his wrist, very large, fills the frame, one signature weapon, ink navy and brine green accents, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_PHASE_1_URL] --cw 70
+the same Pirate King, now bound by a sea pact, towering pirate captain in the same long crimson coat and black tricorn gone sodden and green-grey, strands of seaweed hanging from the hat brim and cuffs, barnacles on one shoulder and one arm, pale sea fog curling around his legs as flat rounded cloud shapes with ink outlines, a barnacle-crusted blade dripping brine in one fist, hollow pale eyes, a chain of kelp tied to his wrist, very large, fills the frame, one signature weapon, ink navy and brine green accents, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_PHASE_1_URL] --ow 105
 ```
 
-**If it is wrong:** Not recognisably the same man: raise to --cw 100 and add 'same coat and same hat shape as the reference'. Too much creature: 'still a man, only a little seaweed, barnacles only on one arm'. Fog reads as glow or smoke: 'fog as flat rounded cloud shapes with an ink outline, one flat shadow'. Too pale: 'keep the crimson coat visible'.
+**If it is wrong:** Not recognisably the same man: raise to --ow 150 and add 'same coat and same hat shape as the reference'. Too much creature: 'still a man, only a little seaweed, barnacles only on one arm'. Fog reads as glow or smoke: 'fog as flat rounded cloud shapes with an ink outline, one flat shadow'. Too pale: 'keep the crimson coat visible'.
 
 ### Pirate King, phase 3: the Damned
 
@@ -93,10 +93,10 @@ the same Pirate King, now bound by a sea pact, towering pirate captain in the sa
 - **Silhouette and what it must say:** The final form: the same King, rotted and chained in his own pact: skeletal, a crown sunk into the skull, the coat in rags, iron shackles and heavy chains over the whole body. Must read as the hardest to hurt (a plated, chained, heavy silhouette) and the angriest. Biggest, darkest, most broken, still the same hat and coat shape.
 
 ```
-the same Pirate King at the end, the Damned, a huge skeletal pirate lord in the tattered remains of his crimson coat and black tricorn, a rusted iron crown fused into the skull beneath the hat, eye sockets drawn as flat dark holes, heavy iron shackles and long chains wrapped around his arms and ribcage, barnacles and kelp crusted across the shoulders, a huge cursed cutlass with a chipped blade, ink navy and bruise purple accents, very large, fills the frame, one signature weapon, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_PHASE_1_URL] --cw 60
+the same Pirate King at the end, the Damned, a huge skeletal pirate lord in the tattered remains of his crimson coat and black tricorn, a rusted iron crown fused into the skull beneath the hat, eye sockets drawn as flat dark holes, heavy iron shackles and long chains wrapped around his arms and ribcage, barnacles and kelp crusted across the shoulders, a huge cursed cutlass with a chipped blade, ink navy and bruise purple accents, very large, fills the frame, one signature weapon, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_PHASE_1_URL] --ow 90
 ```
 
-**If it is wrong:** Reads as a generic skeleton pirate: 'still has his huge beard, hat and the rags of the same crimson coat, wide heavy frame'. Not heavy enough: 'iron plate shoulders, thick chains, planted wide'. Eyes glow: 'eye sockets as flat dark holes, no glow'. Not the same man: --cw 100 with the Captain as the reference.
+**If it is wrong:** Reads as a generic skeleton pirate: 'still has his huge beard, hat and the rags of the same crimson coat, wide heavy frame'. Not heavy enough: 'iron plate shoulders, thick chains, planted wide'. Eyes glow: 'eye sockets as flat dark holes, no glow'. Not the same man: --ow 150 with the Captain as the reference.
 
 ### Pirate Strongbox
 
@@ -174,7 +174,7 @@ a tide witch, an old pirate witch in a deep blue hooded cloak patched with sailc
 
 # Batch 2: beasts, fire and the deep
 
-Lock the Lava Crab first: it is the clearest "creature in this act" test (chunky, shelled, flat red cracks). Then the Storm Petrel (one base, then its four `--cref` variations), the Kraken Tentacle (one base, then three), the Ghoul and its Shard (the Shard is the same face, smaller and broken), then the rest. Creatures stand on a flat ellipse shadow.
+Lock the Lava Crab first: it is the clearest "creature in this act" test (chunky, shelled, flat red cracks). Then the Storm Petrel (one base, then its four `--oref` variations), the Kraken Tentacle (one base, then three), the Ghoul and its Shard (the Shard is the same face, smaller and broken), then the rest. Creatures stand on a flat ellipse shadow.
 
 ### Storm Petrel
 
@@ -183,10 +183,10 @@ Lock the Lava Crab first: it is the clearest "creature in this act" test (chunky
 - **Silhouette and what it must say:** A tiny round storm bird with a stormy look; four side by side must read as a flock, each a bit different. Smallest enemy in the act: keep it simple, one clear shape.
 
 ```
-a storm petrel, a small round dark grey-blue seabird with slate feathers and a hooked beak, tiny sharp wings half spread, a flat spiky tuft of feathers like a storm cloud on its head, a small brass ring on one leg, standing on one leg on a wet rock, fierce heavy-lidded eyes, block blue and ink navy accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_PETREL_URL] --cw 80
+a storm petrel, a small round dark grey-blue seabird with slate feathers and a hooked beak, tiny sharp wings half spread, a flat spiky tuft of feathers like a storm cloud on its head, a small brass ring on one leg, standing on one leg on a wet rock, fierce heavy-lidded eyes, block blue and ink navy accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_PETREL_URL] --ow 120
 ```
 
-**If it is wrong:** Looks like a seagull: 'dark, round, tubby, short stubby wings, stormy colours'. Too cute: 'narrowed angry eyes, hooked beak'. For the four birds, reuse the pick with --cref and these changes: (1) 'wings spread, mid-dive, beak forward', (2) 'wings folded, hunched, rain drops on the back', (3) 'one wing raised as a shield, head tucked', (4) the last one alone: 'puffed up, an angrier face, a torn feather'. Keep body size identical across the four.
+**If it is wrong:** Looks like a seagull: 'dark, round, tubby, short stubby wings, stormy colours'. Too cute: 'narrowed angry eyes, hooked beak'. For the four birds, reuse the pick with --oref and these changes: (1) 'wings spread, mid-dive, beak forward', (2) 'wings folded, hunched, rain drops on the back', (3) 'one wing raised as a shield, head tucked', (4) the last one alone: 'puffed up, an angrier face, a torn feather'. Keep body size identical across the four.
 
 ### Lava Crab
 
@@ -219,10 +219,10 @@ a magma imp, a small hunched demon of dark red rock with a big head and tiny bod
 - **Silhouette and what it must say:** A single big tentacle rising from the water, tip curled, suckers showing. Three side by side must read as three arms of one thing, each its own pose. Tall, curved silhouette.
 
 ```
-a kraken tentacle, one thick purple sea tentacle rising up from a small flat splash and curling at the tip like a question mark, big round suckers along the inside, a barnacled ring and a rusted ship's chain wrapped around it, a single heavy-lidded eye on the tip, ink navy and bruise purple accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_TENTACLE_URL] --cw 80
+a kraken tentacle, one thick purple sea tentacle rising up from a small flat splash and curling at the tip like a question mark, big round suckers along the inside, a barnacled ring and a rusted ship's chain wrapped around it, a single heavy-lidded eye on the tip, ink navy and bruise purple accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_TENTACLE_URL] --ow 120
 ```
 
-**If it is wrong:** Reads as a plain octopus arm: 'one big eye on the tip, barnacles and a chain'. Three poses, reuse with --cref: (1) 'tip raised high, curled to strike', (2) 'coiled in a loose spiral around a broken mast stub, tip pointing at the viewer', (3) 'lashing sideways low, tip whipping'. Keep colour and thickness identical so the three read as a set.
+**If it is wrong:** Reads as a plain octopus arm: 'one big eye on the tip, barnacles and a chain'. Three poses, reuse with --oref: (1) 'tip raised high, curled to strike', (2) 'coiled in a loose spiral around a broken mast stub, tip pointing at the viewer', (3) 'lashing sideways low, tip whipping'. Keep colour and thickness identical so the three read as a set.
 
 ### Reaper's Crow
 
@@ -279,10 +279,10 @@ a shipwreck ghoul, a hunched drowned sailor corpse fused with a broken ship's hu
 - **Silhouette and what it must say:** The other half of the Ghoul: smaller, a snapping head and one arm on a chunk of hull, hopping on a stub. Must read as a piece of the big one at a glance: same colours, same planks, same face.
 
 ```
-a ghoul shard, a small broken half of the shipwreck ghoul: one clawed arm, half a head with one eye and a snapping jaw, a chunk of ship plank for a body, hopping on a splintered stub, barnacles and a scrap of striped shirt, an angry heavy-lidded eye, sea-green and ink navy accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_GHOUL_URL] --cw 100
+a ghoul shard, a small broken half of the shipwreck ghoul: one clawed arm, half a head with one eye and a snapping jaw, a chunk of ship plank for a body, hopping on a splintered stub, barnacles and a scrap of striped shirt, an angry heavy-lidded eye, sea-green and ink navy accents, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_GHOUL_URL] --ow 150
 ```
 
-**If it is wrong:** Does not look like the parent: --cref on the picked Ghoul with --cw 100 and 'a smaller half of the same creature'. Too complete: 'only half a body, torn edge where it split'. Too cute: 'snarling, sharp teeth'. Leave a little space at the top so it does not fill the frame more than the parent did.
+**If it is wrong:** Does not look like the parent: --oref on the picked Ghoul with --ow 150 and 'a smaller half of the same creature'. Too complete: 'only half a body, torn edge where it split'. Too cute: 'snarling, sharp teeth'. Leave a little space at the top so it does not fill the frame more than the parent did.
 
 ### Thing in the Net
 
@@ -300,7 +300,7 @@ the thing in the net, a restless lumpy sea creature wrapped and tangled in a tor
 
 # Batch 3: ships, spirits and the gun crew
 
-Lock the Mist Wight first (the ghost anchor: pale blue-grey, ink outline, solid fill, never see-through). Then the Cannon Crew as a pair (the Cannoneer first, then the Powder Boy with `--cref` on it), then the ships and the rest.
+Lock the Mist Wight first (the ghost anchor: pale blue-grey, ink outline, solid fill, never see-through). Then the Cannon Crew as a pair (the Cannoneer first, then the Powder Boy with `--oref` on it), then the ships and the rest.
 
 **Ship note.** The pipeline fixes `--ar 3:4`, so the ships are drawn tall: a side view with a low hull and masts and sails reaching up the frame. If a ship comes out too small in the frame, the variation note gives a `--ar 4:3` rerun; crop and recentre in Photoshop. Ships sit on a flat wave shape instead of the ellipse shadow.
 
@@ -335,10 +335,10 @@ a cannoneer, a big pirate gunner in a striped shirt and leather apron with a ban
 - **Silhouette and what it must say:** A skinny kid carrying a powder keg, wide-eyed and nervous. Must read as the cannoneer's helper: small, same crew, the keg is his silhouette.
 
 ```
-a powder boy, a small thin pirate kid in an oversized striped shirt and a floppy bandana, hugging a big barrel marked with a skull, a ramrod over one shoulder, soot on his cheeks, wide anxious heavy-lidded eyes, silly-serious expression, rust brown and parchment accents, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --cref [PICKED_CANNONEER_URL] --cw 50
+a powder boy, a small thin pirate kid in an oversized striped shirt and a floppy bandana, hugging a big barrel marked with a skull, a ramrod over one shoulder, soot on his cheeks, wide anxious heavy-lidded eyes, silly-serious expression, rust brown and parchment accents, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --sref [GOLDEN_1 GOLDEN_2 GOLDEN_3] --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [PICKED_CANNONEER_URL] --ow 75
 ```
 
-**If it is wrong:** Not matching the Cannoneer: --cref on the Cannoneer with --cw 50, 'the same crew, smaller and younger, same shirt and bandana style'. Keg unreadable: 'keg big as his torso, skull mark'. Too cute: 'nervous, gap-toothed, sooty'.
+**If it is wrong:** Not matching the Cannoneer: --oref on the Cannoneer with --ow 75, 'the same crew, smaller and younger, same shirt and bandana style'. Keg unreadable: 'keg big as his torso, skull mark'. Too cute: 'nervous, gap-toothed, sooty'.
 
 ### Brittle Idol
 
