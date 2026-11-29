@@ -372,6 +372,18 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - Q21 Dead Weight (2026-11-28 idea): a junk die that stays in its slot instead of dissolving, forces you to play it, and gives -3. Decide whether an enemy move should add one.
 
 ## 📌 DECISIONS
+
+**Rejected or settled: don't re-propose** (read this before suggesting anything new)
+- Chapter scaling of enemy numbers: no. Values are hard-coded per enemy (2026-11-28); only the 20% attack boost stays.
+- Temporary Might or Balance: gone, they are always permanent (2026-11-28).
+- Four Act III regions and three classes: cut (2026-11-15). Outguess: cut, parked as a class idea (F60). Next-turn intents: cut (F17).
+- Removing the map lock: no, it is a pillar. Two bounties on the board: on purpose.
+- Calling Insight "Ink": tried, unclear (2026-11-16).
+- Save compatibility across dev versions: doesn't matter, don't spend effort on it.
+- Placeholder looks: a colour wash on an enemy is a stand-in only; real art is `c_white`, size 1 (2026-11-29). Regular and creature art draws at scale 0.225, elites 0.30. Humanoid elites and bosses have adult proportions, regulars stay chibi.
+- Subagents: only when Jared asks (2026-11-29).
+- Game text: as short as it can be, nothing explaining where a thing is.
+
 - 2026-11-28 **Roadmap:** v0.4 = the art pass and more content; then look at meta progression for v0.5 or v0.6. Marketing and Steam page timing are in docs/marketing/plan.md (a Steam page after v0.4, no heavy devlog).
 
 - 2026-11-22 **The free workbench (F224):** no slots; tools work where they land; each tool once per visit (a "Used" tag); misses cost nothing; hovering a tool over dice says what it will do instead of a faded preview; dice from the bag any time, no limit; Continue sends the table's dice back.
