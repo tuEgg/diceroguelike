@@ -49,13 +49,13 @@ Steam and itch.io ask whether AI was used. State it plainly on the store pages: 
 
 ## Importing finished art
 
-`powershell -File tools/art/import-enemy-frame.ps1 -Source art/final/NN-name.png -Frame N` shrinks the PNG (default x0.30, the same for every enemy so the sizes you drew hold), puts the feet on the `sEnemies` origin (401x501 frame, feet at y 487) and appends it as frame N (the next free index) or overwrites frame N. Then set that index in the enemy's `enemy_create` (second argument) in `scEnemies`. Frame 0 is also the player, so leave it alone.
+`powershell -File tools/art/import-enemy-frame.ps1 -Source art/final/NN-name.png -Frame N` shrinks the PNG by `-Scale` (one value per tier so the sizes you drew hold: elites 0.30, regulars and creatures 0.225, set 2026-11-29 after playtest; bosses TBD), puts the feet on the `sEnemies` origin (401x501 frame, feet at y 487) and appends it as frame N (the next free index) or overwrites frame N. Then set that index in the enemy's `enemy_create` (second argument) in `scEnemies`. Frame 0 is also the player, so leave it alone.
 
-| Frame | Enemy |
+| Frame | Enemy (scale) |
 |---|---|
-| 8 | Pirate Ruffian |
-| 9 | Parrot |
-| 10 | Baby Kraken |
-| 11 | Turtle |
-| 12 | Pufferfish |
-| 13 | Pirate Captain |
+| 8 | Pirate Ruffian (0.225) |
+| 9 | Parrot (0.225) |
+| 10 | Baby Kraken (0.225) |
+| 11 | Turtle (0.225) |
+| 12 | Pufferfish (0.225) |
+| 13 | Pirate Captain (0.30) |

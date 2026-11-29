@@ -5,7 +5,7 @@
 param(
 	[Parameter(Mandatory = $true)][string]$Source,
 	[Parameter(Mandatory = $true)][int]$Frame,
-	[double]$Scale = 0.30
+	[double]$Scale = 0.225 # regulars and creatures; elites use 0.30
 )
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path (Split-Path $PSScriptRoot)
