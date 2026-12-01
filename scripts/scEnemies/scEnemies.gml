@@ -307,7 +307,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Dock Pay", weight: 30 },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Short Hands", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 20 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Phantom Quartermaster", 7, 1.2, 90, 45, 0, phantom_moves, "weighted", true, a2_passive_impound), make_colour_rgb(150, 230, 225), 1.2, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Phantom Quartermaster", 16, 1.2, 90, 45, 0, phantom_moves, "weighted", true, a2_passive_impound), c_white, 1, 2));
 
 	// Rots and binds, and mends itself.
 	var brine_hag_moves = [
@@ -317,7 +317,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 7, move_name: "Barnacled Nails", weight: 25 },
 	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 4, move_name: "Brine Broth", timing: "last", weight: 10 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brine Hag", 4, 1.2, 93, 45, 0, brine_hag_moves, "weighted", true), make_colour_rgb(120, 170, 110), 1.2, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brine Hag", 15, 1.2, 93, 45, 0, brine_hag_moves, "weighted", true), c_white, 1, 2));
 	
 	//// Elite that buffs others and summons minions to the fight.
 	//var pirate_captain_moves = [
