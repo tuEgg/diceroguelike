@@ -71,5 +71,5 @@ builds/
 *.yyz
 *.zip
 
-# raw Midjourney batches (20 big images per enemy); the picked original is kept in art/midjourney-originals
+# raw Midjourney batches (16 big images per enemy); the picked original is kept in art/midjourney-originals
 art/inbox/

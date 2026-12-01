@@ -1,4 +1,4 @@
-// Tiles a folder of Midjourney downloads into one numbered sheet so a batch of 20 can be judged at a glance.
+// Tiles a folder of Midjourney downloads into one numbered sheet so a batch of 16 can be judged at a glance.
 // Usage (from the project root):
 //   node tools/art/contact-sheet.js art/inbox/brine-hag                 -> art/inbox/brine-hag/_sheet.png (all, numbered)
 //   node tools/art/contact-sheet.js art/inbox/brine-hag --pick 3,7,12   -> _shortlist.png (just those, bigger, same numbers)

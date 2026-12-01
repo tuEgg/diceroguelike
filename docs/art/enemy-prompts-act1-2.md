@@ -16,7 +16,7 @@ Ready-to-paste prompts for every Act 1 and Act 2 enemy in `scEnemies` and `scAct
   `[subject], full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery`
 - Placeholders to fill in: `[RUFFIAN-GOLDEN]`, `[SMUGGLER-BASE]`, `[SEAGULL]`, `[MAN-O-WAR]` = the picked image of that enemy, put in the **Omni Reference** slot (weight slider = `--ow`; lower to loosen, raise to keep the outfit). Optional: add `--seed [SEED]` (the seed of the Ruffian or Smuggler pick) to keep a family consistent. The style is already in every prompt (`--p m7525836703105431461`).
 - In the Midjourney web editor: drop the style image in the **Style reference** slot (the golden set or icon sheet) and the character image in the **Omni Reference** slot; the slot adds `--oref` for you and its weight slider is `--ow`. Omni Reference is for the current model only, so drop any old `--cref`/`--cw` from earlier drafts.
-- Entries 8 to 42 carry one `{option, option, option, option, option}` block. Paste the whole line as it is: the `{...}` runs 5 jobs of 4 images each (20 images, 5x the fast-GPU cost of one prompt, needs a plan that allows permutations, Standard or above). Download all 20 into `art/inbox/<enemy-name>/`, then see `docs/routines/new-enemy-art.md`. If the credits matter, delete the braces and keep one option to run just one job.
+- Entries 8 to 42 carry one `{option, option, option, option}` block. Paste the whole line as it is: the `{...}` runs 4 jobs of 4 images each (16 images, 4x the fast-GPU cost of one prompt, Basic plan runs up to 4 jobs). Download all 16 into `art/inbox/<enemy-name>/`, then see `docs/routines/new-enemy-art.md`. If the credits matter, delete the braces and keep one option to run just one job.
 - Generate 4 variants per prompt, upscale the best. After each batch, send Claude the picks to check against the bible (palette, outline weight, silhouette at game size).
 - "Size" is `enemy_look` size (the draw scale, 1 = normal) and `shadow` is `shadow_scale` from the code. Act 1 enemies without an `enemy_look` are size 1. Keep the figures in proportion to each other: a Parrot is half a Ruffian, a Reef Warden is about a third bigger than a Ruffian, bosses fill the 1536 canvas.
 - Global fixes (apply to any prompt):
@@ -149,10 +149,10 @@ a smug smuggler queen, larger, a huge oversized feathered tricorn hat and gold b
 - **Silhouette and what it must communicate:** A crooked sea witch with a pointed hat and a starfish on it, one arm ending in a huge crab claw held out in front. The claw is the oversized feature. Teal dress.
 
 ```
-a sea witch, old crone, woman with a long hooked nose and pointed chin, wide wicked grin, visible human face, long stringy grey-green hair, pointed hat tilted back with a starfish on it, ragged teal dress with a torn hem, thin bony hand holding a crooked driftwood staff, other arm ending in {a huge crab claw, a huge lobster claw, a huge claw as big as her head, a huge crab claw held out in front, a huge crab claw raised like a fist}, small bubbling cauldron at her feet, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, beard, moustache, skull, wizard, gnome, hooded, moss, golem, muscular, bulky, fur
+a sea witch, old crone, woman with a long hooked nose and pointed chin, wide wicked grin, visible human face, long stringy grey-green hair, pointed hat tilted back with a starfish on it, ragged teal dress with a torn hem, thin bony hand holding a crooked driftwood staff, other arm ending in {a huge crab claw, a huge lobster claw, a huge claw as big as her head, a huge crab claw held out in front}, small bubbling cauldron at her feet, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, beard, moustache, skull, wizard, gnome, hooded, moss, golem, muscular, bulky, fur
 ```
 
-Permutation: the crab claw (crab, lobster, head-sized, held out, raised). 20 images; pick by a clear big claw and a woman's face with no beard.
+Permutation: the crab claw (crab, lobster, head-sized, held out, raised). 16 images; pick by a clear big claw and a woman's face with no beard.
 
 **If the result is wrong:**
 - Too scary or gruesome: "silly witch face, big nose, comic".
@@ -167,10 +167,10 @@ Permutation: the crab claw (crab, lobster, head-sized, held out, raised). 20 ima
 - **Silhouette and what it must communicate:** A thin, pale clerk whose body ends in a curled tail instead of legs, hugging a huge ledger book. The ledger is the oversized feature (Audit, Cold Ledger); a ring of keys at his belt (Impound). Pale teal body.
 
 ```
-a gaunt pirate clerk, slender, long thin face with tiny round spectacles, solid flat pale teal body with an ink outline that ends in a curled tail instead of legs, hugging {a huge ledger book, a ledger book as tall as his torso, a huge ledger book with a brass clasp, a huge ledger book held open, a huge ledger book with a ribbon bookmark} as the one oversized feature, a big ring of iron keys at his belt, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, beard, moustache, skull, skeleton, reaper, ghost, transparent, mist, muscular, bulky
+a gaunt pirate clerk, slender, long thin face with tiny round spectacles, solid flat pale teal body with an ink outline that ends in a curled tail instead of legs, hugging {a huge ledger book, a ledger book as tall as his torso, a huge ledger book with a brass clasp, a huge ledger book held open} as the one oversized feature, a big ring of iron keys at his belt, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, beard, moustache, skull, skeleton, reaper, ghost, transparent, mist, muscular, bulky
 ```
 
-Permutation: the ledger (plain, torso-tall, clasp, open, bookmark). 20 images; pick by a ledger that reads at a glance and a solid body.
+Permutation: the ledger (plain, torso-tall, clasp, open, bookmark). 16 images; pick by a ledger that reads at a glance and a solid body.
 
 **If the result is wrong:**
 - Looks see-through: "solid opaque flat pale teal fill".
@@ -185,10 +185,10 @@ Permutation: the ledger (plain, torso-tall, clasp, open, bookmark). 20 images; p
 - **Silhouette and what it must communicate:** A big red crab standing upright on two legs, a huge clamshell shield in one claw. The clam shield is the oversized feature and says Block. A conch horn at the belt calls the flock. Slate-blue belt.
 
 ```
-a red crab standing upright on two legs, wearing a slate-blue belt with a conch horn on it, one claw holding {a huge clamshell shield, a huge clamshell shield with ridges, a huge clamshell shield taller than his head, a huge clamshell shield held in front, a huge scallop shell shield} as the one oversized feature, the other claw holding a short wooden club, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, human, knight, coral, barnacles, muscular
+a red crab standing upright on two legs, wearing a slate-blue belt with a conch horn on it, one claw holding {a huge clamshell shield, a huge clamshell shield with ridges, a huge clamshell shield taller than his head, a huge clamshell shield held in front} as the one oversized feature, the other claw holding a short wooden club, menacing, big head small body, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, human, knight, coral, barnacles, muscular
 ```
 
-Permutation: the clamshell shield (plain, ridged, head-tall, held in front, scallop). 20 images; pick by a shield that reads as Block and a crab that stands upright.
+Permutation: the clamshell shield (plain, ridged, head-tall, held in front, scallop). 16 images; pick by a shield that reads as Block and a crab that stands upright.
 
 **If the result is wrong:**
 - Plain crab on all fours: "standing upright on two legs, shield held in front".
@@ -202,10 +202,10 @@ Permutation: the clamshell shield (plain, ridged, head-tall, held in front, scal
 - **Silhouette and what it must communicate:** A big scarred eel in an S-curve (the frame is tall 3:4, so draw her upright): huge jaw open, scarred snout, a gold earring. Green body. A small flat rock base is part of the sprite.
 
 ```
-a green moray eel rising upright in a tall S-curve, {a huge open jaw full of crooked teeth, a huge open jaw with a few chunky teeth, a huge open jaw with big fangs at the front, a huge open jaw tilted back, a huge jaw wide open and roaring} as the one oversized feature, a scarred snout and a gold hoop earring, a small flat rock base as part of the figure, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, snake, dragon, coral, beard
+a green moray eel rising upright in a tall S-curve, {a huge open jaw full of crooked teeth, a huge open jaw with a few chunky teeth, a huge open jaw with big fangs at the front, a huge open jaw tilted back} as the one oversized feature, a scarred snout and a gold hoop earring, a small flat rock base as part of the figure, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, snake, dragon, coral, beard
 ```
 
-Permutation: the open jaw (crooked teeth, chunky teeth, fangs, tilted back, roaring). 20 images; pick by a big jaw with chunky cartoon teeth, upright, not a snake.
+Permutation: the open jaw (crooked teeth, chunky teeth, fangs, tilted back, roaring). 16 images; pick by a big jaw with chunky cartoon teeth, upright, not a snake.
 
 **If the result is wrong:**
 - Eel lies horizontal: "rising upright, vertical S-curve, tall narrow body".
@@ -220,10 +220,10 @@ Permutation: the open jaw (crooked teeth, chunky teeth, fangs, tilted back, roar
 - **Silhouette and what it must communicate:** A broad naval officer in a long navy coat and bicorne with a few barnacles on it, a pale sea-green face, one huge anchor on a chain as the signature weapon and a ship's bell at his belt. Reads 'the drowned navy'. Biggest figure of the act.
 
 ```
-a broad stern naval officer with a pale sea-green face, a long navy blue coat with brass buttons and a bicorne hat with a few barnacles on it, one huge anchor {on a chain slung over his shoulder, on a chain held in one fist, as big as his torso held in both hands, resting on one shoulder, raised over his head} as the one signature weapon and a small ship's bell at his belt, menacing, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, skull, skeleton, zombie, moss, golem, ship, long beard
+a broad stern naval officer with a pale sea-green face, a long navy blue coat with brass buttons and a bicorne hat with a few barnacles on it, one huge anchor {on a chain slung over his shoulder, on a chain held in one fist, as big as his torso held in both hands, resting on one shoulder} as the one signature weapon and a small ship's bell at his belt, menacing, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, skull, skeleton, zombie, moss, golem, ship, long beard
 ```
 
-Permutation: how the anchor is held (shoulder, one fist, both hands, resting, overhead). 20 images; pick by a readable anchor and a navy officer, not a pirate captain.
+Permutation: how the anchor is held (shoulder, one fist, both hands, resting, overhead). 16 images; pick by a readable anchor and a navy officer, not a pirate captain.
 
 **If the result is wrong:**
 - Too skeletal or horror: "cartoon, sea-green grumpy face, not a skeleton".
@@ -243,10 +243,10 @@ One body, different hats and props. Generate the **Smuggler** first (it is the b
 - **Silhouette and what it must communicate:** Cloaked, hunched, loot sack on the shoulder, dagger low. Reads 'sneaky stabber'.
 
 ```
-a lean smuggler with a visible human face, a patched cloak with the hood pushed back and a striped scarf, {a bulging loot sack over one shoulder, a lumpy cloth sack tied with rope over one shoulder, a bulging loot sack with one gold coin showing over one shoulder, a bulging loot sack hanging from one hand, a bulging loot sack on his back} and a dagger in the other hand, shifty sideways look, a pirate with a single prop, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, skull, reaper, wizard
+a lean smuggler with a visible human face, a patched cloak with the hood pushed back and a striped scarf, {a bulging loot sack over one shoulder, a lumpy cloth sack tied with rope over one shoulder, a bulging loot sack with one gold coin showing over one shoulder, a bulging loot sack hanging from one hand} and a dagger in the other hand, shifty sideways look, a pirate with a single prop, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, skull, reaper, wizard
 ```
 
-Permutation: the loot sack (plain, rope-tied, coin showing, hanging, on the back). 20 images; pick by a sack that reads as loot and a build apart from the Ruffian.
+Permutation: the loot sack (plain, rope-tied, coin showing, hanging, on the back). 16 images; pick by a sack that reads as loot and a build apart from the Ruffian.
 
 **If the result is wrong:**
 - Too much like the Ruffian: "hood on the back, scarf up to the chin, no bandana".
@@ -260,10 +260,10 @@ Permutation: the loot sack (plain, rope-tied, coin showing, hanging, on the back
 - **Silhouette and what it must communicate:** Smaller crew member standing tall on a crate, one arm raising a spyglass or flag. The raised arm = the buff.
 
 ```
-a small lookout in the same cloak and striped scarf, standing on a small wooden crate that is part of the figure, one arm raised holding {a brass spyglass, a long brass spyglass pointing up, a short brass spyglass, a small red flag, a brass spyglass held to one eye}, a sling hanging from the belt, wide-brimmed hat tilted back, visible face, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
+a small lookout in the same cloak and striped scarf, standing on a small wooden crate that is part of the figure, one arm raised holding {a brass spyglass, a long brass spyglass pointing up, a short brass spyglass, a small red flag}, a sling hanging from the belt, wide-brimmed hat tilted back, visible face, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
-Permutation: the raised prop (spyglass, long spyglass, short spyglass, red flag, spyglass at the eye). 20 images; pick by a raised arm that reads as the buff.
+Permutation: the raised prop (spyglass, long spyglass, short spyglass, red flag, spyglass at the eye). 16 images; pick by a raised arm that reads as the buff.
 
 **If the result is wrong:**
 - Crate dominates: "crate small, lookout fills most of the frame".
@@ -277,10 +277,10 @@ Permutation: the raised prop (spyglass, long spyglass, short spyglass, red flag,
 - **Silhouette and what it must communicate:** Lean, leaning forward, dagger low behind the back, cut coin purses dangling from the belt. Reads 'steals, then stabs'.
 
 ```
-a lean cutpurse in the same cloak with the hood pushed back, visible face, leaning forward with {a long thin dagger low and hidden behind the back, a short dagger hidden behind the back, a thin dagger hidden up one sleeve, a long thin dagger held low and half hidden, a small knife hidden behind the back}, a few stolen coin purses dangling from the belt, one raised eyebrow, a smirk, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
+a lean cutpurse in the same cloak with the hood pushed back, visible face, leaning forward with {a long thin dagger low and hidden behind the back, a short dagger hidden behind the back, a thin dagger hidden up one sleeve, a long thin dagger held low and half hidden}, a few stolen coin purses dangling from the belt, one raised eyebrow, a smirk, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
-Permutation: the hidden blade (long, short, up the sleeve, half hidden, small knife). 20 images; pick by a forward lean and a blade that is hidden but readable.
+Permutation: the hidden blade (long, short, up the sleeve, half hidden, small knife). 16 images; pick by a forward lean and a blade that is hidden but readable.
 
 **If the result is wrong:**
 - Dagger in plain sight: "dagger hidden behind the back".
@@ -294,10 +294,10 @@ Permutation: the hidden blade (long, short, up the sleeve, half hidden, small kn
 - **Silhouette and what it must communicate:** Tricorn, a brass sextant or compass held up in one hand and a boarding axe in the other. Reads 'plans ahead'.
 
 ```
-a navigator in the same cloak with a tricorn hat, holding up {a brass sextant, a simple brass compass with a big needle, a brass spyglass, a brass sextant as big as his head, a rolled sea chart} in one hand and a boarding axe in the other, a blue coat collar, smug expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
+a navigator in the same cloak with a tricorn hat, holding up {a brass sextant, a simple brass compass with a big needle, a brass spyglass, a brass sextant as big as his head} in one hand and a boarding axe in the other, a blue coat collar, smug expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SMUGGLER-BASE] --ow 90
 ```
 
-Permutation: the held instrument (sextant, compass, spyglass, big sextant, sea chart). 20 images; pick by an instrument that reads as navigation.
+Permutation: the held instrument (sextant, compass, spyglass, big sextant, sea chart). 16 images; pick by an instrument that reads as navigation.
 
 **If the result is wrong:**
 - Sextant looks like a gadget: "simple brass compass with a big needle".
@@ -311,10 +311,10 @@ Permutation: the held instrument (sextant, compass, spyglass, big sextant, sea c
 - **Silhouette and what it must communicate:** A small monkey hugging a barrel of powder with a lit fuse on top, cap crooked, wide eyes. The fuse is the read: 'big hit coming, break it'.
 
 ```
-a small monkey in a crooked sailor cap hugging a little powder barrel, {a short rope fuse, a long rope fuse, a long curly rope fuse, a thick short rope fuse, a rope fuse bent sideways} on top ending in a flat red-orange star shape with an ink outline, wide eyes, tail curled, rounded forms, a monkey with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, fire, flames, smoke, explosion --oref [SMUGGLER-BASE] --ow 15
+a small monkey in a crooked sailor cap hugging a little powder barrel, {a short rope fuse, a long rope fuse, a long curly rope fuse, a thick short rope fuse} on top ending in a flat red-orange star shape with an ink outline, wide eyes, tail curled, rounded forms, a monkey with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, fire, flames, smoke, explosion --oref [SMUGGLER-BASE] --ow 15
 ```
 
-Permutation: the fuse (short, long, curly, thick, bent). 20 images; pick by a visible fuse with a flat star tip and no flames.
+Permutation: the fuse (short, long, curly, thick, bent). 16 images; pick by a visible fuse with a flat star tip and no flames.
 
 **If the result is wrong:**
 - Fuse missing or hidden: "long visible rope fuse with a flat red-orange star at the tip".
@@ -333,10 +333,10 @@ Creatures of the reef, `--p m7525836703105431461` (batch A and B picks). All tak
 - **Silhouette and what it must communicate:** Squat wide shell, two mismatched claws raised like fists, clamshell armour plate on the back. Echoes the Reef Warden at smaller scale.
 
 ```
-a squat red reef crab with a wide plain shell, {one huge claw and one small claw raised, one huge claw and one tiny claw raised, two mismatched claws raised like fists, one huge claw raised high and one small claw down, one huge claw raised to pinch and one small claw on its hip}, a scallop shell strapped to its back, a tiny bandana tied around one eye stalk, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, barnacles, moss, rocks
+a squat red reef crab with a wide plain shell, {one huge claw and one small claw raised, one huge claw and one tiny claw raised, two mismatched claws raised like fists, one huge claw raised high and one small claw down}, a scallop shell strapped to its back, a tiny bandana tied around one eye stalk, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, barnacles, moss, rocks
 ```
 
-Permutation: the claws (huge and small, huge and tiny, fists, one high, one pinching). 20 images; pick by clearly mismatched claws.
+Permutation: the claws (huge and small, huge and tiny, fists, one high, one pinching). 16 images; pick by clearly mismatched claws.
 
 **If the result is wrong:**
 - Claws same size: "one huge claw, one tiny claw".
@@ -350,10 +350,10 @@ Permutation: the claws (huge and small, huge and tiny, fists, one high, one pinc
 - **Silhouette and what it must communicate:** Eel rising upright from a small rock base, jaw wide open, a loose coil visible. Smaller and plainer than the Matriarch.
 
 ```
-a green moray eel rising upright in a loose S-curve, {jaw wide open, jaw wide open showing a few chunky teeth, jaw wide open with a grumpy brow, jaw open in a lopsided grin, jaw wide open and a round surprised eye}, a loose coil in the tail, a tiny gold hoop earring, a small flat rock base as part of the figure, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, snake, dragon, coral
+a green moray eel rising upright in a loose S-curve, {jaw wide open, jaw wide open showing a few chunky teeth, jaw wide open with a grumpy brow, jaw open in a lopsided grin}, a loose coil in the tail, a tiny gold hoop earring, a small flat rock base as part of the figure, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, snake, dragon, coral
 ```
 
-Permutation: the jaw and expression (open, chunky teeth, grumpy, grin, surprised). 20 images; pick by an upright eel with a readable open jaw.
+Permutation: the jaw and expression (open, chunky teeth, grumpy, grin, surprised). 16 images; pick by an upright eel with a readable open jaw.
 
 **If the result is wrong:**
 - Lies flat: "vertical, rising upright".
@@ -368,10 +368,10 @@ Permutation: the jaw and expression (open, chunky teeth, grumpy, grin, surprised
 - **Silhouette and what it must communicate:** A small dome bell on short trailing tendrils, three drips of green venom. Reads at a glance as a small stinger.
 
 ```
-a small jellyfish with {a solid opaque muted pink dome bell, a solid opaque muted lilac dome bell, a solid opaque muted peach dome bell, a solid opaque muted pink dome bell with a few flat cream spots, a solid opaque pale blue dome bell}, a few short trailing tendrils with flat green drips, tiny sleepy eyes on the bell, a little paper pirate hat, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, transparent, translucent
+a small jellyfish with {a solid opaque muted pink dome bell, a solid opaque muted lilac dome bell, a solid opaque muted peach dome bell, a solid opaque muted pink dome bell with a few flat cream spots}, a few short trailing tendrils with flat green drips, tiny sleepy eyes on the bell, a little paper pirate hat, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, transparent, translucent
 ```
 
-Permutation: the bell colour (pink, lilac, peach, spotted pink, pale blue). 20 images; pick by a solid opaque bell that is simple enough to repeat three times.
+Permutation: the bell colour (pink, lilac, peach, spotted pink, pale blue). 16 images; pick by a solid opaque bell that is simple enough to repeat three times.
 
 **If the result is wrong:**
 - Translucent or glowing: "opaque flat colour, no glow, no transparency".
@@ -386,10 +386,10 @@ Permutation: the bell colour (pink, lilac, peach, spotted pink, pale blue). 20 i
 - **Silhouette and what it must communicate:** A tall blue float shaped like a bell with a visible seam down the middle, long tentacles below. The seam telegraphs the split.
 
 ```
-a jellyfish-like sea creature with a big solid blue-violet bell float with {a bold stitched seam down the middle, a bold stitched seam with big cross stitches, a thick dark seam line down the middle, a zigzag stitched seam down the middle, a bold stitched seam down the middle and a crest on top}, a face on the float, a bundle of long tentacles below, a tiny white collar, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ship, warship, boat, sail, transparent
+a jellyfish-like sea creature with a big solid blue-violet bell float with {a bold stitched seam down the middle, a bold stitched seam with big cross stitches, a thick dark seam line down the middle, a zigzag stitched seam down the middle}, a face on the float, a bundle of long tentacles below, a tiny white collar, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ship, warship, boat, sail, transparent
 ```
 
-Permutation: the seam (stitched, cross stitches, dark line, zigzag, with a crest). 20 images; pick by a seam that clearly telegraphs the split.
+Permutation: the seam (stitched, cross stitches, dark line, zigzag, with a crest). 16 images; pick by a seam that clearly telegraphs the split.
 
 **If the result is wrong:**
 - Seam missing: "a bold stitched seam line down the middle of the float".
@@ -404,10 +404,10 @@ Permutation: the seam (stitched, cross stitches, dark line, zigzag, with a crest
 - **Silhouette and what it must communicate:** Half of the Man o' War: one eye, a flat cut side with the stitch showing, tentacles on one side only. Two of them should look like one broken creature.
 
 ```
-half of a jellyfish-like sea creature, a bell float with {one flat cut side showing a stitched seam, one flat cut side facing right showing a stitched seam, one flat cut side showing a bold seam with loose thread ends, one straight cut side showing big stitches, one flat cut side held toward the viewer showing a stitched seam}, one eye, tentacles hanging from one side only, small and lopsided, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ship, warship, boat, sail, transparent --oref [MAN-O-WAR] --ow 120
+half of a jellyfish-like sea creature, a bell float with {one flat cut side showing a stitched seam, one flat cut side facing right showing a stitched seam, one flat cut side showing a bold seam with loose thread ends, one straight cut side showing big stitches}, one eye, tentacles hanging from one side only, small and lopsided, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ship, warship, boat, sail, transparent --oref [MAN-O-WAR] --ow 120
 ```
 
-Permutation: the cut side (plain, facing right, loose threads, big stitches, toward the viewer). 20 images; pick by a half that clearly looks cut in two.
+Permutation: the cut side (plain, facing right, loose threads, big stitches, toward the viewer). 16 images; pick by a half that clearly looks cut in two.
 
 **If the result is wrong:**
 - Looks like a full jellyfish: "cut vertically in half, flat side facing right".
@@ -421,10 +421,10 @@ Permutation: the cut side (plain, facing right, loose threads, big stitches, tow
 - **Silhouette and what it must communicate:** A round ball with uneven spines of different lengths, some brass-tipped, grumpy face low. Reads 'hurts to hit'. Different from the Pufferfish: longer, thinner spines, sits on the ground.
 
 ```
-a round magenta sea urchin with {long thin spines of uneven length radiating all around, fewer bolder spines of uneven length radiating all around, long thin spines with brass tips radiating all around, long thin spines all pointing up and out, long thin spines of uneven length and a flat bottom}, a grumpy face at the bottom front, a tiny pirate hook-hand holding a spine, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, hedgehog, pufferfish
+a round magenta sea urchin with {long thin spines of uneven length radiating all around, fewer bolder spines of uneven length radiating all around, long thin spines with brass tips radiating all around, long thin spines all pointing up and out}, a grumpy face at the bottom front, a tiny pirate hook-hand holding a spine, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, hedgehog, pufferfish
 ```
 
-Permutation: the spines (long thin, fewer bolder, brass tips, pointing up, flat bottom). 20 images; pick by a silhouette apart from the Pufferfish.
+Permutation: the spines (long thin, fewer bolder, brass tips, pointing up, flat bottom). 16 images; pick by a silhouette apart from the Pufferfish.
 
 **If the result is wrong:**
 - Looks like Pufferfish: "much longer thin spines, a flat bottom, no fins".
@@ -438,10 +438,10 @@ Permutation: the spines (long thin, fewer bolder, brass tips, pointing up, flat 
 - **Silhouette and what it must communicate:** A bloated squid or octopus body, ink-pot navy, beak open with ink dripping from it, two thick tentacles. Reads 'drinks your ink'. Ink pot navy (#2A2E4C) is the body colour.
 
 ```
-a bloated octopus in ink-pot navy with ink dripping from an open beak, {two thick tentacles holding an empty inkwell, two thick tentacles hugging a big inkwell, two thick tentacles holding an empty inkwell upside down, two thick tentacles holding up a small ink bottle, one thick tentacle holding an empty inkwell and one raised}, a tiny quill stuck in its head like a feather, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a bloated octopus in ink-pot navy with ink dripping from an open beak, {two thick tentacles holding an empty inkwell, two thick tentacles hugging a big inkwell, two thick tentacles holding an empty inkwell upside down, two thick tentacles holding up a small ink bottle}, a tiny quill stuck in its head like a feather, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
-Permutation: the tentacles and ink pot (inkwell, hugged, upside down, ink bottle, one raised). 20 images; pick by a navy body apart from the Baby Kraken.
+Permutation: the tentacles and ink pot (inkwell, hugged, upside down, ink bottle, one raised). 16 images; pick by a navy body apart from the Baby Kraken.
 
 **If the result is wrong:**
 - Looks like the Baby Kraken: "squat, wide body, beak, navy, inkwell".
@@ -455,10 +455,10 @@ Permutation: the tentacles and ink pot (inkwell, hugged, upside down, ink bottle
 - **Silhouette and what it must communicate:** A walking heap of kelp, a face in the middle, long fronds trailing like arms, a loose vine in one hand. Reads 'tangles your bag'.
 
 ```
-a short round sea creature with a grumpy face in the middle, covered in flat green kelp leaves, two long fronds as arms, {one holding a loose rope-like vine, one holding a vine like a whip, one holding a vine tied in a knot, one holding a vine coiled over the arm, one holding a few fat vine loops up}, a tiny shell for a hat, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, bush, tree, moss, golem
+a short round sea creature with a grumpy face in the middle, covered in flat green kelp leaves, two long fronds as arms, {one holding a loose rope-like vine, one holding a vine like a whip, one holding a vine tied in a knot, one holding a vine coiled over the arm}, a tiny shell for a hat, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, bush, tree, moss, golem
 ```
 
-Permutation: the vine in hand (loose, whip, knot, coiled, loops). 20 images; pick by a short body with a face that does not read as a bush.
+Permutation: the vine in hand (loose, whip, knot, coiled, loops). 16 images; pick by a short body with a face that does not read as a bush.
 
 **If the result is wrong:**
 - Looks like a bush: "short round body with a face, flat leaf shapes, dripping".
@@ -472,10 +472,10 @@ Permutation: the vine in hand (loose, whip, knot, coiled, loops). 20 images; pic
 - **Silhouette and what it must communicate:** A big pale albatross with wings spread wide upward, one eye heavy-lidded, a tricorn on its head. Wide wings = 'hard to hit'. Three long wing feathers on each wing as a visual count for the three hits.
 
 ```
-a plump white albatross with {wings spread wide and raised upward, wings spread wide like a fan, wings spread wide and tilted back, one wing raised and one wing out to the side, wings flapping wide}, a few long dark feathers at each wing tip, heavy-lidded eyes, a small tricorn hat, rounded forms, a sea bird with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, seagull
+a plump white albatross with {wings spread wide and raised upward, wings spread wide like a fan, wings spread wide and tilted back, one wing raised and one wing out to the side}, a few long dark feathers at each wing tip, heavy-lidded eyes, a small tricorn hat, rounded forms, a sea bird with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, seagull
 ```
 
-Permutation: the wing pose (raised, fan, tilted back, one up, flapping). 20 images; pick by wide wings that read as hard to hit.
+Permutation: the wing pose (raised, fan, tilted back, one up, flapping). 16 images; pick by wide wings that read as hard to hit.
 
 **If the result is wrong:**
 - Wings folded: "wings spread wide and raised".
@@ -495,10 +495,10 @@ The dead and the box. Drowned Sailor can use `--oref [RUFFIAN-GOLDEN]` (it is a 
 - **Silhouette and what it must communicate:** A slumped, soggy sailor in a striped shirt, seaweed on the hat, dripping. Reads 'zombie that gets back up'.
 
 ```
-a slumped soggy sailor with {sea-green skin, pale blue-green skin, grey-green skin, pale teal skin, dusty olive green skin}, a torn striped shirt, a droopy hat with a strand of seaweed hanging from it, a dripping cutlass, tired heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, zombie, skeleton, skull, moss, gore --oref [RUFFIAN-GOLDEN] --ow 60
+a slumped soggy sailor with {sea-green skin, pale blue-green skin, grey-green skin, pale teal skin}, a torn striped shirt, a droopy hat with a strand of seaweed hanging from it, a dripping cutlass, tired heavy-lidded eyes, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, zombie, skeleton, skull, moss, gore --oref [RUFFIAN-GOLDEN] --ow 60
 ```
 
-Permutation: the skin colour (sea-green, blue-green, grey-green, teal, olive). 20 images; pick by a soggy cartoon sailor, not horror and not the Ruffian.
+Permutation: the skin colour (sea-green, blue-green, grey-green, teal, olive). 16 images; pick by a soggy cartoon sailor, not horror and not the Ruffian.
 
 **If the result is wrong:**
 - Too horror: "cartoon comic sailor, no gore".
@@ -513,10 +513,10 @@ Permutation: the skin colour (sea-green, blue-green, grey-green, teal, olive). 2
 - **Silhouette and what it must communicate:** A flat pale lavender sailor with a curled tail, hood back, long thin arms reaching forward. No legs. Reads 'fog'.
 
 ```
-a slender sailor with a visible sad round face and a hood pushed back, a solid flat {pale lavender, pale lilac, pale blue-grey, pale grey-violet, pale periwinkle} body with an ink outline that ends in a curled tail instead of legs, two long thin arms reaching forward, a few flat cream cloud shapes with an ink outline curling around the tail, heavy-lidded sad eyes, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ghost, mist, fog, transparent, skull, skeleton, reaper, scythe
+a slender sailor with a visible sad round face and a hood pushed back, a solid flat {pale lavender, pale lilac, pale blue-grey, pale grey-violet} body with an ink outline that ends in a curled tail instead of legs, two long thin arms reaching forward, a few flat cream cloud shapes with an ink outline curling around the tail, heavy-lidded sad eyes, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, ghost, mist, fog, transparent, skull, skeleton, reaper, scythe
 ```
 
-Permutation: the body colour (lavender, lilac, blue-grey, grey-violet, periwinkle). 20 images; pick by an opaque body with a round soft face.
+Permutation: the body colour (lavender, lilac, blue-grey, grey-violet, periwinkle). 16 images; pick by an opaque body with a round soft face.
 
 **If the result is wrong:**
 - Glows or transparent: "opaque flat solid fill".
@@ -531,10 +531,10 @@ Permutation: the body colour (lavender, lilac, blue-grey, grey-violet, periwinkl
 - **Silhouette and what it must communicate:** A small ironbound chest with a big padlock and a chain, lid slightly ajar with a die face peeking out. A keyhole eye. Reads 'your die is trapped in here'.
 
 ```
-a small ironbound wooden treasure chest with a big brass padlock and a chain wrapped around it, the lid slightly ajar with {a six-sided die pip face peeking out, one white die with pips sticking out of the gap, a big white die with pips sticking out of the gap, a small white die sitting in the gap, a white die with red pips peeking out}, one keyhole eye, rounded forms, a chest with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, teeth, tongue, mimic, monster
+a small ironbound wooden treasure chest with a big brass padlock and a chain wrapped around it, the lid slightly ajar with {a six-sided die pip face peeking out, one white die with pips sticking out of the gap, a big white die with pips sticking out of the gap, a small white die sitting in the gap}, one keyhole eye, rounded forms, a chest with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, teeth, tongue, mimic, monster
 ```
 
-Permutation: the die in the gap (pip face, white die, big die, small die, red pips). 20 images; pick by a die you can see and a chest with no teeth.
+Permutation: the die in the gap (pip face, white die, big die, small die, red pips). 16 images; pick by a die you can see and a chest with no teeth.
 
 **If the result is wrong:**
 - No die visible: "one white die with pips sticking out of the gap".
@@ -553,10 +553,10 @@ The Pirate Ruffian (batch A) is the base for the crew: use `--oref [RUFFIAN-GOLD
 - **Silhouette and what it must communicate:** Sleeves rolled up, a bucket-and-mop in one hand and a cutlass in the other. The mop says 'the lowest rank on the ship'.
 
 ```
-a young pirate deckhand with rolled-up sleeves and a flat cap, holding {a wooden mop, a short wooden mop, a wooden mop as tall as him, a wooden mop over one shoulder, a scrubbing brush} in one hand and a cutlass in the other, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a young pirate deckhand with rolled-up sleeves and a flat cap, holding {a wooden mop, a short wooden mop, a wooden mop as tall as him, a wooden mop over one shoulder} in one hand and a cutlass in the other, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the mop (plain, short, tall, on the shoulder, scrubbing brush). 20 images; pick by a prop that says lowest rank and a face apart from the Ruffian.
+Permutation: the mop (plain, short, tall, on the shoulder, scrubbing brush). 16 images; pick by a prop that says lowest rank and a face apart from the Ruffian.
 
 **If the result is wrong:**
 - Looks identical to the Ruffian: "flat cap, bare feet, mop as tall as him".
@@ -570,10 +570,10 @@ Permutation: the mop (plain, short, tall, on the shoulder, scrubbing brush). 20 
 - **Silhouette and what it must communicate:** A broad brute with a studded club, a smirk, and a scar. Wider than the Ruffian. The sneer says 'Mock'.
 
 ```
-a broad-shouldered pirate thug with {a studded wooden club over one shoulder, a chunky club with three brass studs over one shoulder, a studded wooden club held low in both hands, a studded wooden club raised in one fist, a big studded wooden club held out to one side}, a scar across the cheek, a sneering smirk, a tight sleeveless vest, an earring, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a broad-shouldered pirate thug with {a studded wooden club over one shoulder, a chunky club with three brass studs over one shoulder, a studded wooden club held low in both hands, a studded wooden club raised in one fist}, a scar across the cheek, a sneering smirk, a tight sleeveless vest, an earring, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the club and how it is held (shoulder, studded, low, raised, out to the side). 20 images; pick by a broad build and a chunky club.
+Permutation: the club and how it is held (shoulder, studded, low, raised, out to the side). 16 images; pick by a broad build and a chunky club.
 
 **If the result is wrong:**
 - Not wide enough: "twice as broad as the Ruffian".
@@ -587,10 +587,10 @@ Permutation: the club and how it is held (shoulder, studded, low, raised, out to
 - **Silhouette and what it must communicate:** Bare fists wrapped in bandages, boxing stance, a black eye. No weapon: the fists are the prop. Skin tone is slightly warmer than the other pirates.
 
 ```
-a stocky bare-fisted pirate brawler {in a boxing stance, in a boxing stance with both fists up, in a boxing stance leaning forward, in a boxing stance with one fist pulled back, in a wide boxing stance}, bandaged knuckles on both fists, a black eye, a bare chest with suspenders and a bandana, warm peach skin, a grin, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a stocky bare-fisted pirate brawler {in a boxing stance, in a boxing stance with both fists up, in a boxing stance leaning forward, in a boxing stance with one fist pulled back}, bandaged knuckles on both fists, a black eye, a bare chest with suspenders and a bandana, warm peach skin, a grin, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the boxing stance (plain, fists up, leaning, fist back, wide). 20 images; pick by clear fists, no weapon, and a stocky body.
+Permutation: the boxing stance (plain, fists up, leaning, fist back, wide). 16 images; pick by clear fists, no weapon, and a stocky body.
 
 **If the result is wrong:**
 - Has a weapon: "no weapon, only fists".
@@ -604,10 +604,10 @@ Permutation: the boxing stance (plain, fists up, leaning, fist back, wide). 20 i
 - **Silhouette and what it must communicate:** A lovesick pirate: a whetstone in one hand and a cutlass in the other, a blue scarf that matches Elizabeak's bow, and a heart tattoo. Soft eyes. Reads 'one half of a pair'.
 
 ```
-a lovesick pirate sharpening a cutlass on a whetstone, a blue scarf at the neck and a small heart tattoo on the forearm, {soft sad heavy-lidded eyes, soft dreamy half-closed eyes, drooping brows and a wobbly frown, wide teary eyes, a dreamy sigh with half-closed eyes}, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a lovesick pirate sharpening a cutlass on a whetstone, a blue scarf at the neck and a small heart tattoo on the forearm, {soft sad heavy-lidded eyes, soft dreamy half-closed eyes, drooping brows and a wobbly frown, wide teary eyes}, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the lovesick expression (sad, dreamy, frown, teary, sigh). 20 images; pick by soft eyes that are not angry.
+Permutation: the lovesick expression (sad, dreamy, frown, teary, sigh). 16 images; pick by soft eyes that are not angry.
 
 **If the result is wrong:**
 - Not paired-looking: "matching blue ribbon and a small heart".
@@ -621,10 +621,10 @@ Permutation: the lovesick expression (sad, dreamy, frown, teary, sigh). 20 image
 - **Silhouette and what it must communicate:** A lopsided pirate hopping on one leg with his own wooden leg raised over his head to throw. The raised leg is the telegraph. One leg only.
 
 ```
-a lopsided pirate balancing on one leg, holding {his own detached wooden peg leg raised high over his head ready to throw, his own detached wooden peg leg held back like a spear, his own detached wooden peg leg as big as his arm raised high, his own wooden peg leg raised in both hands over his head, his own detached wooden peg leg swung back over one shoulder}, one trouser leg empty, a scruffy beard, a bandana, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a lopsided pirate balancing on one leg, holding {his own detached wooden peg leg raised high over his head ready to throw, his own detached wooden peg leg held back like a spear, his own detached wooden peg leg as big as his arm raised high, his own wooden peg leg raised in both hands over his head}, one trouser leg empty, a scruffy beard, a bandana, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the raised peg leg (overhead, like a spear, big, two hands, over the shoulder). 20 images; pick by one leg only and a peg leg that reads as the throw.
+Permutation: the raised peg leg (overhead, like a spear, big, two hands, over the shoulder). 16 images; pick by one leg only and a peg leg that reads as the throw.
 
 **If the result is wrong:**
 - Two legs: "one leg only, the other trouser leg empty".
@@ -638,10 +638,10 @@ Permutation: the raised peg leg (overhead, like a spear, big, two hands, over th
 - **Silhouette and what it must communicate:** One eye squinting down the barrel of a long blunderbuss, a powder horn at the belt, a feathered hat. The long gun makes the silhouette lean. Reads 'aims, fires, reloads'.
 
 ```
-a corsair gunner with one eye squinting down the barrel of {a long blunderbuss, a blunderbuss longer than his body, a long blunderbuss with a flared brass muzzle, a long blunderbuss resting on one shoulder, a long thin musket}, a powder horn hanging from the belt, a feathered tricorn, the other eye wide open, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
+a corsair gunner with one eye squinting down the barrel of {a long blunderbuss, a blunderbuss longer than his body, a long blunderbuss with a flared brass muzzle, a long blunderbuss resting on one shoulder}, a powder horn hanging from the belt, a feathered tricorn, the other eye wide open, silly-serious expression, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [RUFFIAN-GOLDEN] --ow 90
 ```
 
-Permutation: the gun (blunderbuss, longer than him, flared muzzle, on the shoulder, musket). 20 images; pick by a long gun that makes the body lean.
+Permutation: the gun (blunderbuss, longer than him, flared muzzle, on the shoulder, musket). 16 images; pick by a long gun that makes the body lean.
 
 **If the result is wrong:**
 - Gun too short: "long blunderbuss, longer than his body".
@@ -655,10 +655,10 @@ Permutation: the gun (blunderbuss, longer than him, flared muzzle, on the should
 - **Silhouette and what it must communicate:** A big red-faced bosun, mouth wide open bellowing, a belaying pin in one fist and a coiled rope lash in the other. The open mouth is the oversized feature. Warm skin tone.
 
 ```
-a stocky red-faced sailor, {an oversized wide-open bellowing mouth, a bellowing mouth as wide as his face, a wide-open bellowing mouth with a huge tongue, a wide-open bellowing mouth with a gold tooth, a wide-open bellowing mouth with a few crooked teeth} as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a peaked cap, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, soldier, officer, crown --oref [RUFFIAN-GOLDEN] --ow 25
+a stocky red-faced sailor, {an oversized wide-open bellowing mouth, a bellowing mouth as wide as his face, a wide-open bellowing mouth with a huge tongue, a wide-open bellowing mouth with a gold tooth} as the one oversized feature, a belaying pin in one fist and a coiled rope lash in the other, a peaked cap, menacing, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), adult proportions, head one quarter of body height, broad shoulders, strong jaw, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, soldier, officer, crown --oref [RUFFIAN-GOLDEN] --ow 25
 ```
 
-Permutation: the bellowing mouth (oversized, face-wide, tongue, gold tooth, crooked teeth). 20 images; pick by a mouth that is the biggest thing on the face.
+Permutation: the bellowing mouth (oversized, face-wide, tongue, gold tooth, crooked teeth). 16 images; pick by a mouth that is the biggest thing on the face.
 
 **If the result is wrong:**
 - Not bigger than the Thug: "half again as big, broad chest".
@@ -678,10 +678,10 @@ The rest of Act 1: three small creatures (Seagull, Elizabeak, Barrel o' Fish, Dr
 - **Silhouette and what it must communicate:** A small round gull, beak open, wings half spread. Repeats three times in a fight, so keep the shape simple.
 
 ```
-a small round white seagull with wings half spread and its beak wide open, {a stolen biscuit in its beak, a stolen fish tail in its beak, a stolen gold coin in its beak, a stolen sock in its beak, a stolen bread crust in its beak}, a tiny sailor collar, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
+a small round white seagull with wings half spread and its beak wide open, {a stolen biscuit in its beak, a stolen fish tail in its beak, a stolen gold coin in its beak, a stolen sock in its beak}, a tiny sailor collar, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery
 ```
 
-Permutation: the stolen item (biscuit, fish tail, coin, sock, bread crust). 20 images; pick by a simple round gull apart from the Parrot.
+Permutation: the stolen item (biscuit, fish tail, coin, sock, bread crust). 16 images; pick by a simple round gull apart from the Parrot.
 
 **If the result is wrong:**
 - Looks like the Parrot: "white and grey, yellow beak, long thin legs".
@@ -695,10 +695,10 @@ Permutation: the stolen item (biscuit, fish tail, coin, sock, bread crust). 20 i
 - **Silhouette and what it must communicate:** A plump seabird with long eyelashes and a blue bow that matches Bill's scarf, wings held up like a fan. Reads 'the other half of the pair'.
 
 ```
-a plump white seabird with long eyelashes and a blue bow on its head, {wings held up like a fan, wings held open wide, wings held up in front of its face like a shy fan, wings folded over its chest, one wing raised to wave}, a small heart-shaped locket, soft sad heavy-lidded eyes, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SEAGULL] --ow 90
+a plump white seabird with long eyelashes and a blue bow on its head, {wings held up like a fan, wings held open wide, wings held up in front of its face like a shy fan, wings folded over its chest}, a small heart-shaped locket, soft sad heavy-lidded eyes, rounded forms, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery --oref [SEAGULL] --ow 90
 ```
 
-Permutation: the wing pose (fan, open, shy fan, folded, waving). 20 images; pick by a plump bird that reads as the other half of the pair.
+Permutation: the wing pose (fan, open, shy fan, folded, waving). 16 images; pick by a plump bird that reads as the other half of the pair.
 
 **If the result is wrong:**
 - Not matching Bill: "blue bow, same blue as Bill's scarf".
@@ -712,10 +712,10 @@ Permutation: the wing pose (fan, open, shy fan, folded, waving). 20 images; pick
 - **Silhouette and what it must communicate:** An open wooden barrel crammed with fish tails and one big toothy fish face snapping out of the top. Reads 'bad smell, feeds friends'.
 
 ```
-an open wooden barrel crammed with fish, fish tails sticking out of the top, {one big toothy fish face snapping out of the opening, one fish face as big as the barrel snapping out of the opening, one grinning fish face with a few teeth snapping out of the opening, one big goggle-eyed fish face gulping out of the opening, one big angry fish face with a few sharp teeth leaning out of the opening}, a few flat pale green swirl shapes with an ink outline rising from the top, rounded forms, a barrel with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, mist, smoke, fog
+an open wooden barrel crammed with fish, fish tails sticking out of the top, {one big toothy fish face snapping out of the opening, one fish face as big as the barrel snapping out of the opening, one grinning fish face with a few teeth snapping out of the opening, one big goggle-eyed fish face gulping out of the opening}, a few flat pale green swirl shapes with an ink outline rising from the top, rounded forms, a barrel with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, mist, smoke, fog
 ```
 
-Permutation: the fish face (toothy, barrel-sized, grinning, goggle-eyed, angry). 20 images; pick by a face that reads at a glance with tails in the barrel.
+Permutation: the fish face (toothy, barrel-sized, grinning, goggle-eyed, angry). 16 images; pick by a face that reads at a glance with tails in the barrel.
 
 **If the result is wrong:**
 - Barrel plain: "fish tails sticking out of the top".
@@ -729,10 +729,10 @@ Permutation: the fish face (toothy, barrel-sized, grinning, goggle-eyed, angry).
 - **Silhouette and what it must communicate:** A silver fish tangled in a torn net, scales shining. The torn net is the oversized feature. Reads 'hitting it makes it stronger'. Keep the silver in the steel (#8C939B) range.
 
 ```
-a steel-grey fish with scales drawn as simple rows of arcs, tangled in {a torn fishing net draped over one fin, a small torn net wrapped around its tail, a torn fishing net hanging from its mouth, a torn fishing net draped over its back, a torn fishing net wrapped around its middle}, wide staring eyes, rounded forms, a fish with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, shine, sparkle, glitter
+a steel-grey fish with scales drawn as simple rows of arcs, tangled in {a torn fishing net draped over one fin, a small torn net wrapped around its tail, a torn fishing net hanging from its mouth, a torn fishing net draped over its back}, wide staring eyes, rounded forms, a fish with a pirate accessory, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, shine, sparkle, glitter
 ```
 
-Permutation: where the net sits (over a fin, round the tail, from the mouth, over the back, round the middle). 20 images; pick by a small net and a dull steel-grey fish.
+Permutation: where the net sits (over a fin, round the tail, from the mouth, over the back, round the middle). 16 images; pick by a small net and a dull steel-grey fish.
 
 **If the result is wrong:**
 - Net dominates: "net small, only over one fin".
@@ -746,10 +746,10 @@ Permutation: where the net sits (over a fin, round the tail, from the mouth, ove
 - **Silhouette and what it must communicate:** A huge spiral conch shell on a pair of stubby legs with a grumpy face in the opening and three stacked shell plates that look like layers. Open mouth for Siren Hum.
 
 ```
-a spiral conch shell standing on two stubby legs, {a few stacked shell plates on the spiral, clearly separate stacked shell plates on the spiral, a few stacked shell plates with brass rims, a pointed spiral with a few stacked shell plates, a few wide stacked shell plates on the spiral} as the one oversized feature, a grumpy face with an open mouth in the shell opening, brass trim, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, turtle, snail, hermit crab
+a spiral conch shell standing on two stubby legs, {a few stacked shell plates on the spiral, clearly separate stacked shell plates on the spiral, a few stacked shell plates with brass rims, a pointed spiral with a few stacked shell plates} as the one oversized feature, a grumpy face with an open mouth in the shell opening, brass trim, menacing but comic, full body, side view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), big head small body, expressive heavy-lidded eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, turtle, snail, hermit crab
 ```
 
-Permutation: the shell plates (stacked, separate, brass rims, pointed spiral, wide). 20 images; pick by clearly separate layers and a shape apart from the Turtle.
+Permutation: the shell plates (stacked, separate, brass rims, pointed spiral, wide). 16 images; pick by clearly separate layers and a shape apart from the Turtle.
 
 **If the result is wrong:**
 - Layers not readable: "clearly separate stacked plates"; fix the count to three in Photoshop.
@@ -764,10 +764,10 @@ Permutation: the shell plates (stacked, separate, brass rims, pointed spiral, wi
 - **Silhouette and what it must communicate:** A sea giant with grey skin and small barnacles, one gigantic fist raised to slam, a heavy shell-like back, small head. The fist is the signature weapon; the barnacles are the Bind.
 
 ```
-a sea giant, a man-shaped brute with bare grey skin and small barnacles, a small head with heavy-lidded eyes between huge shoulders, one {gigantic fist raised to slam, gigantic fist as big as his head raised to slam, gigantic fist raised over his head to slam, gigantic fist drawn back to punch, gigantic fist with small barnacles on the knuckles raised to slam} as the one signature weapon, a heavy shell-like back, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), heavy broad build, small head, huge shoulders, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, moss, golem, rock, stone, statue, mountain
+a sea giant, a man-shaped brute with bare grey skin and small barnacles, a small head with heavy-lidded eyes between huge shoulders, one {gigantic fist raised to slam, gigantic fist as big as his head raised to slam, gigantic fist raised over his head to slam, gigantic fist drawn back to punch} as the one signature weapon, a heavy shell-like back, full body, three-quarter view facing left, cartoon adventure style, thick dark brown ink outline of even weight, flat colours, one flat shadow tone on the bottom right, limited muted palette (parchment cream, brass, attack red, block blue, heal green), heavy broad build, small head, huge shoulders, stern deep-set eyes, plain white background --p m7525836703105431461 --ar 3:4 --s 150 --no gradients, glow, 3d, realistic, texture, background scenery, moss, golem, rock, stone, statue, mountain
 ```
 
-Permutation: the fist (raised, head-sized, overhead, drawn back, barnacle knuckles). 20 images; pick by a fist that is the signature and smooth grey skin with no moss.
+Permutation: the fist (raised, head-sized, overhead, drawn back, barnacle knuckles). 16 images; pick by a fist that is the signature and smooth grey skin with no moss.
 
 **If the result is wrong:**
 - Fist too small: "fist as big as his head".
