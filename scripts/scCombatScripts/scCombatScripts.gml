@@ -806,22 +806,24 @@ function is_mouse_over_discard_button() {
 /// @desc Where the inkwell (your insight) sits in a fight: just before the action queue (UI rework; it used to float
 ///       over your head), so it reads as something you use. The ink view and the tips read it too.
 function combat_inkwell_pos() {
-	// left of the ink bar along the bottom of the screen, which sits left of End Turn (Jared, 2026-12-02)
+	// at the left end of the ink tray along the bottom of the screen (Jared's mockup, 2026-12-02)
 	var _b = combat_ink_bar_rect();
-	return { x: _b.left - 74, y: _b.cy - 4 };
+	return { x: _b.left - 62, y: _b.cy - 4 };
 }
 
 /// @func combat_ink_bar_rect()
-/// @desc Where the ink bar sits (F373): one row of INSIGHT_MAX pips along the bottom of the screen, its right end 40 px
-///       left of End Turn. { left, right, cy, pitch, gap, per, max, r }: a pip every pitch, an extra gap after each group
-///       of ink_cost_rewrite() (one intent rewrite), r the pip's radius.
+/// @desc Where the ink tray sits (F373): a plate rising from the bottom edge of the screen, centred, with the inkwell at its
+///       left and one row of INSIGHT_MAX pill-shaped windows (the ink pips). { left, right, cy, pitch, gap, per, max, w, h,
+///       px1, py1, px2, py2 }: left and right are the pips' ends, a pip every pitch with an extra gap after each group of
+///       ink_cost_rewrite() (one intent rewrite), w and h a pill's size, px1.. the plate (clicking it toggles the ink view).
 function combat_ink_bar_rect() {
 	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
 	var _max = max(1, INSIGHT_MAX), _per = max(1, ink_cost_rewrite());
-	var _pitch = min(38, 760 / _max), _gap = (_per < _max) ? 12 : 0;
+	var _pitch = min(64, 780 / _max), _gap = (_per < _max) ? 10 : 0;
 	var _w = _max * _pitch + (ceil(_max / _per) - 1) * _gap;
-	var _right = ((instance_exists(oCombat) && variable_instance_exists(oCombat, "end_turn_draw")) ? oCombat.end_turn_draw.x1 : _gw - 44 - 300) - 44;
-	return { left: _right - _w, right: _right, cy: _gh - 62, pitch: _pitch, gap: _gap, per: _per, max: _max, r: _pitch * 0.4 };
+	var _left = _gw / 2 - _w / 2 + 50, _cy = _gh - 46;
+	return { left: _left, right: _left + _w, cy: _cy, pitch: _pitch, gap: _gap, per: _per, max: _max, w: _pitch - 7, h: 30,
+		px1: _left - 120, py1: _cy - 54, px2: _left + _w + 28, py2: _gh + 20 };
 }
 
 /// @func ink_bar_x_at(_bar, _v)
@@ -3554,7 +3556,8 @@ function combat_insight_view_draw() {
 		wet_shapes = []; // what gets the wet edge this frame (wet_ink_draw, below)
 		ink_costs = []; // costs, drawn over it (ink_costs_draw)
 		var _ex = combat_inkwell_pos().x, _ey = combat_inkwell_pos().y;
-		var _ink_hov = mouse_hovering(_ex, _ey, 70, 70, true, noone, noone, true, UI_LAYER.POPUP);
+		var _tray = combat_ink_bar_rect();
+		var _ink_hov = mouse_hovering(_ex, _ey, 70, 70, true, noone, noone, true, UI_LAYER.POPUP) || mouse_hovering(_tray.px1, _tray.py1, _tray.px2 - _tray.px1, _tray.py2 - _tray.py1, false, noone, noone, true, UI_LAYER.POPUP); // the whole tray closes it too
 		draw_inkwell(_ex, _ey, _ink_hov ? 1.25 : 1.15, player_intel / INSIGHT_MAX, false);
 		if (_ink_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Put your ink away", "Back to your dice.");
 		var _ink_click = _ink_hov && mouse_check_button_pressed(mb_left);
@@ -3762,74 +3765,70 @@ function ink_button(_cx, _cy, _w, _h, _label, _cost, _ok) {
 }
 
 /// @func draw_ink_pips(_x, _y, _amount, _preview)
-/// @desc Your ink as one liquid bar seen through a row of pips along the bottom of the screen (Jared, 2026-12-02; _x and _y
-///       are no longer used, the bar has its own place: combat_ink_bar_rect). The pips are solid windows in a plate; behind
-///       them a single bar of ink fills left to right and sloshes (oCombat Step springs ink_bar_x after your ink, so it
-///       overshoots and rocks when you gain or spend), each window clipped to its circle line by line. The last _preview
-///       filled ones flicker (what a hovered action spends). Below 0 (Blotted) it shows the number in red instead.
+/// @desc Your ink as a tray along the bottom of the screen (Jared's mockup, 2026-12-02; _x and _y are no longer used, the tray
+///       has its own place: combat_ink_bar_rect). Each pip is a pill-shaped window; the ink behind it fills left to right, a
+///       window at a time, so it always reads as exactly your ink (oCombat's ink_bar_x eases after it without overshooting and
+///       snaps when it arrives). The slosh is only decoration: a tilt in the filling pip's edge and a shimmer in the full ones
+///       (ink_slosh). The last _preview filled pips flicker (what a hovered action spends). Below 0 (Blotted): a red number.
 function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	var _b = combat_ink_bar_rect();
-	var _tl = _b.left - 16, _tr = _b.right + 16, _ty = _b.cy - _b.r - 12, _by = _b.cy + _b.r + 12;
-	// the plate the windows are cut in
-	draw_set_alpha(0.9);
-	draw_set_color(make_color_rgb(14, 17, 26));
-	draw_roundrect_ext(_tl, _ty, _tr, _by, 24, 24, false);
-	draw_set_alpha(0.7);
+	// the tray: rises from the bottom edge, round at the top
+	draw_set_alpha(0.95);
+	draw_set_color(make_color_rgb(18, 22, 34));
+	draw_roundrect_ext(_b.px1, _b.py1, _b.px2, _b.py2, 90, 90, false);
+	draw_set_alpha(0.6);
 	draw_set_color(make_color_rgb(70, 76, 100));
-	draw_roundrect_ext(_tl, _ty, _tr, _by, 24, 24, true);
+	draw_roundrect_ext(_b.px1, _b.py1, _b.px2, _b.py2, 90, 90, true);
 	draw_set_alpha(1);
 	if (_amount < 0) {
-		ui_numeral(string(_amount), (_tl + _tr) / 2, _b.cy + 4, 30, global.text_attack, 1, fa_center);
+		ui_numeral(string(_amount), (_b.left + _b.right) / 2, _b.cy + 2, 30, global.text_attack, 1, fa_center);
 		return;
 	}
-	var _val = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x") ? clamp(oCombat.ink_bar_x, 0, _b.max) : _amount;
-	var _vel = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_v") ? abs(oCombat.ink_bar_v) : 0;
-	var _edge = ink_bar_x_at(_b, _val);
-	var _amp = 1.6 + min(11, _vel * 10); // a calm ripple, swelling while the ink moves
+	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
+	var _val = _have ? clamp(oCombat.ink_bar_x, 0, _b.max) : _amount;
+	var _slosh = _have ? oCombat.ink_slosh : 0;
 	var _t = current_time;
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
-	var _xa = (_preview > 0) ? ink_bar_x_at(_b, max(0, _amount - _preview)) : 1000000; // from here on, the ink a hovered action would spend
 	var _ink = global.color_intel;
-	var _spend_col = merge_colour(_ink, c_white, 0.65);
-	var _surf = merge_colour(_ink, c_white, 0.45);
-	var _r = _b.r;
+	var _surf = merge_colour(_ink, c_white, 0.5);
+	var _rp = _b.h / 2, _bw = _b.w;
 	for (var i = 0; i < _b.max; i++) {
 		var _px = _b.left + i * _b.pitch + (i div _b.per) * _b.gap + _b.pitch / 2, _py = _b.cy;
-		// the window: a dark glass disc in a ring
+		var _f = clamp(_val - i, 0, 1);
+		if (_f < 0.03) _f = 0; else if (_f > 0.97) _f = 1; // a pip is empty or full unless the ink is on its way
+		var _spend = (i < _amount) && (i >= _amount - _preview);
+		// the window: dark glass in a ring
 		draw_set_color(c_black);
-		draw_circle(_px, _py, _r + 3, false);
-		draw_set_color(make_color_rgb(22, 26, 40));
-		draw_circle(_px, _py, _r, false);
-		// the ink behind it, a line at a time, only inside the circle; its edge is a moving wave
-		var _any = (_edge > _px - _r);
-		if (_any) {
-			for (var dy = -_r + 0.5; dy < _r; dy += 2) {
-				var _hw = sqrt(max(0, _r * _r - dy * dy));
-				var _xl = _px - _hw, _xr = _px + _hw, _ly = _py + dy;
-				var _e = _edge + _amp * sin(_ly * 0.21 + _t * 0.007) + _amp * 0.55 * sin(_ly * 0.47 - _t * 0.011);
-				if (_e <= _xl) continue;
-				var _xe = min(_xr, _e);
-				var _xs = min(_xe, _xa);
-				draw_set_color(_ink);
-				if (_xs > _xl) draw_rectangle(_xl, _ly, _xs, _ly + 2, false);
-				if (_xe > _xs) {
-					draw_set_color(merge_colour(_ink, _spend_col, _blink));
-					draw_rectangle(max(_xl, _xs), _ly, _xe, _ly + 2, false);
-				}
-				if (_e < _xr) { // the liquid's surface, a pale line
+		draw_roundrect_ext(_px - _bw / 2 - 3, _py - _rp - 3, _px + _bw / 2 + 3, _py + _rp + 3, _b.h + 6, _b.h + 6, false);
+		draw_set_color(make_color_rgb(24, 28, 44));
+		draw_roundrect_ext(_px - _bw / 2, _py - _rp, _px + _bw / 2, _py + _rp, _b.h, _b.h, false);
+		if (_f > 0) {
+			var _col = _spend ? merge_colour(_ink, c_white, 0.65 * _blink) : _ink;
+			var _amp = (_f < 1) ? (1.5 + min(5, abs(_slosh) * 6)) * 4 * _f * (1 - _f) : 0; // the edge only waves while it moves
+			for (var dy = -_rp + 0.5; dy < _rp; dy += 2) {
+				var _hw = (_bw / 2 - _rp) + sqrt(max(0, _rp * _rp - dy * dy));
+				var _xl = _px - _hw, _xr = _px + _hw;
+				var _xe = _xr;
+				if (_f < 1) _xe = min(_xr, _xl + _f * (_xr - _xl) + _amp * sin((_py + dy) * 0.3 + _t * 0.007) + (_slosh * dy * 0.6));
+				if (_xe <= _xl) continue;
+				// a shimmer in the liquid: a slow pale band, a little stronger while it sloshes
+				var _sh = max(0, sin(dy * 0.35 + _t * 0.004 + _slosh * 2)) * (0.08 + min(0.25, abs(_slosh) * 0.6));
+				draw_set_color(merge_colour(_col, _surf, _sh));
+				draw_rectangle(_xl, _py + dy, _xe, _py + dy + 2, false);
+				if (_f < 1 && _xe < _xr) { // the liquid's edge, a pale line
 					draw_set_color(_surf);
-					draw_rectangle(max(_xl, _xe - 2), _ly, _xe, _ly + 2, false);
+					draw_rectangle(max(_xl, _xe - 2), _py + dy, _xe, _py + dy + 2, false);
 				}
 			}
 		}
 		// the ring, and a shine on the glass
 		draw_set_color(global.text_intel);
-		draw_set_alpha((_val >= i + 1) ? 0.9 : 0.5);
-		draw_circle(_px, _py, _r + 2, true);
-		draw_circle(_px, _py, _r + 1, true);
-		draw_set_alpha(0.22);
+		draw_set_alpha((_f >= 1) ? 0.9 : 0.5);
+		draw_roundrect_ext(_px - _bw / 2 - 1, _py - _rp - 1, _px + _bw / 2 + 1, _py + _rp + 1, _b.h, _b.h, true);
+		draw_roundrect_ext(_px - _bw / 2, _py - _rp, _px + _bw / 2, _py + _rp, _b.h, _b.h, true);
+		draw_set_alpha(0.2);
 		draw_set_color(c_white);
-		draw_ellipse(_px - _r * 0.6, _py - _r * 0.72, _px - _r * 0.05, _py - _r * 0.3, false);
+		draw_roundrect_ext(_px - _bw / 2 + 5, _py - _rp + 3, _px + _bw / 2 - 5, _py - _rp + 8, 4, 4, false);
 		draw_set_alpha(1);
 	}
 	draw_set_alpha(1);
@@ -3877,7 +3876,7 @@ function combat_hand_row_pos(_i, _n) {
 	var _space = min(150, (_gw * 0.5) / max(1, _n - 1));
 	var _t = (_n > 1) ? (_i - (_n - 1) / 2) / ((_n - 1) / 2) : 0; // -1 at the left end, 0 in the middle, 1 at the right
 	var _h = min(32, (_n - 1) * 8);
-	return { x: _gw / 2 - (_n - 1) * _space / 2 + _i * _space, y: (global.dice_safe_area_y1 + global.dice_safe_area_y2) / 2 + 20 + _h * (_t * _t) - _h / 2 };
+	return { x: _gw / 2 - (_n - 1) * _space / 2 + _i * _space, y: (global.dice_safe_area_y1 + global.dice_safe_area_y2) / 2 - 15 + _h * (_t * _t) - _h / 2 };
 }
 
 // =====================================================================

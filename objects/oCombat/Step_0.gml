@@ -11,10 +11,15 @@ if (pending_reward_die != undefined) {
 // the pause menu freezes the fight (F35); it is still drawn behind the menu
 if (instance_exists(oRunManager) && oRunManager.paused) exit;
 
-// the ink bar's liquid (F373): a spring after your ink, underdamped, so gaining or spending sloshes it
+// the ink bar's fill (F373): eases after your ink without overshooting (critically damped), and lands exactly on it, so the
+// pips always read as your ink; the slosh is a separate, purely visual spring kicked by the fill's movement
 if (ink_bar_x < -999) ink_bar_x = max(0, player_intel);
-ink_bar_v += (max(0, player_intel) - ink_bar_x) * 0.04 - ink_bar_v * 0.09;
+var _ink_to = max(0, player_intel);
+ink_bar_v += (_ink_to - ink_bar_x) * 0.05 - ink_bar_v * 0.45;
 ink_bar_x += ink_bar_v;
+if (abs(_ink_to - ink_bar_x) < 0.02 && abs(ink_bar_v) < 0.01) { ink_bar_x = _ink_to; ink_bar_v = 0; }
+ink_slosh_v += -ink_slosh * 0.08 - ink_slosh_v * 0.06 - ink_bar_v * 0.12;
+ink_slosh = clamp(ink_slosh + ink_slosh_v, -1.5, 1.5);
 
 // Settings > Gameplay > Combat speed, also when changed mid-fight (F13)
 action_delay = action_delay_base * combat_delay_scale();

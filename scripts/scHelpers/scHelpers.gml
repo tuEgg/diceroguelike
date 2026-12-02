@@ -406,7 +406,7 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 				if (_wd.pip != undefined) {
 					// a face with that many pips; on cards, hovering it explains the ones that follow the die's size
 					var _ph = string_height("M") * _scale;
-					draw_pip_face(_lx, _ly + _ph * 0.08, _ph * 0.86, _wd.pip.n, _wd.c, _outline_col, _alpha);
+					draw_pip_face(_lx + 1, _ly - _ph * 0.04, _ph * 1.08, _wd.pip.n, _wd.c, _outline_col, _alpha);
 					if (global.pip_tips_ok && _wd.pip.code != "" && mouse_hovering(_lx, _ly, _wd.w, _ph, false)) {
 						var _tip = pip_code_tip(_wd.pip.code, _wd.pip.n);
 						queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _tip.name, _tip.desc);
@@ -1007,7 +1007,7 @@ function strip_color_tags(_s) {
 			if (_c == "{" && string_char_at(_s, i + 1) == "p") {
 				var _e = string_pos_ext("}", _s, i);
 				var _tok = (_e > 0) ? pip_token_parse(string_copy(_s, i, _e - i + 1)) : undefined;
-				if (_tok != undefined) { _out += string(_tok.n); i = _e; continue; }
+				if (_tok != undefined) { _out += "00"; i = _e; continue; }
 			}
 			_out += _c;
 		}
@@ -1027,9 +1027,10 @@ function pip_token_parse(_w) {
 }
 
 /// @func pip_word_width()
-/// @desc How wide a face token is in the current font, at scale 1 (a little wider than a digit).
+/// @desc How wide a face token is in the current font, at scale 1: the face (a little over a line high, 25% bigger than
+///       first drawn) and a gap after it (Jared, 2026-12-02).
 function pip_word_width() {
-	return string_width("0") * 1.35;
+	return string_height("M") * 1.45;
 }
 
 /// @func pip_code_tip(_code, _n)
@@ -1046,9 +1047,7 @@ function pip_code_tip(_code, _n) {
 /// @func draw_pip_face(_x, _y, _s, _n, _col, _edge, _alpha)
 /// @desc A small die face, _s px square at its top left, with _n pips (a digit past 9).
 function draw_pip_face(_x, _y, _s, _n, _col, _edge, _alpha) {
-	var _w = pip_word_width() * (_s / max(1, string_height("M") * 0.86)); // (the text layout reserved this width)
-	_w = max(_s, min(_w, _s * 1.4));
-	var _cx = _x + _w / 2, _cy = _y + _s / 2;
+	var _cx = _x + _s / 2, _cy = _y + _s / 2;
 	draw_set_alpha(_alpha);
 	draw_set_color(_col);
 	for (var k = 0; k < 2; k++) draw_roundrect_ext(_cx - _s / 2 + k, _cy - _s / 2 + k, _cx + _s / 2 - k, _cy + _s / 2 - k, _s * 0.3, _s * 0.3, true);

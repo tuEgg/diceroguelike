@@ -1033,7 +1033,8 @@ if (state != CombatState.PLAYER_DEAD) {
 
 	// the inkwell: your insight as ink (draw_inkwell). Spent at the start of a turn, in the insight phase.
 	var _iw = combat_inkwell_pos(); // beside you, on the ground (UI rework)
-	var intel_hover = !show_rewards && mouse_hovering(_iw.x, _iw.y, 70, 70, true); // no hover under the rewards
+	var _tray = combat_ink_bar_rect();
+	var intel_hover = !show_rewards && (mouse_hovering(_iw.x, _iw.y, 70, 70, true) || mouse_hovering(_tray.px1, _tray.py1, _tray.px2 - _tray.px1, _tray.py2 - _tray.py1, false)); // no hover under the rewards; the whole tray counts
 	intel_scale = intel_hover ? lerp(intel_scale, 1.1, 0.2) : lerp(intel_scale, 1.0, 0.2);
 	// the start-of-turn pulse (ink_pulse, oCombat Step): it swells and glows, so you know your ink can do something
 	var _ink_s = intel_scale;
