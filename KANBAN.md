@@ -91,6 +91,7 @@
 - F403 Hovering the inkwell shows one tip, "Use your ink", with no mouse "Use" hint and no second Ink box under it. Check the pot and quill clear the first slot and your sword as you build slots (you step left as the queue grows), that three enemies and their intent tags fit right of the queue with 4 and 5 places showing, and that the tutorial's ink step points at it. The shader is the same asset (shInkLiquid) rewritten, so no reopening is needed; a white or black box where the pot should be means it failed to compile (send me the message).
 
 **Batch 78 test list (2026-12-03)**
+- F419 Skipping a dice or keepsake reward (Next without picking) no longer locks the page: press Back and you can still take it (while there are later pages). Picking one still closes the others as before. The last page with nothing picked still exits.
 - F418 (batch 78 follow-up) The die tip is measured with the faces as wide as they draw, so "Rolls of [1] become [4]." fits its box; the pot's rim is a little thinner than before (about 1.8x the original).
 - F410 The inkwell's glass rim (shInkLiquid, the pot the other agent drew) is about 2.5x thicker, dark. (My earlier outline change was on the old pot.)
 - F411 Hovering an enemy's intent banner pulses that enemy's marker on the timeline (a white halo, breathing) and the banner's tooltip no longer says "After your slot N" (the marker's own tooltip still does).

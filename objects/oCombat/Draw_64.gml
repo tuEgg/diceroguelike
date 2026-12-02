@@ -1386,14 +1386,7 @@ if (show_rewards) {
 	if ((next_hover && mouse_check_button_pressed(mb_left)) || _auto_next) {
 		reward_auto_t = 0;
 		if (rewards_stage < ds_list_size(reward_list)) {
-			if (reward_list[| rewards_stage-1 ] == "dice") {
-				rewards_dice_taken = true;
-			}
-			
-			if (reward_list[| rewards_stage-1 ] == "keepsakes") {
-				rewards_keepsake_taken = true;
-			}
-			
+			// (skipping a dice or keepsake page no longer counts as taking it: Back brings it back, and you can still pick, Jared 2026-12-03)
 			rewards_stage++;
 			rewards_max_stage = max(rewards_max_stage, rewards_stage);
 
