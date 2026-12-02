@@ -3805,20 +3805,20 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 		if (_any) {
 			for (var dy = -_r + 0.5; dy < _r; dy += 2) {
 				var _hw = sqrt(max(0, _r * _r - dy * dy));
-				var _xl = _px - _hw, _xr = _px + _hw, _y = _py + dy;
-				var _e = _edge + _amp * sin(_y * 0.21 + _t * 0.007) + _amp * 0.55 * sin(_y * 0.47 - _t * 0.011);
+				var _xl = _px - _hw, _xr = _px + _hw, _ly = _py + dy;
+				var _e = _edge + _amp * sin(_ly * 0.21 + _t * 0.007) + _amp * 0.55 * sin(_ly * 0.47 - _t * 0.011);
 				if (_e <= _xl) continue;
 				var _xe = min(_xr, _e);
 				var _xs = min(_xe, _xa);
 				draw_set_color(_ink);
-				if (_xs > _xl) draw_rectangle(_xl, _y, _xs, _y + 2, false);
+				if (_xs > _xl) draw_rectangle(_xl, _ly, _xs, _ly + 2, false);
 				if (_xe > _xs) {
 					draw_set_color(merge_colour(_ink, _spend_col, _blink));
-					draw_rectangle(max(_xl, _xs), _y, _xe, _y + 2, false);
+					draw_rectangle(max(_xl, _xs), _ly, _xe, _ly + 2, false);
 				}
 				if (_e < _xr) { // the liquid's surface, a pale line
 					draw_set_color(_surf);
-					draw_rectangle(max(_xl, _xe - 2), _y, _xe, _y + 2, false);
+					draw_rectangle(max(_xl, _xe - 2), _ly, _xe, _ly + 2, false);
 				}
 			}
 		}

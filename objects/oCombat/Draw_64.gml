@@ -901,7 +901,8 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 
 	// targeting: your attacks go to the marked enemy; any other one can be clicked to make it the target
 	if (_living_enemies > 1 && !enemy.dead && !show_rewards) {
-		var _mark_y = e_bar_y + e_bar_h + 22;
+		// above the enemy's action tag (Jared, 2026-12-02), clear of its letter badge
+	var _mark_y = enemy.pos_y - 10 - (enemy.scale * 180) - 46 * enemy.intent.scale - 30;
 		if (e == enemy_target_index && enemy.info_alpha < 0.3) {
 			var _tpulse = 0.5 + 0.5 * sin(current_time / 250);
 			draw_set_font(ftDefault);
@@ -916,7 +917,7 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		} else if (e != enemy_target_index && hover_enemy && state == CombatState.PLAYER_INPUT && target_locked) {
 			// only when the click won't work: Overwhelm has locked the target (otherwise the cursor says it's clickable)
 			draw_set_font(ftDefault);
-			draw_outline_text("Target locked", c_black, c_ltgray, 2, enemy.pos_x, _mark_y + 26, 1, enemy.alpha, 0);
+			draw_outline_text("Target locked", c_black, c_ltgray, 2, enemy.pos_x, _mark_y, 1, enemy.alpha, 0);
 		}
 	}
 	
@@ -925,8 +926,8 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_font(ftDefault);
-	// the name shows under the health bar while hovered, in the spot the "Target" marker uses (it replaces it)
-	draw_outline_text(string(enemy_data.name), c_black, c_white, 2, enemy.pos_x, e_bar_y + e_bar_h + 22, 1, enemy.info_alpha * enemy.alpha);
+	// the name shows over the action tag while hovered, in the spot the "Target" marker uses (it replaces it)
+	draw_outline_text(string(enemy_data.name), c_black, c_white, 2, enemy.pos_x, enemy.pos_y - 10 - (enemy.scale * 180) - 46 * enemy.intent.scale - 30, 1, enemy.info_alpha * enemy.alpha);
 		
 	// Draw enemy block
 	if (enemy.block_amount > 0) {
@@ -946,13 +947,14 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 	}
 	
 	// Draw enemy debuffs
-	var d_x = 10;
-	var d_y = e_bar_y + e_bar_h + 5;
-	var d_padding = 15;
+	// small, tucked under the bar (Jared, 2026-12-02)
+	var d_x = 6;
+	var d_y = e_bar_y + e_bar_h - 6;
+	var d_padding = 4;
 
 	for (var d = 0; d < ds_list_size(enemy.debuffs); d++) {
 		// the icon, its number (amount or turns left) and its tooltip: buff_icon_draw (scDebuffs, docs/design/buffs-plan.md)
-		var _bw = buff_icon_draw(e_bar_x + d_x, d_y, enemy.debuffs[| d], enemy.debuffs, false);
+		var _bw = buff_icon_draw(e_bar_x + d_x, d_y, enemy.debuffs[| d], enemy.debuffs, false, 0.62);
 		d_x += _bw + d_padding;
 	}
 
@@ -997,12 +999,12 @@ draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 
 // Draw player debuffs
-var d_x = 9;
-var d_y = p_bar_y + p_bar_h + 5;
-var d_padding = 22;
+var d_x = 6;
+var d_y = p_bar_y + p_bar_h - 6; // small and tucked under the bar, as the enemies' (2026-12-02)
+var d_padding = 4;
 
 for (var d = 0; d < ds_list_size(global.player_debuffs); d++) {
-	var _bw = buff_icon_draw(p_bar_x + d_x, d_y, global.player_debuffs[| d], global.player_debuffs, true);
+	var _bw = buff_icon_draw(p_bar_x + d_x, d_y, global.player_debuffs[| d], global.player_debuffs, true, 0.62);
 	d_x += _bw + d_padding;
 }
 

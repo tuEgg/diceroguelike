@@ -1,9 +1,10 @@
 // Script assets have changed for v2.3.0 see
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
-/// @function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, [_permanent])
-function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, _permanent = false) {
-	// Might and Balance always last all fight (Jared, 2026-11-28), whatever the caller asked for
-	if (_template._id == "might" || _template._id == "balance") _permanent = true;
+/// @function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, [_permanent], [_this_turn])
+function apply_buff(_target, _template, _duration, _amount, _remove_next_turn, _source, _permanent = false, _this_turn = false) {
+	// Might and Balance last all fight (Jared, 2026-11-28), whatever the caller asked for; only the this-turn potions
+	// (Fury Flask, Bastion Flask: _this_turn) are temporary, and run out at the end of the round (2026-12-02)
+	if (_template._id == "might" || _template._id == "balance") _permanent = !_this_turn;
 	
 	switch (_template._id) {
 		case "bind": case "barnacle_bind": sfx_play(soRope, AUDIO_GROUP.SFX, 0.05, 0.9); break;
@@ -609,8 +610,8 @@ function buff_icon_text(_inst) {
 /// @func buff_time_badge(_cx, _cy, _permanent)
 /// @desc A small round badge on an amount buff's icon (Jared, 2026-12-01): a gold loop for "lasts all fight", a pale hourglass
 ///       for "this turn only", so the two read apart without the tooltip. Drawn in code until there is art for it.
-function buff_time_badge(_cx, _cy, _permanent) {
-	var _r = 10;
+function buff_time_badge(_cx, _cy, _permanent, _sc = 1) {
+	var _r = 10 * _sc;
 	draw_set_alpha(1);
 	draw_set_color(c_black);
 	draw_circle(_cx, _cy, _r + 1, false);
@@ -619,31 +620,31 @@ function buff_time_badge(_cx, _cy, _permanent) {
 	draw_set_color(c_black);
 	if (_permanent) {
 		// an infinity loop: two rings side by side
-		draw_circle(_cx - 3.5, _cy, 3, true);
-		draw_circle(_cx + 3.5, _cy, 3, true);
+		draw_circle(_cx - 3.5 * _sc, _cy, 3 * _sc, true);
+		draw_circle(_cx + 3.5 * _sc, _cy, 3 * _sc, true);
 	} else {
 		// an hourglass: two triangles tip to tip
-		draw_triangle(_cx - 4, _cy - 5, _cx + 4, _cy - 5, _cx, _cy, false);
-		draw_triangle(_cx - 4, _cy + 5, _cx + 4, _cy + 5, _cx, _cy, false);
+		draw_triangle(_cx - 4 * _sc, _cy - 5 * _sc, _cx + 4 * _sc, _cy - 5 * _sc, _cx, _cy, false);
+		draw_triangle(_cx - 4 * _sc, _cy + 5 * _sc, _cx + 4 * _sc, _cy + 5 * _sc, _cx, _cy, false);
 	}
 }
 
 /// @func buff_icon_draw(_x, _y, _inst, _list, _is_player)
 /// @desc One buff or debuff icon with its number and hover tooltip, at its top left; returns its width. Used for the
 ///       player's row and for each enemy's (oCombat Draw GUI).
-function buff_icon_draw(_x, _y, _inst, _list, _is_player) {
-	var _w = sprite_get_width(sDebuffIcon), _h = sprite_get_height(sDebuffIcon);
+function buff_icon_draw(_x, _y, _inst, _list, _is_player, _sc = 1) {
+	var _w = sprite_get_width(sDebuffIcon) * _sc, _h = sprite_get_height(sDebuffIcon) * _sc; // _sc: the rows by the health bars draw smaller (2026-12-02)
 	var _cx = _x + _w / 2, _cy = _y + _h / 2;
 	// ink coming: the inkwell, as you click for the ink view (Jared, 2026-11-22)
-	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7, 1, false);
-	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, 1, 1, 0, _inst.template.color, 1.0);
-	if (buff_kind(_inst.template) == "amount") buff_time_badge(_x + _w - 7, _y + 7, _inst.permanent); // all fight or this turn, at a glance
+	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7 * _sc, 1, false);
+	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, _sc, _sc, 0, _inst.template.color, 1.0);
+	if (buff_kind(_inst.template) == "amount") buff_time_badge(_x + _w - 5 * _sc, _y + 5 * _sc, _inst.permanent, max(_sc, 0.85)); // all fight or this turn, at a glance
 	var _t = buff_icon_text(_inst);
 	if (_t.text != "") {
 		draw_set_font(ftDefault);
 		draw_set_valign(fa_middle);
 		// small, tucked over the icon's bottom right corner; a "+"/"-" sign sits tight against its digits
-		var _ns = 0.72;
+		var _ns = 0.72 * (0.45 + 0.55 * _sc);
 		var _sign = string_char_at(_t.text, 1);
 		var _has_sign = (_sign == "+" || _sign == "-");
 		var _digits = _has_sign ? string_delete(_t.text, 1, 1) : _t.text;

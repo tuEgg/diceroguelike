@@ -428,7 +428,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 6,
 		name: "Grog of Grit",
-		description: "Gain 1 Might.",
+		description: "Gain 1 Might for the rest of combat.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
@@ -461,7 +461,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 7,
 		name: "Captain's Brew",
-		description: "Gain 3 Balance for the rest of combat.",
+		description: "Gain 1 Balance for the rest of combat.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
@@ -482,13 +482,80 @@ function define_items() {
 				return dice_exist;
 			},
 			modify: function(_context) {
-				apply_buff("player", oRunManager.buff_balance, -1, 3, oRunManager.buff_balance.remove_next_turn, { source: "player", index: -1 }, true); // F24: was 2
+				apply_buff("player", oRunManager.buff_balance, 1, 1, false, { source: "player", index: -1 }); // all fight (2026-12-02: the all-fight potions are +1, the this-turn ones +3)
 				particle_emit( global.player_x, global.player_y, "rise", c_blue);
 			}
 		},
 		price: 35
 	}
 	ds_list_add(global.master_item_list, clone_item(item_consumable_captains_brew));
+	
+	// the this-turn pair (Jared, 2026-12-02), on the Grog and Brew's bottles until they have their own art
+	item_consumable_fury_flask = {
+		sprite: sConsumables,
+		index: 6,
+		name: "Fury Flask",
+		description: "Gain 3 Might this turn.",
+		type: "consumable",
+		dragging: false,
+		distribution: "",
+		taken: false,
+		amount: 1,
+		rarity: "common",
+		effects: {
+			trigger: "on_clicked",
+			flags: function() {
+				var dice_exist = true;
+				if (room != rmCombat) {
+					dice_exist = false;
+				} else if (room == rmCombat && oCombat.show_rewards) {
+					dice_exist = false;
+				} else {
+					dice_exist = true * oCombat.state == CombatState.PLAYER_INPUT;
+				}
+				return dice_exist;
+			},
+			modify: function(_context) {
+				apply_buff("player", oRunManager.buff_might, 1, 3, false, { source: "player", index: -1 }, false, true); // this turn only
+				particle_emit( global.player_x, global.player_y, "rise", c_orange);
+			}
+		},
+		price: 30
+	}
+	ds_list_add(global.master_item_list, clone_item(item_consumable_fury_flask));
+	
+	item_consumable_bastion_flask = {
+		sprite: sConsumables,
+		index: 7,
+		name: "Bastion Flask",
+		description: "Gain 3 Balance this turn.",
+		type: "consumable",
+		dragging: false,
+		distribution: "",
+		taken: false,
+		amount: 1,
+		rarity: "common",
+		effects: {
+			trigger: "on_clicked",
+			flags: function() {
+				var dice_exist = true;
+				if (room != rmCombat) {
+					dice_exist = false;
+				} else if (room == rmCombat && oCombat.show_rewards) {
+					dice_exist = false;
+				} else {
+					dice_exist = true * oCombat.state == CombatState.PLAYER_INPUT;
+				}
+				return dice_exist;
+			},
+			modify: function(_context) {
+				apply_buff("player", oRunManager.buff_balance, 1, 3, false, { source: "player", index: -1 }, false, true); // this turn only
+				particle_emit( global.player_x, global.player_y, "rise", c_blue);
+			}
+		},
+		price: 30
+	}
+	ds_list_add(global.master_item_list, clone_item(item_consumable_bastion_flask));
 	
 	item_consumable_navigators_brew = {
 		sprite: sConsumables,
