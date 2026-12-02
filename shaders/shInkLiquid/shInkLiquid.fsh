@@ -63,15 +63,13 @@ void main()
 	float f = clamp(u_fill - idx, 0.0, 1.0);
 	if (f < 0.03) f = 0.0; else if (f > 0.97) f = 1.0;
 
-	vec3 col = vec3(0.094, 0.11, 0.173);              // the glass
+	vec3 col = vec3(0.79, 0.71, 0.54) * (0.9 + 0.1 * smoothstep(-10.0, -1.0, sd)); // the window: darker parchment
 	float edgeLine = 0.0;
 	if (f > 0.0) {
-		float amp = (f < 1.0) ? (1.5 + min(5.0, abs(u_slosh) * 6.0)) * 4.0 * f * (1.0 - f) : 0.0; // the edge only waves while it moves
-		float xe = (cx - u_w * 0.5) + f * u_w + amp * sin(x.y * 0.3 + u_time * 7.0) + u_slosh * loc.y * 0.6;
+		float xe = (cx - u_w * 0.5) + f * u_w;         // a straight edge: no side to side wobble (Jared, 2026-12-03)
 		float filled = (f >= 1.0) ? 1.0 : smoothstep(1.5, -1.5, x.x - xe);
 		// A. warped ink: folds of noise, lit from the top left
 		vec2 p = x / 70.0;
-		p.x += u_slosh * 0.35 * sin(u_time * 3.1 + x.y * 0.05);
 		float t = u_time;
 		vec2 q = vec2(fbm(p * 2.0 + t * 0.08), fbm(p * 2.0 + vec2(5.2, 1.3) - t * 0.10));
 		vec2 r = vec2(fbm(p * 2.0 + 3.0 * q + vec2(1.7, 9.2) + t * 0.13), fbm(p * 2.0 + 3.0 * q + vec2(8.3, 2.8) - t * 0.11));
@@ -84,14 +82,14 @@ void main()
 		vec3 dark = vec3(0.15, 0.17, 0.40);
 		vec3 light = dark * 1.5;                       // only about 50% between the darkest and lightest
 		vec3 ink = mix(dark, light, s);
-		if (idx < u_amount && idx >= u_amount - u_preview) ink = mix(ink, vec3(1.0), 0.65 * u_blink);   // what a hovered action would spend
+		if (idx < u_amount && idx >= u_amount - u_preview) ink = mix(ink, vec3(0.93, 0.88, 0.74), 0.7 * u_blink);   // what a hovered action would spend
 		ink *= 0.8 + 0.2 * smoothstep(-12.0, -1.0, sd); // sits in its window
 		col = mix(col, ink, filled);
 		if (f < 1.0) edgeLine = smoothstep(2.5, 0.0, abs(x.x - xe)) * 0.5;
 	}
-	col += vec3(0.45, 0.47, 0.6) * edgeLine * smoothstep(0.5, -0.5, sd);
+	col += vec3(0.2, 0.22, 0.4) * edgeLine * smoothstep(0.5, -0.5, sd);
 	float inside = smoothstep(0.8, -0.8, sd);
-	col = mix(vec3(0.0), col, inside);                 // black round the window
+	col = mix(vec3(0.165, 0.114, 0.07), col, inside); // dark ink-brown round the window
 	float ring = smoothstep(2.2, 0.0, abs(sd + 1.2));
 	col = mix(col, u_ring, ring * ((f >= 1.0) ? 0.9 : 0.5));
 	gl_FragColor = vec4(col, smoothstep(1.0, -0.5, outer));

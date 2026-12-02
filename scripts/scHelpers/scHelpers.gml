@@ -1041,7 +1041,7 @@ function pip_token_parse(_w) {
 /// @desc How wide a face token is in the current font, at scale 1: the face (a little over a line high, 25% bigger than
 ///       first drawn) and a gap after it (Jared, 2026-12-02).
 function pip_word_width() {
-	return string_height("M") * 1.45;
+	return string_height("M") * 1.12;
 }
 
 /// @func pip_code_tip(_code, _n)

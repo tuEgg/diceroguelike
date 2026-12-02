@@ -3816,14 +3816,14 @@ function draw_ink_tray() {
 	var _b = combat_ink_bar_rect();
 	var _x1 = _b.px1, _x2 = _b.px2, _y1 = _b.py1, _y2 = _b.py2, _R = 44;
 	draw_set_alpha(0.96);
-	draw_set_color(make_color_rgb(18, 22, 34));
+	draw_set_color(global.ui_col.paper); // parchment, so the ink stands out (Jared, 2026-12-03)
 	draw_rectangle(_x1, _y1 + _R, _x2, _y2, false);
 	draw_rectangle(_x1 + _R, _y1, _x2 - _R, _y1 + _R, false);
 	draw_circle(_x1 + _R, _y1 + _R, _R, false);
 	draw_circle(_x2 - _R, _y1 + _R, _R, false);
 	// the rim: the sides, the top and the two arcs
-	draw_set_alpha(0.6);
-	draw_set_color(make_color_rgb(70, 76, 100));
+	draw_set_alpha(0.8);
+	draw_set_color(global.ui_col.ink_soft);
 	draw_line_width(_x1, _y1 + _R, _x1, _y2, 2);
 	draw_line_width(_x2, _y1 + _R, _x2, _y2, 2);
 	draw_line_width(_x1 + _R, _y1, _x2 - _R, _y1, 2);
@@ -3871,7 +3871,7 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_amount"), _amount);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_preview"), _preview);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_blink"), _blink);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_ring"), colour_get_red(global.text_intel) / 255, colour_get_green(global.text_intel) / 255, colour_get_blue(global.text_intel) / 255);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_ring"), colour_get_red(global.ui_col.ink) / 255, colour_get_green(global.ui_col.ink) / 255, colour_get_blue(global.ui_col.ink) / 255); // the ring: ink brown
 	draw_set_alpha(1);
 	draw_set_color(c_white);
 	draw_rectangle(_b.left - 8, _b.cy - _b.h / 2 - 8, _b.right + 8, _b.cy + _b.h / 2 + 8, false);

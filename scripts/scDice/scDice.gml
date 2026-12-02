@@ -996,7 +996,7 @@ function generate_dice_bag() {
 	
 	global.die_warrior = make_die_struct(
 	    1, 4, "ATK", "ATK", "", "Warrior die",
-	    "Rolls of {min} become {max}.",
+	    "Rolls of {pip:min} become {pip:max}.",
 		"common",
 		30,
 	    [
