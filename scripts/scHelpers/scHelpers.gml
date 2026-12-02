@@ -3544,9 +3544,10 @@ function draw_inkwell(_x, _y, _scale, _fill, _blotted) {
 	// the quill behind the pot, leaning right, while there's ink to write with
 	if (_fill > 0) draw_quill(_x + 2 * _s, _y - 2 * _s, 44 * _s, 62);
 	// the pot: outline, glass, then the ink, then a shine
+	// the outline is about 2.5x as thick as it was (3 to 8 units, Jared 2026-12-03)
 	draw_set_color(c_black);
-	draw_roundrect_ext(_x - 25 * _s, _y - 8 * _s, _x + 25 * _s, _y + 24 * _s, 14 * _s, 14 * _s, false);
-	draw_roundrect_ext(_x - 12 * _s, _y - 20 * _s, _x + 12 * _s, _y - 4 * _s, 5 * _s, 5 * _s, false);
+	draw_roundrect_ext(_x - 30 * _s, _y - 13 * _s, _x + 30 * _s, _y + 29 * _s, 18 * _s, 18 * _s, false);
+	draw_roundrect_ext(_x - 17 * _s, _y - 25 * _s, _x + 17 * _s, _y - 1 * _s, 8 * _s, 8 * _s, false);
 	draw_set_color(_glass);
 	draw_roundrect_ext(_x - 22 * _s, _y - 5 * _s, _x + 22 * _s, _y + 21 * _s, 12 * _s, 12 * _s, false);
 	draw_set_color(_rim);

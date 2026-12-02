@@ -25,6 +25,7 @@ function define_keepsakes() {
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (oCombat.turn_count == 1) {
+					if (oCombat.player_intel < 6) sfx_play(soInk2, AUDIO_GROUP.SFX, 0.05, 0.8); // the ink arriving (Jared, 2026-12-03)
 					oCombat.player_intel = max(oCombat.player_intel, 6); // never lowers insight you already had
 					trigger_keepsake_visual();
 				}
@@ -898,6 +899,7 @@ function define_keepsakes() {
 	    trigger: function(event, data) {
 	        if (event == "on_turn_start") {
 	            if (oCombat.turn_count <= 2) {
+					if (oCombat.player_intel < 12) sfx_play(soInk2, AUDIO_GROUP.SFX, 0.05, 0.8);
 					oCombat.player_intel = max(oCombat.player_intel, 12);
 					trigger_keepsake_visual();
 				}

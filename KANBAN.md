@@ -36,6 +36,7 @@
 | 62: v0.4 enemy pass: new mechanics, Act 1 Bosun, Act 2 and Act 3 casts, Pirate King, Mist/Tide/Bargain, boss preview, debug tools | F342-F350 | `dev` | **Not yet play-tested; nothing has been compiled.** Conch shell reworked (one layer), the Bosun and Brawler, 8 new Act 2 enemies and retrofits, 18 Act 3 regulars, 3 Act 3 elites and a three-bar Pirate King. Chapter 3 is Act 3 only. Use F1 > Fight and F1 > Chapter to test everything. |
 | 77: Ink view quill and outlines, boss page higher, roomier intent tags, courses while drafting (2026-12-03) | F404-F407 | `dev` | **Not yet compiled or play-tested.** |
 | 76: The inkwell (2026-12-03) | F403 | `dev` | **Not yet compiled or play-tested.** The ink tray and pips are gone: the inkwell is back just before the queue, bigger, in clear glass with the liquid ink and "6/12" under it; the bags are smaller, bottom left. |
+| 77: Ink pot outline, ink sounds, smaller block shield (2026-12-03) | F406-F409, T06 | `dev` | **Not yet compiled or play-tested.** |
 | 76: Health bar lengths, hit wording, bolder buff icons (2026-12-03) | F403-F405 | `dev` | **Not yet compiled or play-tested; GameMaker needs reopening (sDebuffIcon re-exported).** |
 | 75: Quartermaster hover, tutorial page box, small health bars (2026-12-03) | F400-F402 | `dev` | **Not yet compiled or play-tested.** |
 | 74: Die tip rework, hotkeys into the new slot, flat buttons (2026-12-03) | F395-F398 | `dev` | **Not yet compiled or play-tested.** |
@@ -86,6 +87,13 @@
 - F403 Clicking the inkwell opens the ink view (as before); in the view there is no blue glow and the quill is gone from the pot (it is your cursor). Hover a reroll or reveal: the ink it would spend flickers at the top of the ink. Clicking the inkwell again closes the view. The start-of-turn pulse still swells and glows it outside the view.
 - F403 The draw bag is smaller (85%), bottom left; the discard bag smaller (60%), below and right of it. Both still open their lists, dealt dice come out of the draw bag, spent dice fly to the discard bag, and dragging a die over the discard bag still lights it. Outside fights the bag is where it was.
 - F403 Hovering the inkwell shows one tip, "Use your ink", with no mouse "Use" hint and no second Ink box under it. Check the pot and quill clear the first slot and your sword as you build slots (you step left as the queue grows), that three enemies and their intent tags fit right of the queue with 4 and 5 places showing, and that the tutorial's ink step points at it. The shader is the same asset (shInkLiquid) rewritten, so no reopening is needed; a white or black box where the pot should be means it failed to compile (send me the message).
+
+**Batch 76 follow-up: batch 77 test list (2026-12-03)**
+- F406 The inkwell's outline is about 2.5x thicker (the pot and its neck): check it in the fight, the ink view and anywhere the pot is drawn.
+- F407 Spending ink plays an ink sound (soInk1 or soInk2) as well as the paper rustle. Say if you'd rather drop the rustle.
+- F408 The Looking Glass (6 ink) and its 12-ink replacement play soInk2 as the ink arrives at the start of combat (only when it actually adds ink).
+- F409 The block shield by the health bars is 10% smaller (yours and the enemies').
+- T06 (later) Keepsakes, cores, potions and tools have a contact shadow and a shadow crescent baked into their sprites (tools/art/kit.js: the shadow under each object at y = 222, and the crescent on shapes). Jared wants it removed so the game can draw its own shadows or none: change `Kit` to skip the ground shadow (and re-run tools/art/build.js and the exports for each set with GameMaker closed). The white glyphs (buff icons, intents, keywords) have none.
 
 **Batch 76 test list (2026-12-03)**
 - F403 Enemy health bars: under 10 health 20% shorter, other normal enemies 10% shorter, elites and bosses full length (replaces the 30% from batch 75).

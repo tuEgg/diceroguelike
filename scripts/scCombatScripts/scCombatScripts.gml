@@ -3110,6 +3110,7 @@ function combat_insight_spend(_cost) {
 		_num.x += 20;
 		_num.y -= 20;
 		sfx_play(choose(soPaper1, soPaper2, soPaper3, soPaper4), AUDIO_GROUP.SFX, 0.05, 1); // ink spent: a rustle of paper
+		sfx_play(choose(soInk1, soInk2), AUDIO_GROUP.SFX, 0.05, 0.8); // and the ink itself (Jared, 2026-12-03)
 		return true;
 	}
 	return false;

@@ -939,8 +939,8 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 		var block_radius = 30;
 		draw_set_color(c_blue);
 		// one solid shield drawn in code (the sprite has a second outline inside)
-		ui_glyph("BLK", block_x, block_y, 68 * bar_scale * 1.25, c_black, enemy.alpha);
-		ui_glyph("BLK", block_x, block_y, 62 * bar_scale * 1.25, global.color_block, enemy.alpha);
+		ui_glyph("BLK", block_x, block_y, 68 * bar_scale * 1.25 * 0.9, c_black, enemy.alpha);
+		ui_glyph("BLK", block_x, block_y, 62 * bar_scale * 1.25 * 0.9, global.color_block, enemy.alpha);
 		draw_set_color(c_white);
 		draw_set_alpha(enemy.alpha);
 		draw_set_halign(fa_center);
@@ -1017,8 +1017,8 @@ if (player_block_amount > 0) {
 	var block_y = p_bar_y + 10; // on the bar's right end
 	var block_radius = 30;
 	draw_set_color(c_blue);
-	ui_glyph("BLK", block_x, block_y, 68, c_black);
-	ui_glyph("BLK", block_x, block_y, 62, global.color_block);
+	ui_glyph("BLK", block_x, block_y, 68 * 0.9, c_black);
+	ui_glyph("BLK", block_x, block_y, 62 * 0.9, global.color_block);
 	draw_set_color(c_white);
 	draw_set_alpha(1.0);
 	draw_set_halign(fa_center);
