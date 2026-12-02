@@ -545,10 +545,17 @@ function intent_hits_text(_enemy) {
 }
 
 /// @func intent_spoken(_t)
-/// @desc A hit list for a sentence: "6x4,3" reads "6 x4, 3".
+/// @desc A hit list for a sentence (Jared, 2026-12-03): "11,3" reads "11, then 3", "6x3,4" reads "6 three times, then 4".
 function intent_spoken(_t) {
 	if (!intent_text_is_hits(_t)) return _t;
-	return string_replace_all(string_replace_all(_t, ",", ", "), "x", " x");
+	var _words = ["", "", "twice", "three times", "four times", "five times", "six times"];
+	var _parts = string_split(_t, ","), _out = "";
+	for (var p = 0; p < array_length(_parts); p++) {
+		var _xs = string_split(_parts[p], "x");
+		var _n = (array_length(_xs) > 1) ? real(_xs[1]) : 1;
+		_out += ((p > 0) ? ", then " : "") + _xs[0] + ((_n > 1) ? " " + ((_n < array_length(_words)) ? _words[_n] : string(_n) + " times") : "");
+	}
+	return _out;
 }
 
 /// @func intent_text_is_hits(_t)

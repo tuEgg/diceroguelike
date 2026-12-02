@@ -611,7 +611,9 @@ function buff_icon_draw(_x, _y, _inst, _list, _is_player, _sc = 1) {
 		draw_set_halign(fa_center);
 	}
 	if (mouse_hovering(_x, _y, _w, _h, false)) {
+		global.tooltip_plain = true; // no second box explaining Might, Balance... on the icon's own tip
 		queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _inst.template.name, buff_tooltip_text(_inst, _list), undefined, 0, undefined);
+		global.tooltip_plain = false;
 	}
 	return _w;
 }

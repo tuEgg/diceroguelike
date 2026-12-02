@@ -23,12 +23,16 @@ const ORDER = {
 		'keyword_loose', 'keyword_sticky', 'keyword_might', 'keyword_balance', 'keyword_overboard'],
 };
 
+const onlyArg = process.argv.find(a => a.startsWith('--only='));
+const only = onlyArg ? onlyArg.slice(7) : null; // --only=sDebuffIcon renders just that sprite
 for (const [name, list] of Object.entries(ORDER)) {
+	if (only && name !== only) continue;
 	const yy = fs.readFileSync(path.join(spriteDir(name), name + '.yy'), 'utf8');
 	const g = (key) => +yy.match(new RegExp('"' + key + '":(-?[0-9.]+)'))[1];
 	const w = g('width'), h = g('height'), ox = g('xorigin'), oy = g('yorigin');
 	const frames = list.map(n => {
 		const k = new Kit(false);
+		k.boost = (name === 'sDebuffIcon') ? 1.4 : 1; // thicker lines on the buff and debuff icons (Jared, 2026-12-03)
 		sets[n](k);
 		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 256 256">${k.inner()}</svg>`;
 		return new Resvg(svg).render().asPng();

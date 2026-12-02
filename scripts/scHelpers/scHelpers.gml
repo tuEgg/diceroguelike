@@ -541,7 +541,8 @@ function queue_tooltip(_x, _y, _name, _desc, _icon = undefined, _index = 0, _dic
         var _h_desc = string_height_ext(_desc, -1, 300);
         var current_ky = _h_name + _h_desc + 65; // 30 is base padding/gap
 
-        var key_array = variable_struct_get_names(global.keywords);
+        var _plain = variable_global_exists("tooltip_plain") && global.tooltip_plain; // a buff icon's tip: no boxes explaining the words in it (Jared, 2026-12-03)
+        var key_array = _plain ? [] : variable_struct_get_names(global.keywords);
 
         for (var k = 0; k < array_length(key_array); k++) {
             var key = key_array[k];
@@ -571,7 +572,7 @@ function queue_tooltip(_x, _y, _name, _desc, _icon = undefined, _index = 0, _dic
             }
         }
         // and every buff or debuff it names (Might, Bind, Mock...), on any tooltip: rewards, shop, treasure (2026-11-24)
-        if (is_string(_desc)) {
+        if (is_string(_desc) && !_plain) {
             var _terms = glossary_terms(_desc);
             for (var t = 0; t < array_length(_terms); t++) {
                 if (_terms[t].key != "" || _terms[t].name == _name) continue; // keywords are above; not the tip's own subject

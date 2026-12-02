@@ -885,7 +885,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 
 	var bar_scale = enemy.bar_scale;
 	
-	var e_bar_w = sprite_get_width(sHealthBar) * bar_scale * ((enemy.max_hp < 10) ? 0.7 : 1); // a single-digit health bar is 30% shorter (by its most, so it doesn't change as it drops)
+	var e_bar_w = sprite_get_width(sHealthBar) * bar_scale * (enemy_data.elite ? 1 : ((enemy.max_hp < 10) ? 0.8 : 0.9)); // shorter bars for normal enemies: 20% under 10 health, 10% otherwise; elites and bosses full (by its most, so it doesn't change as it drops)
 	var e_bar_h = sprite_get_height(sHealthBar) * bar_scale;
 	var e_bar_x = enemy.pos_x - e_bar_w/2; // mirror enemy bar
 	var e_bar_y = enemy.pos_y + 80;
@@ -957,7 +957,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 
 	for (var d = 0; d < ds_list_size(enemy.debuffs); d++) {
 		// the icon, its number (amount or turns left) and its tooltip: buff_icon_draw (scDebuffs, docs/design/buffs-plan.md)
-		var _bw = buff_icon_draw(e_bar_x + d_x, d_y, enemy.debuffs[| d], enemy.debuffs, false, 0.62);
+		var _bw = buff_icon_draw(e_bar_x + d_x, d_y, enemy.debuffs[| d], enemy.debuffs, false, 0.71);
 		d_x += _bw + d_padding;
 	}
 
@@ -1007,7 +1007,7 @@ var d_y = p_bar_y + p_bar_h - 6; // small and tucked under the bar, as the enemi
 var d_padding = 4;
 
 for (var d = 0; d < ds_list_size(global.player_debuffs); d++) {
-	var _bw = buff_icon_draw(p_bar_x + d_x, d_y, global.player_debuffs[| d], global.player_debuffs, true, 0.62);
+	var _bw = buff_icon_draw(p_bar_x + d_x, d_y, global.player_debuffs[| d], global.player_debuffs, true, 0.71);
 	d_x += _bw + d_padding;
 }
 

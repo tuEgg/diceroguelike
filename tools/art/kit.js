@@ -23,7 +23,7 @@ const light = c => mix(c, P.paper_hi, 0.55); // the one highlight tone
 
 let uid = 0;
 class Kit {
-	constructor(sil = false) { this.sil = sil; this.parts = []; this.h = 256; this.stack = []; this.maskId = null; }
+	constructor(sil = false) { this.sil = sil; this.parts = []; this.h = 256; this.stack = []; this.maskId = null; this.boost = 1; } // boost: thicker outlines and marks (the buff icons, 2026-12-03)
 	// a tall canvas (256 wide, h high) for big pieces such as the workbench tools: call first in the icon
 	tall(h = 512) { this.h = h; return this; }
 	// the places earlier shapes' ink sits, in draw order, so a mark never paints over an outline (details sit under strokes)
@@ -40,7 +40,7 @@ class Kit {
 	el(tag, attrs, fill, o = {}) {
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
 		const evenodd = o.evenodd ? ' fill-rule="evenodd"' : '';
-		if (this.sil) { this.parts.push(`<${tag} ${attrs}${tr}${evenodd} fill="#000" stroke="#000" stroke-width="${OUTLINE}" stroke-linejoin="round"/>`); return this; }
+		if (this.sil) { this.parts.push(`<${tag} ${attrs}${tr}${evenodd} fill="#000" stroke="#000" stroke-width="${OUTLINE * this.boost}" stroke-linejoin="round"/>`); return this; }
 		const id = 'm' + (uid++);
 		const shape = (f, extra = '') => `<${tag} ${attrs}${evenodd} fill="${f}" ${extra}/>`;
 		let s = `<g${tr}>`;
@@ -49,10 +49,10 @@ class Kit {
 		}
 		s += shape(fill);
 		if (o.shade !== false) s += `<g mask="url(#${id})">${shape(shade(fill))}</g>`;
-		s += `<${tag} ${attrs}${evenodd} fill="none" stroke="${P.ink}" stroke-width="${OUTLINE}" stroke-linejoin="round" stroke-linecap="round"/>`;
+		s += `<${tag} ${attrs}${evenodd} fill="none" stroke="${P.ink}" stroke-width="${OUTLINE * this.boost}" stroke-linejoin="round" stroke-linecap="round"/>`;
 		s += '</g>';
 		this.parts.push(s);
-		this.stack.push(`<g${tr}><${tag} ${attrs}${evenodd} fill="white"/><${tag} ${attrs}${evenodd} fill="none" stroke="black" stroke-width="${OUTLINE}" stroke-linejoin="round"/></g>`);
+		this.stack.push(`<g${tr}><${tag} ${attrs}${evenodd} fill="white"/><${tag} ${attrs}${evenodd} fill="none" stroke="black" stroke-width="${OUTLINE * this.boost}" stroke-linejoin="round"/></g>`);
 		this.maskId = null;
 		return this;
 	}
@@ -64,9 +64,9 @@ class Kit {
 	// a thick stroke with an ink outline (cords, magnet arms, handles); no shadow
 	line(d, color, w = 24, o = {}) {
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
-		if (this.sil) { this.parts.push(`<path d="${d}"${tr} fill="none" stroke="#000" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/>`); return this; }
-		this.parts.push(`<g${tr}><path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
-		this.stack.push(`<g${tr}><path d="${d}" fill="none" stroke="black" stroke-width="${w + 2 * OUTLINE}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="white" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+		if (this.sil) { this.parts.push(`<path d="${d}"${tr} fill="none" stroke="#000" stroke-width="${w + 2 * OUTLINE * this.boost}" stroke-linecap="round" stroke-linejoin="round"/>`); return this; }
+		this.parts.push(`<g${tr}><path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w + 2 * OUTLINE * this.boost}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+		this.stack.push(`<g${tr}><path d="${d}" fill="none" stroke="black" stroke-width="${w + 2 * OUTLINE * this.boost}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="white" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
 		this.maskId = null;
 		return this;
 	}
@@ -75,7 +75,7 @@ class Kit {
 		if (this.sil) return this;
 		const tr = o.transform ? ` transform="${o.transform}"` : '';
 		const mk = this.markMask();
-		const p = `<path d="${d}"${tr} fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+		const p = `<path d="${d}"${tr} fill="none" stroke="${color}" stroke-width="${w * this.boost}" stroke-linecap="round" stroke-linejoin="round"/>`;
 		this.parts.push(mk ? `<g mask="url(#${mk})">${p}</g>` : p);
 		return this;
 	}

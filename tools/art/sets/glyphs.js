@@ -20,8 +20,8 @@ const rr = (x, y, w, h, r) => `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x
 function blob(k, shapes, transform) {
 	const tr = transform ? ` transform="${transform}"` : '';
 	const draw = (extra) => shapes.map(([t, a]) => `<${t} ${a} ${extra}/>`).join('');
-	k.raw(`<g${tr}>${draw(`fill="${INK}" stroke="${INK}" stroke-width="22" stroke-linejoin="round"`)}${draw(`fill="${W}"`)}</g>`);
-	k.stack.push(`<g${tr}>${draw('fill="white" stroke="black" stroke-width="11" stroke-linejoin="round"')}</g>`);
+	k.raw(`<g${tr}>${draw(`fill="${INK}" stroke="${INK}" stroke-width="${22 * (k.boost || 1)}" stroke-linejoin="round"`)}${draw(`fill="${W}"`)}</g>`);
+	k.stack.push(`<g${tr}>${draw(`fill="white" stroke="black" stroke-width="${11 * (k.boost || 1)}" stroke-linejoin="round"`)}</g>`);
 	k.maskId = null;
 }
 const C = (x, y, r) => ['circle', `cx="${x}" cy="${y}" r="${r}"`];
@@ -114,7 +114,7 @@ module.exports = {
 	},
 	buff_might(k) { // a fist, and the rise
 		fist(k, 'translate(-12 12) scale(0.92)');
-		poly(k, [[200, 22], [238, 70], [214, 70], [214, 134], [186, 134], [186, 70], [162, 70]]);
+		poly(k, [[174, 22], [212, 70], [188, 70], [188, 134], [160, 134], [160, 70], [136, 70]]); // the rise, pushed left (Jared, 2026-12-03)
 	},
 	buff_balance(k) { scales_glyph(k); },
 	debuff_rot(k) { // a skull, cracked
