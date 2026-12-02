@@ -574,7 +574,15 @@ for (var i = 0; i < aq_list_size; i++) {
 var _living_enemies = 0;
 for (var e = 0; e < ds_list_size(room_enemies); e++) if (!room_enemies[| e].dead) _living_enemies++;
 
-for (var e = 0; e < ds_list_size(room_enemies); e++) {
+// drawn left to right, so the ones further right are in front (Jared, 2026-12-02): their intent tags overlap the left ones
+var _draw_order = [];
+for (var _o = 0; _o < ds_list_size(room_enemies); _o++) {
+	var _at = array_length(_draw_order);
+	while (_at > 0 && room_enemies[| _draw_order[_at - 1]].pos_x > room_enemies[| _o].pos_x) _at--;
+	array_insert(_draw_order, _at, _o);
+}
+for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
+	var e = _draw_order[_oi];
 	var enemy_data = room_enemies[| e].data;
 	var enemy = room_enemies[| e];
 
@@ -672,7 +680,7 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 		var _is = enemy.intent.scale;
 		var _icon_w = sprite_get_width(sIntentIcons) * _is;
 		var _gap = (text != "") ? 12 * _is : 0;
-		var text_w = _icon_w + _gap + string_width(text) * _is;
+		var text_w = _icon_w + _gap + intent_text_width(text) * _is;
 		var tag_w = text_w + 28 * _is, tag_h = 92 * _is; // even padding: about 10 px a side, 8 above and below the icon
 		
 		var sprite = sIntentIcons;
@@ -736,7 +744,7 @@ for (var e = 0; e < ds_list_size(room_enemies); e++) {
 			
 		}
 		
-		draw_outline_text(text, global.ui_col.paper_hi, global.ui_col.ink, 1, text_x, yy, enemy.intent.scale, enemy.intent.alpha); // ink on the tag
+		draw_intent_text(text, text_x, yy, enemy.intent.scale, global.ui_col.ink, global.ui_col.paper_hi, 1, enemy.intent.alpha); // ink on the tag
 
 		// Tide preview (data.show_next): the moves that follow this one, faded on a small tag at its right (enemy_next_moves)
 		var _next_moves = reveal_intent_all ? enemy_next_moves(enemy) : [];

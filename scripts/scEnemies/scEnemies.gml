@@ -460,9 +460,9 @@ function intent_hover_text(_enemy, _intel_level) {
 		if (_type == "MIMIC") _type = oCombat.player_last_action_type;
 		var _line = "";
 		switch (_type) {
-			case "ATK": _line = "Attacks you for " + _number; break;
-			case "BLK": _line = "Blocks " + _number; break;
-			case "HEAL": _line = "Heals " + _number; break;
+			case "ATK": _line = "Attacks you for " + intent_spoken(_number); break;
+			case "BLK": _line = "Blocks " + intent_spoken(_number); break;
+			case "HEAL": _line = "Heals " + intent_spoken(_number); break;
 			case "INTEL": _line = "Gains ink"; break;
 			case "DRAIN": _line = "Drains " + string(_move.dice_value) + " of your ink"; break;
 			case "SUMMON": _line = "Summons " + ((variable_struct_exists(_move, "summon") && is_string(_move.summon)) ? _move.summon : "help"); break;
@@ -526,13 +526,78 @@ function intent_hits_text(_enemy) {
 	var _move = _enemy.intent.move;
 	var _type = string_split(_move.action_type, "/")[0];
 	if (_type == "MIMIC") _type = oCombat.player_last_action_type;
-	var _text = "";
+	// each hit's value, equal ones in a row grouped: "6x4,3" is four 6s then a 3 (drawn by draw_intent_text, F388)
+	var _vals = [];
 	for (var i = 0; i < array_length(_enemy.intent.rolls); i++) {
 		var _ctx = { _d_amount: _enemy.intent.rolls[i], action_type: _type, owner: _enemy, target: _enemy };
 		trigger_debuff_list(_enemy.debuffs, "on_roll_die", _ctx);
-		_text += ((i > 0) ? " + " : "") + string(_ctx._d_amount + ((i == 0) ? _move.bonus_amount : 0));
+		array_push(_vals, _ctx._d_amount + ((i == 0) ? _move.bonus_amount : 0));
 	}
-	return (_text == "") ? string(intent_exact_value(_enemy)) : _text;
+	if (array_length(_vals) == 0) return string(intent_exact_value(_enemy));
+	var _text = "", _i = 0;
+	while (_i < array_length(_vals)) {
+		var _run = 1;
+		while (_i + _run < array_length(_vals) && _vals[_i + _run] == _vals[_i]) _run++;
+		_text += ((_text == "") ? "" : ",") + string(_vals[_i]) + ((_run > 1) ? "x" + string(_run) : "");
+		_i += _run;
+	}
+	return _text;
+}
+
+/// @func intent_spoken(_t)
+/// @desc A hit list for a sentence: "6x4,3" reads "6 x4, 3".
+function intent_spoken(_t) {
+	if (!intent_text_is_hits(_t)) return _t;
+	return string_replace_all(string_replace_all(_t, ",", ", "), "x", " x");
+}
+
+/// @func intent_text_is_hits(_t)
+/// @desc Whether a number text is a hit list ("1,1", "6x4,3"): only digits, "x" and ",", with at least one of the last two.
+function intent_text_is_hits(_t) {
+	if (!is_string(_t) || _t == "") return false;
+	var _has = false;
+	for (var i = 1; i <= string_length(_t); i++) {
+		var _c = string_char_at(_t, i);
+		if (_c == "x" || _c == ",") _has = true;
+		else if (string_digits(_c) == "") return false;
+	}
+	return _has;
+}
+
+/// @func intent_text_width(_t)
+/// @desc How wide an intent's number draws in the current font at scale 1 (a hit list is laid out by draw_intent_text).
+function intent_text_width(_t) {
+	if (!intent_text_is_hits(_t)) return string_width(_t);
+	var _w = 0, _parts = string_split(_t, ",");
+	for (var p = 0; p < array_length(_parts); p++) {
+		var _xs = string_split(_parts[p], "x");
+		_w += string_width(_xs[0]);
+		if (array_length(_xs) > 1) _w += string_width("x" + _xs[1]) * 0.62 + 2;
+		if (p < array_length(_parts) - 1) _w += string_width(",") + 5;
+	}
+	return _w;
+}
+
+/// @func draw_intent_text(_t, _x, _y, _scale, _col, _outline_col, _outline_w, _alpha)
+/// @desc Draws an intent's number at _x (left aligned, the caller's valign). A hit list is drawn like Slay the Spire's: the
+///       values close together after a comma, a repeat as a smaller "x4" ("6x4, 3"). Anything else is drawn as text.
+function draw_intent_text(_t, _x, _y, _scale, _col, _outline_col, _outline_w, _alpha) {
+	if (!intent_text_is_hits(_t)) { draw_outline_text(_t, _outline_col, _col, _outline_w, _x, _y, _scale, _alpha); return; }
+	var _cx = _x, _parts = string_split(_t, ",");
+	for (var p = 0; p < array_length(_parts); p++) {
+		var _xs = string_split(_parts[p], "x");
+		draw_outline_text(_xs[0], _outline_col, _col, _outline_w, _cx, _y, _scale, _alpha);
+		_cx += string_width(_xs[0]) * _scale;
+		if (array_length(_xs) > 1) {
+			var _ks = _scale * 0.62;
+			draw_outline_text("x" + _xs[1], _outline_col, _col, _outline_w, _cx + 2 * _scale, _y + string_height("M") * _scale * 0.12, _ks, _alpha);
+			_cx += (string_width("x" + _xs[1]) * 0.62 + 2) * _scale;
+		}
+		if (p < array_length(_parts) - 1) {
+			draw_outline_text(",", _outline_col, _col, _outline_w, _cx, _y, _scale, _alpha);
+			_cx += (string_width(",") + 5) * _scale;
+		}
+	}
 }
 
 

@@ -1195,7 +1195,9 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
 	if (has_core) {
 		var _dist_bottom = yy + _height - padding * 0.7;
 		draw_sprite_ext(sCores, get_core_index(_dice), content_x + 16, _dist_bottom - 28, 0.56, 0.56, 0, c_white, 1); // (the core sprite is 81 px wide now)
+		global.dist_alt_force = true; // in a die's tooltip Alt always shows the chances
 		draw_dice_distribution(_dice, content_x + 44, _dist_bottom, false, 1);
+		global.dist_alt_force = false;
 	}
 
 	return { w: _width, h: _height };

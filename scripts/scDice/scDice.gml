@@ -1840,6 +1840,19 @@ function draw_dice_keywords(_die_struct, _x, _y, _scale, _alpha = 1.0, _where = 
     return _drawn;
 }
 
+/// @func dist_percent_active(_x1, _y1, _x2, _y2)
+/// @desc Whether a distribution graphic over this area shows chances instead of faces: Alt is held and the mouse is over what
+///       the graphic belongs to (the thing mouse_hovering last found, a card, a die) or it is inside a die's tooltip.
+function dist_percent_active(_x1, _y1, _x2, _y2) {
+	if (!keyboard_check(vk_alt)) return false;
+	if (variable_global_exists("dist_alt_force") && global.dist_alt_force) return true;
+	if (!variable_global_exists("hover_rect") || !is_struct(global.hover_rect)) return false;
+	var _hr = global.hover_rect;
+	if (variable_global_exists("tooltip_frame") && _hr.frame != global.tooltip_frame) return false;
+	var _cx = (_x1 + _x2) / 2, _cy = (_y1 + _y2) / 2;
+	return _cx >= _hr.x1 && _cx <= _hr.x2 && _cy >= _hr.y1 && _cy <= _hr.y2;
+}
+
 /// @func draw_dice_distribution(_die, _x, _y, [_centered], [_scale], [_paper], [_fit_w])
 /// @desc How likely each face of a die is (its core): a bar per face rising from one baseline, the tallest face full
 ///       height, its number under the line, all on a dark plate so it reads over anything. A face it can't roll is a
@@ -1872,6 +1885,10 @@ function draw_dice_distribution(_die, _x, _y, _centered = false, _scale = 1, _pa
 	var _x0 = _centered ? _x - _w / 2 : _x;
 	var _base = _y - _pad - _num_h; // the line the bars stand on
 	var _bar_col = _paper ? global.ui_col.ink_soft : make_color_rgb(242, 210, 74);
+	// holding Alt over the die swaps each face's number for its chance (Jared, 2026-12-02)
+	var _sum = 0;
+	for (var i = 0; i < _n; i++) _sum += _dist[i];
+	var _pct = (_sum > 0) && dist_percent_active(_x0, _base - _bh, _x0 + _w, _y);
 
 	// on paper, _plate lays a small paper chip under it (the workbench: dice stand on wood, not on a card)
 	if (_paper && _plate) ui_paper(_x0 - 10, _base - _bh - 10, _x0 + _w + 10, _y + 6, round(_x * 0.37) + 11, global.ui_col.paper, draw_get_alpha());
@@ -1892,7 +1909,13 @@ function draw_dice_distribution(_die, _x, _y, _centered = false, _scale = 1, _pa
 		draw_set_color((_dist[i] > 0) ? _bar_col : (_paper ? global.ui_col.paper_shade : make_color_rgb(90, 90, 100)));
 		draw_rectangle(_bx, _base - _h, _bx + _bw - 1, _base, false);
 		draw_set_color(_paper ? ((_dist[i] > 0) ? global.ui_col.ink : global.ui_col.paper_shade) : ((_dist[i] > 0) ? c_white : make_color_rgb(110, 110, 120)));
-		draw_text(_bx + _bw / 2, _base + _num_h * (_paper ? 0.58 : 0.5) + 1, string(i + _min_roll));
+		if (_pct) {
+			var _label = string(round(100 * _dist[i] / _sum)) + "%";
+			var _ts = min(1, (_bw + _gap) / max(1, string_width(_label))); // narrow bars: the text shrinks to fit
+			draw_text_transformed(_bx + _bw / 2, _base + _num_h * (_paper ? 0.58 : 0.5) + 1, _label, _ts, _ts, 0);
+		} else {
+			draw_text(_bx + _bw / 2, _base + _num_h * (_paper ? 0.58 : 0.5) + 1, string(i + _min_roll));
+		}
 	}
 	// the baseline
 	draw_set_color(_paper ? global.ui_col.ink : make_color_rgb(150, 150, 160));

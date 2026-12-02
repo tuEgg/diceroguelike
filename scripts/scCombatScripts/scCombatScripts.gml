@@ -4164,7 +4164,7 @@ function combat_timeline_draw(_ink = false) {
 				// you can afford stays in colour (Jared, 2026-11-22). It still says what it is
 				draw_set_font(font_tip());
 				var _num0 = intent_has_numbers(_en.intent.move) ? intent_number_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) : "";
-				var _w0 = 62 + 24 * (min(2, array_length(string_split(_en.intent.move.action_type, "/"))) - 1) + ((_num0 != "") ? string_width(_num0) + 8 : 0);
+				var _w0 = 62 + 24 * (min(2, array_length(string_split(_en.intent.move.action_type, "/"))) - 1) + ((_num0 != "") ? intent_text_width(_num0) + 8 : 0);
 				if (ink_drag_enemy == undefined && mouse_hovering(_gx, _my, _w0, 34, true, noone, noone, true, _layer)) {
 					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(_en.data.name) + ": " + string(_en.intent.move.move_name), intent_hover_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) + "\n" + enemy_point_text(_en));
 					if (_movable && mouse_check_button_pressed(mb_left)) throw_error("Not enough ink", "Moving it costs " + string(INK_COST_MOVE) + " ink.");
@@ -4184,7 +4184,7 @@ function combat_timeline_draw(_ink = false) {
 			draw_set_font(font_tip());
 			var _parts = string_split(_en.intent.move.action_type, "/"); // a move that attacks and blocks shows both icons (Jared, 2026-11-28)
 			var _np = min(2, array_length(_parts));
-			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? string_width(_num) + 8 : 0) + (_movable ? 26 : 0); // room for the grip
+			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? intent_text_width(_num) + 8 : 0) + (_movable ? 26 : 0); // room for the grip
 			if (_can) wet_ink_rect(_gx - _w / 2 - 3, _my - 20, _gx + _w / 2 + 3, _my + 20, 12); // the edge sloshes: it can be moved
 			draw_set_color(_col);
 			draw_roundrect_ext(_gx - _w / 2 - 3, _my - 17 - 3, _gx + _w / 2 + 3, _my + 17 + 3, 12, 12, false);
@@ -4211,7 +4211,8 @@ function combat_timeline_draw(_ink = false) {
 				draw_set_valign(fa_middle);
 				draw_set_alpha(_a);
 				draw_set_color(global.ui_col.paper_hi);
-				draw_text(_gx - _w / 2 + 58 + 24 * (_np - 1), _my + 1, _num);
+				if (intent_text_is_hits(_num)) draw_intent_text(_num, _gx - _w / 2 + 58 + 24 * (_np - 1), _my + 1, 1, global.ui_col.paper_hi, global.ui_col.paper_hi, 0, _a);
+				else draw_text(_gx - _w / 2 + 58 + 24 * (_np - 1), _my + 1, _num);
 			}
 			if (_movable) {
 				// the grip: two pale arrows pointing apart at its right end, and the cost on its corner
