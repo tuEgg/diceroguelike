@@ -872,7 +872,9 @@ function draw_die_tip(_tt) {
 
 	// its keywords, buffs, debuffs and game words (F137) as boxes of their own, the same style as every tooltip, stacked
 	// under it (2026-11-24: one style, one length)
-	var _terms = die_glossary(_d);
+	var _terms_all = die_glossary(_d);
+	var _terms = []; // the core is named in the title and drawn in the distribution under, so it has no box here (Jared, 2026-12-03)
+	for (var _g = 0; _g < array_length(_terms_all); _g++) if (!variable_struct_exists(_terms_all[_g], "sprite")) array_push(_terms, _terms_all[_g]);
 	var _ts = [], _w = _w0, _terms_h = 0, _col_w = 0, _col_h = 0;
 	for (var i = 0; i < array_length(_terms); i++) {
 		var _icon = (_terms[i].key != "") ? sKeywordIcons : undefined;
@@ -1141,7 +1143,7 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
     var desc_h = _mm.h;
 
     var has_core = (_dice != undefined && variable_struct_exists(_dice, "distribution") && _dice.distribution != "");
-    var icon_space = (_icon != undefined) ? ((_icon == sCores) ? (_compact ? 62 : 72) : (_compact ? 36 : 50)) : 0; // a core's picture is bigger (Jared, 2026-12-03) // a core's icon sits beside its bars at the foot instead
+    var icon_space = (_icon != undefined) ? ((_icon == sCores) ? (_compact ? 50 : 60) : (_compact ? 36 : 50)) : 0; // a core's picture is bigger (Jared, 2026-12-03) // a core's icon sits beside its bars at the foot instead
     var _width  = padding * 2 + max(name_w, longest_line_px) + icon_space;
     // a core's distribution sits inside the box, under the words, with the core's icon just left of it
     var _dist_h = has_core ? 55 + 8 : 0; // draw_dice_distribution at scale 1 is 55 tall
@@ -1199,7 +1201,7 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
         else {
 			// a core's picture is big: fitted to the box (keepsake and other icons are drawn as before)
 			var _isc = (icon_sprite == sCores) ? (_compact ? 50 : 58) / max(1, max(sprite_get_width(icon_sprite), sprite_get_height(icon_sprite))) : icon_scale;
-			draw_sprite_ext(icon_sprite, icon_idx, content_x + ((icon_sprite == sCores) ? (_compact ? 26 : 32) : (_compact ? 10 : 16)), yy + (_height / 2), _isc, _isc, 0, c_white, 1);
+			draw_sprite_ext(icon_sprite, icon_idx, content_x + ((icon_sprite == sCores) ? (_compact ? 15 : 20) : (_compact ? 10 : 16)), yy + (_height / 2), _isc, _isc, 0, c_white, 1);
 		}
         content_x += icon_space;
     }

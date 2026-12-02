@@ -74,6 +74,7 @@
 - F395 A die's tip (hover a die in hand, slot or card): the title row has no "rolled 4" and no yellow mini bars; a die with a core shows the core's icon and name (gold) at the right of the title. The "1: its min" and "4: its max" boxes under the tip are gone (hovering a face on a card still explains it). The core box under the tip has a bigger picture (50 px, was about 25), and so do keyword boxes that show a core.
 - F396 Under a core die's tip stack there is the paper distribution chip (as on the cards), overlapping the bottom of the last box a little, with the pointer below it; hold Alt over it for the chances. Check a die low on the screen and a stack tall enough to split into a column.
 - F397 Flat buttons: the workbench's Action bars lost their shine (they pulse to a lighter brass when a held tool would spend them). The HP bars still have their small shine: say if they should go too.
+- F399 (batch 74 follow-up) The HP bars (yours and the enemies') lost their little shine. A core die's tip no longer has the core's box (its name and icon are in the title and its bars are on the paper chip under); other boxes still stack. The picture in core boxes has less space to its left (card and keyword boxes that show a core).
 - F398 Number keys also work for the new slot: hover a die and press the number after your last built slot (with 1 slot made, 2 puts the die on the new-slot tile, as dropping it there does; Exclusive dice and the tutorial's rules still apply).
 
 **Batch 73 test list (2026-12-03)**

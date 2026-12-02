@@ -184,8 +184,7 @@ function ui_hp_bar(_cx, _y, _w, _hp_shown, _hp, _max, _alpha = 1) {
 	if (_r > 0) {
 		draw_set_color(global.color_attack);
 		draw_roundrect_ext(_x1 + 2, _y + 2, _x1 + 2 + (_w - 4) * _r, _y + 24, 8, 8, false);
-		draw_set_color(merge_colour(global.color_attack, c_white, 0.25));
-		draw_line_width(_x1 + 6, _y + 6, max(_x1 + 6, _x1 + (_w - 8) * _r), _y + 6, 2); // a little shine
+		// (the little shine on the bar is gone, Jared 2026-12-03: flat)
 	}
 	// the number on the bar, cream with an ink halo
 	var _txt = string(round(_hp)) + " / " + string(_max);
