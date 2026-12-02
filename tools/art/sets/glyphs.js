@@ -30,12 +30,12 @@ const PG = (pts) => ['polygon', `points="${pts.map(p => p.join(',')).join(' ')}"
 
 // ---- shared pieces
 const PLUS = [[100, 28], [156, 28], [156, 100], [228, 100], [228, 156], [156, 156], [156, 228], [100, 228], [100, 156], [28, 156], [28, 100], [100, 100]];
-function sword(k, t) { // an upright blade, tip up, drawn about (128, 128)
-	poly(k, [[128, 14], [150, 44], [150, 150], [106, 150], [106, 44]], { transform: t });
-	k.mark('M128,46 L128,132', 9, INK, { transform: t });
-	rect(k, 64, 150, 128, 28, 12, { transform: t });
-	rect(k, 114, 176, 28, 44, 8, { transform: t });
-	circle(k, 128, 228, 15, { transform: t });
+function sword(k, t) { // an upright blade, tip up, drawn about (128, 128); a long blade and a short hilt (Jared, 2026-12-03: it read as a dagger)
+	poly(k, [[128, 4], [146, 36], [146, 156], [110, 156], [110, 36]], { transform: t });
+	k.mark('M128,38 L128,140', 9, INK, { transform: t });
+	rect(k, 60, 156, 136, 24, 10, { transform: t });
+	rect(k, 116, 178, 24, 36, 8, { transform: t });
+	circle(k, 128, 226, 13, { transform: t });
 }
 function shield(k, t, rim = true) {
 	const d = 'M128,22 L216,48 V122 C216,186 172,220 128,238 C84,220 40,186 40,122 V48 Z';

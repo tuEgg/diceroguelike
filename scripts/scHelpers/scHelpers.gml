@@ -372,6 +372,12 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 				for (var w = 0; w < wc; w++) {
 					var word = words[w];
 					if (word == "") { _glue = false; continue; } // a space (at either end of the chunk, or doubled)
+					// a face token with punctuation stuck to it ("{p1i},"): the token, then the punctuation as its own word
+					var _tail = "";
+					if (string_char_at(word, 1) == "{" && string_char_at(word, 2) == "p") {
+						var _ce = string_pos("}", word);
+						if (_ce > 0 && _ce < string_length(word)) { _tail = string_delete(word, 1, _ce); word = string_copy(word, 1, _ce); }
+					}
 					var pw = string_width(word) * _scale;
 					var _pip = pip_token_parse(word); // a face token ("{p5x}"): drawn as a small die face (F370)
 					if (_pip != undefined) pw = pip_word_width() * _scale;
@@ -384,6 +390,11 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 					}
 					array_push(_lines[_li], { t: word, c: col, w: pw, gap: _add, pip: _pip });
 					_line_w[_li] += _add + pw;
+					if (_tail != "") { // the punctuation after a face, touching it
+						var _tw = string_width(_tail) * _scale;
+						array_push(_lines[_li], { t: _tail, c: col, w: _tw, gap: 0, pip: undefined });
+						_line_w[_li] += _tw;
+					}
 					_glue = (w == wc - 1); // a chunk's last word touches the next chunk unless a space follows
 				}
 			}

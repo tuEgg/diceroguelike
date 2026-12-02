@@ -215,6 +215,9 @@ switch (state) {
 
     case CombatState.RESOLVE_ROUND:
 	
+		// an enemy's later dice hit one at a time (F384): nothing else moves on until they have all landed
+		if (combat_enemy_hits_tick()) break;
+	
 	// === Discard all loose dice visually at start of RESOLVE_ROUND ===
 	discard_dice_in_play();
 

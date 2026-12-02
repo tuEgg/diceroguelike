@@ -6,7 +6,7 @@
 /// _source: "enemy" or "player" (attacker or caster)
 /// _type: "atk" or "heal"
 
-function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _source, _source_index, _type, _slot_number = -1, _slot_die = undefined, _dice_list_index = 0) {
+function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _source, _source_index, _type, _slot_number = -1, _slot_die = undefined, _dice_list_index = 0, _enemy_roll_offset = 0) {
 	//show_debug_message("this die has a value of: "+string(_dice_value));
 	
 	// Generate a unique id for this action process
@@ -18,7 +18,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 	var _keepsake_dice_bonus_amount = 0;
 	var enemy_bonus_used_once = false;
 	var first_die_bonus_used = false;
-	var _enemy_roll_index = 0; // which of the enemy's pre-rolled dice is next
+	var _enemy_roll_index = _enemy_roll_offset; // which of the enemy's pre-rolled dice is next (a later hit of a multi-hit attack starts further along)
 	var _face_index = 0; // rolled dice: which of the die's faces (rolled when dealt) is next
 	
 	repeat (_dice_amount) {
@@ -1708,7 +1708,7 @@ function add_enemy_to_fight(_enemy) {
 			move: _enemy.moves[| _rand_move],
 			rolls: [],			// the move's dice, rolled when the intent is set (enemy_set_intent)
 alpha: 0,
-			start_scale: 0.75,	
+			start_scale: 0.5625,	// 25% smaller than it was (Jared, 2026-12-02)
 			scale: 0.25,	
 			text: "",
 			color: c_white,
@@ -3966,6 +3966,28 @@ function combat_enemy_due(_k) {
 	return -1;
 }
 
+/// @func combat_enemy_hits_tick()
+/// @desc The later dice of an enemy's multi-die attack hit you one at a time (F384, Jared 2026-12-02): while any wait, the round
+///       doesn't move on (oCombat Step, RESOLVE_ROUND). Returns true while it is busy. Hits of an enemy that has died or left
+///       are dropped, and all of them if you've gone down.
+function combat_enemy_hits_tick() {
+	with (oCombat) {
+		if (array_length(enemy_hits_pending) == 0) return false;
+		if (global.player_hp <= 0) { enemy_hits_pending = []; return false; }
+		if (enemy_hit_timer > 0) { enemy_hit_timer--; return true; }
+		var _h = enemy_hits_pending[0];
+		array_delete(enemy_hits_pending, 0, 1);
+		var _idx = ds_list_find_index(room_enemies, _h.enemy);
+		if (_idx != -1 && !_h.enemy.dead) {
+			combat_seed_next();
+			process_action("player", 1, _h.move.dice_value, 0, _h.enemy, _idx, "ATK", -1, undefined, _h.k, _h.k);
+		}
+		enemy_hit_timer = dice_delay * 0.7;
+		return true;
+	}
+	return false;
+}
+
 /// @func combat_enemy_act(_e)
 /// @desc Enemy _e does its move now (what the old enemy turn did for each enemy, one at a time). Returns true if it acted.
 function combat_enemy_act(_e) {
@@ -4003,7 +4025,15 @@ function combat_enemy_act(_e) {
 				else if (enemy_target_index > e) enemy_target_index--; // the list shifted down, keep pointing at the same enemy
 			} else {
 				combat_seed_next();
-				process_action(_target, enemy.intent.move.dice_amount, enemy.intent.move.dice_value, enemy.intent.move.bonus_amount, _source, e, intent_array[i]);
+				var _mv = enemy.intent.move;
+				if (intent_array[i] == "ATK" && _target == "player" && _mv.dice_amount > 1 && !intent_is_halved(enemy)) {
+					// its dice hit one at a time (F384): the first now, the rest as combat_enemy_hits_tick plays them out
+					process_action(_target, 1, _mv.dice_value, _mv.bonus_amount, _source, e, "ATK", -1, undefined, 0, 0);
+					for (var _k = 1; _k < _mv.dice_amount; _k++) array_push(enemy_hits_pending, { enemy: enemy, move: _mv, k: _k });
+					enemy_hit_timer = dice_delay * 0.7;
+				} else {
+					process_action(_target, _mv.dice_amount, _mv.dice_value, _mv.bonus_amount, _source, e, intent_array[i]);
+				}
 			}
 			action_timer = action_delay;
 			enemy.turn_done = true;

@@ -15,7 +15,7 @@ var aq_start_x = gui_w / 2 - (aq_total_w / 2);
 var _q_right = gui_w;
 for (var _qe = 0; _qe < ds_list_size(room_enemies); _qe++) {
 	var _qen = room_enemies[| _qe];
-	if (!_qen.dead && variable_struct_exists(_qen, "pos_x_start")) _q_right = min(_q_right, _qen.pos_x_start - 130 * global.ui_scale);
+	if (!_qen.dead && variable_struct_exists(_qen, "pos_x_start")) _q_right = min(_q_right, _qen.pos_x_start - 160 * global.ui_scale); // (30 more clear of the intent tags, 2026-12-02)
 }
 aq_min_right = global.player_x + 230 * global.ui_scale + aq_total_w; // the queue's right edge pushed as far left as it goes (enemy_layout_update)
 aq_start_x = min(aq_start_x, _q_right - aq_total_w);
