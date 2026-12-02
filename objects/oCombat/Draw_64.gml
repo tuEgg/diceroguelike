@@ -1053,8 +1053,10 @@ if (state != CombatState.PLAYER_DEAD) {
 	}
 	draw_ink_flask(_ink_s, false, 0, _ink_glow);
 	if (intel_hover) {
+		var _tip_was_active = global.tooltip_active;
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");
-		else queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Use your ink", "Spend ink to rewrite enemy intents, see their exact numbers, or reroll and redraw dice. Unspent ink carries over, up to " + string(INSIGHT_MAX) + ".", undefined, 0, undefined, 0, "ink", { button: "left", text: "Use", col: global.color_intel });
+		else queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Use your ink", "Spend ink to rewrite enemy intents, see their exact numbers, or reroll and redraw dice. Unspent ink carries over, up to " + string(INSIGHT_MAX) + ".");
+		if (!_tip_was_active) global.tooltip_keywords = []; // the flask's tip is about ink: no second "Ink" box under it
 		// a toggle: the flask opens the log any time on your turn
 		if (mouse_check_button_pressed(mb_left) && !intel_is_blotted() && state == CombatState.PLAYER_INPUT && !show_rewards && global.ui_layer == UI_LAYER.BASE) combat_insight_view_set(true);
 	}

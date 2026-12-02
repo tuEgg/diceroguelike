@@ -813,13 +813,13 @@ function combat_gain_ink(_amount) {
 }
 
 /// @func combat_ink_flask()
-/// @desc Where the ink flask sits in a fight (F395, docs/mockups/ink-hud-options.html option 1): bottom left, the bags
-///       beside it. { cx, cy, r, x1, y1, x2, y2 }: the round bowl's centre and radius, and a box round the whole flask
-///       (neck and cork too), which is its hover and click area and the tips' target.
+/// @desc Where the ink flask sits in a fight (F400): bottom centre, under the hand (Jared, 2026-12-03). { cx, cy, r, x1,
+///       y1, x2, y2 }: the round bowl's centre and radius, and a box round the whole flask (neck and cork too), which is
+///       its hover and click area and the tips' target. draw_ink_flask scales everything else by r.
 function combat_ink_flask() {
-	var _gh = display_get_gui_height();
-	var _cx = 140, _cy = _gh - 132, _r = 88;
-	return { cx: _cx, cy: _cy, r: _r, x1: _cx - _r - 6, y1: _cy - _r - 62, x2: _cx + _r + 6, y2: _cy + _r + 6 };
+	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+	var _r = 70, _cx = _gw / 2, _cy = _gh - _r - 8;
+	return { cx: _cx, cy: _cy, r: _r, x1: _cx - _r - 6, y1: _cy - _r - 50, x2: _cx + _r + 6, y2: _cy + _r + 6 };
 }
 
 /// @func combat_inkwell_pos()
@@ -830,11 +830,11 @@ function combat_inkwell_pos() {
 }
 
 /// @func draw_bag_spot()
-/// @desc Where the draw bag's sprite is drawn (sDiceBag frame 0, origin bottom left) and its scale: smaller and beside the
-///       ink flask in a fight (F395), bottom left at full size elsewhere.
+/// @desc Where the draw bag's sprite is drawn (sDiceBag frame 0, origin bottom left) and its scale: smaller, bottom left,
+///       in a fight (F400), with the discard bag below and right of it; full size elsewhere.
 function draw_bag_spot() {
 	var _gh = display_get_gui_height();
-	if (room == rmCombat) return { x: 262, y: _gh - 96, s: 0.85 };
+	if (room == rmCombat) return { x: 44, y: _gh - 84, s: 0.85 };
 	return { x: 60, y: _gh - 40, s: 1 };
 }
 
@@ -870,10 +870,10 @@ function combat_shuffle_effect(_n) {
 
 /// @func combat_discard_spot()
 /// @desc Where the discard pile sits in a fight (its sprite's draw position, origin bottom left, and scale s): smaller,
-///       below and right of the draw bag, beside the ink flask (F395), so End Turn has the bottom right to itself. Spent
+///       below and right of the draw bag, bottom left (F400), so End Turn has the bottom right to itself. Spent
 ///       dice fly here.
 function combat_discard_spot() {
-	return { x: 380, y: display_get_gui_height() - 16, s: 0.6 };
+	return { x: 186, y: display_get_gui_height() - 26, s: 0.6 };
 }
 
 function discard_dice(_die) {
@@ -3569,7 +3569,11 @@ function combat_insight_view_draw() {
 		ink_costs = []; // costs, drawn over it (ink_costs_draw)
 		var _fk = combat_ink_flask();
 		var _ink_hov = mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false, noone, noone, true, UI_LAYER.POPUP);
-		if (_ink_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Put your ink away", "Back to your dice.");
+		if (_ink_hov) {
+			var _tip_was_active = global.tooltip_active;
+			queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Put your ink away", "Back to your dice.");
+			if (!_tip_was_active) global.tooltip_keywords = []; // no glossary box under the flask's tip
+		}
 		var _ink_click = _ink_hov && mouse_check_button_pressed(mb_left);
 
 		// done writing: End Turn reads "Done" while the log is open (oCombat Draw GUI draws it in its place); the click is
@@ -3817,7 +3821,7 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 ///       the flask is empty and the number red.
 function draw_ink_flask(_scale = 1, _open = false, _preview = 0, _glow = 0) {
 	var _f = combat_ink_flask();
-	var _s = _scale, _cx = _f.cx, _cy = _f.cy, _r = _f.r * _s;
+	var _s = _scale * _f.r / 88, _cx = _f.cx, _cy = _f.cy, _r = _f.r * _scale; // the neck, cork and number were sized for a radius of 88
 	var _amount = instance_exists(oCombat) ? oCombat.player_intel : 0;
 	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
 	var _level = _have ? clamp(oCombat.ink_bar_x, 0, INSIGHT_MAX) : clamp(_amount, 0, INSIGHT_MAX);
@@ -3940,7 +3944,7 @@ function combat_hand_row_pos(_i, _n) {
 	var _space = min(150, (_gw * 0.5) / max(1, _n - 1));
 	var _t = (_n > 1) ? (_i - (_n - 1) / 2) / ((_n - 1) / 2) : 0; // -1 at the left end, 0 in the middle, 1 at the right
 	var _h = min(32, (_n - 1) * 8);
-	return { x: _gw / 2 - (_n - 1) * _space / 2 + _i * _space, y: (global.dice_safe_area_y1 + global.dice_safe_area_y2) / 2 - 15 + _h * (_t * _t) - _h / 2 };
+	return { x: _gw / 2 - (_n - 1) * _space / 2 + _i * _space, y: (global.dice_safe_area_y1 + global.dice_safe_area_y2) / 2 - 55 + _h * (_t * _t) - _h / 2 }; // 40 px up, clear of the ink flask under the middle (F400)
 }
 
 // =====================================================================
