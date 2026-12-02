@@ -835,7 +835,7 @@ function combat_inkwell_pos() {
 ///       in a fight (F400), with the discard bag below and right of it; full size elsewhere.
 function draw_bag_spot() {
 	var _gh = display_get_gui_height();
-	if (room == rmCombat) return { x: 44, y: _gh - 84, s: 0.85 };
+	if (room == rmCombat) return { x: 70, y: _gh - 100, s: 0.85 }; // out of the corner a little (2026-12-03)
 	return { x: 60, y: _gh - 40, s: 1 };
 }
 
@@ -874,7 +874,7 @@ function combat_shuffle_effect(_n) {
 ///       below and right of the draw bag, bottom left (F400), so End Turn has the bottom right to itself. Spent
 ///       dice fly here.
 function combat_discard_spot() {
-	return { x: 186, y: display_get_gui_height() - 26, s: 0.6 };
+	return { x: 212, y: display_get_gui_height() - 38, s: 0.7 };
 }
 
 function discard_dice(_die) {
@@ -1762,7 +1762,7 @@ function define_combat_ui_sizes() {
 	aq_tile_w = 140; // size of an action queue tile, needed to be declared here to reposition enemies in fights. 140 is the default value
 
 	global.enemy_x = (1600 * global.ui_scale) + (enemies_left_this_combat * (100 * global.ui_scale));
-	global.enemy_y = 638 * global.ui_scale; // raised (UI rework), and again (2026-11-21) so health bars clear the tray's edge
+	global.enemy_y = 668 * global.ui_scale; // raised (UI rework), then 30 px back down with the tray (2026-12-03); the queue stays put
 	global.player_x = 355 * global.ui_scale - (25 * global.ui_scale);
 	global.player_xstart = global.player_x;
 	global.player_y = global.enemy_y;
@@ -3811,8 +3811,8 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 }
 
 /// @func draw_ink_pot(_scale, _preview, _glow, _lift, _quill)
-/// @desc Your ink in the inkwell (F400): draw_inkwell's pot shape, bigger, in clear glass with no dark outline, so the only
-///       blue is the ink (Jared, 2026-12-03). The quill behind it, then the glass (body and neck, a pale rim) and the ink
+/// @desc Your ink in the inkwell (F400): draw_inkwell's pot shape, bigger, in clear glass with a dark rim, so the only
+///       blue is the ink (Jared, 2026-12-03). The quill behind it, then the glass (body and neck, a dark rim) and the ink
 ///       through shInkLiquid, then your ink as a number over the bottom of the pot ("6/12", with a black stroke). The level
 ///       follows oCombat's ink_bar_x (it eases after your ink and lands exactly on it); ink_slosh tips and ripples the
 ///       surface while it moves. _preview: ink a hovered action would spend, which flickers at the top of the ink.

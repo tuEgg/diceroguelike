@@ -822,7 +822,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 		}
 		// (the move's name used to appear above the intent on hover; it is the tooltip's title now)
 	
-		if (hover_enemy && !show_rewards) {
+		if (_intent_hover && !show_rewards) { // only over the move itself, not the whole enemy (Jared, 2026-12-03)
 			if (enemy.intent.move.action_type == "DEBUFF" || enemy.intent.move.action_type == "BUFF") && (reveal_intent_all || (reveal_intent_single && e == enemy_target_index)) {
 				queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(enemy.intent.move.move_name), intent_status_text(enemy.intent.move), undefined, 0, undefined);
 			} else {

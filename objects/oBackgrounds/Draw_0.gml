@@ -37,7 +37,7 @@ if (room == rmCombat && variable_global_exists("ui_col")) {
 	draw_set_alpha(0.42);
 	draw_rectangle(0, 0, _vw, _vh, false);
 	// the tray: from just above where dealt dice land, to the bottom
-	var _ty = (global.dice_safe_area_y1 - 40) * _vh / display_get_gui_height();
+	var _ty = (global.dice_safe_area_y1 - 10) * _vh / display_get_gui_height(); // 30 px lower (2026-12-03), with the fighters
 	draw_set_color(global.ui_col.felt);
 	draw_set_alpha(0.72);
 	draw_rectangle(0, _ty, _vw, _vh, false);

@@ -1,5 +1,5 @@
 // The inkwell (F400): draw_ink_pot draws one rectangle over the pot, and this paints it as clear glass (draw_inkwell's
-// body and neck, a pale rim, no dark outline) with the ink inside the body, so the only blue is the ink (Jared,
+// body and neck, a dark rim) with the ink inside the body, so the only blue is the ink (Jared,
 // 2026-12-03). The ink is "A. Warped ink" of docs/mockups/ink-liquid.html (domain-warped noise lit like a wet surface)
 // kept to a narrow range of tones. The level rises with your ink in equal steps of height; the surface tips and ripples
 // only while it moves (u_slosh).
@@ -86,12 +86,12 @@ void main()
 		a = mix(a, 0.95, filled);
 	}
 
-	// a shine down the left of the body, and the pale rim round the whole pot
+	// a shine down the left of the body, and a dark rim round the whole pot (Jared, 2026-12-03: dark, not white)
 	float shine = smoothstep(1.0, -1.0, sdBox(x - (c + vec2(-15.0 * u_s, 5.0 * u_s)), vec2(2.5, 7.0) * u_s, 2.5 * u_s));
 	col = mix(col, vec3(1.0), shine * 0.6);
 	a = max(a, shine * 0.35);
 	float rim = smoothstep(2.0, 0.4, abs(sd + 1.0));
-	col = mix(col, vec3(0.96, 0.94, 0.9), rim);
-	a = max(a, rim * 0.6);
+	col = mix(col, vec3(0.11, 0.08, 0.06), rim);
+	a = max(a, rim * 0.85);
 	gl_FragColor = vec4(col, a);
 }

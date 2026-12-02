@@ -671,11 +671,11 @@ function draw_all_tooltips() {
 }
 
 /// @func mechanics_glossary()
-/// @desc Game words a tooltip explains when a text names them (glossary_terms), beside keywords, buffs and debuffs.
+/// @desc Game words a tooltip explains when a text names them (glossary_terms), beside keywords, buffs and debuffs. Ink
+///       isn't one: it's named everywhere in a fight, and a box for it under every tip was too many (Jared, 2026-12-03).
 function mechanics_glossary() {
 	static _list = [
 		{ name: "Core", desc: "Changes which faces a die rolls most. Drill it into a die at the workbench." },
-		{ name: "Ink", desc: "Spend it in a fight to reroll or redraw dice, or to read and change enemy moves." },
 		{ name: "Luck", desc: "Better odds of potions after fights and of chances in events." },
 		{ name: "Alignment", desc: "0 to 100, starting at 50. Some dice, keepsakes and events change with it." },
 		{ name: "Max health", desc: "The most health you can have." },
