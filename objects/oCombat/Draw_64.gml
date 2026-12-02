@@ -10,16 +10,10 @@ var aq_list_size = ds_list_size(action_queue);
 var aq_tile_padding = aq_tile_w / 7;
 aq_vis = max(4, aq_list_size + 1); // four slots always show (Jared, 2026-11-22): yours, the one to build, the rest locked
 var aq_total_w = (aq_vis * aq_tile_w) + ((aq_vis - 1) * aq_tile_padding);
+// the queue is always centred on the screen (Jared, 2026-12-03); the inkwell sits off its left end and the enemies
+// stand clear of its right end (enemy_layout_update)
 var aq_start_x = gui_w / 2 - (aq_total_w / 2);
-// the queue keeps clear of the enemies (a crowd pushes it left), but stays right of you and the inkwell before it
-var _q_right = gui_w;
-for (var _qe = 0; _qe < ds_list_size(room_enemies); _qe++) {
-	var _qen = room_enemies[| _qe];
-	if (!_qen.dead && variable_struct_exists(_qen, "pos_x_start")) _q_right = min(_q_right, _qen.pos_x_start - 160 * global.ui_scale); // (30 more clear of the intent tags, 2026-12-02)
-}
-aq_min_right = global.player_x + 230 * global.ui_scale + aq_total_w; // the queue's right edge pushed as far left as it goes (enemy_layout_update)
-aq_start_x = min(aq_start_x, _q_right - aq_total_w);
-aq_start_x = max(aq_start_x, global.player_x + 230 * global.ui_scale);
+aq_min_right = aq_start_x + aq_total_w; // the queue's right edge
 var aq_start_y = gui_h / 2 - 92; // the fight sits higher, leaving the bottom right to End Turn and the tray's edge clear
 aq_left = aq_start_x; aq_mid_y = aq_start_y + aq_tile_w / 2; // the inkwell sits just before the queue (combat_ink_pot)
 aq_x0 = aq_start_x; aq_y0 = aq_start_y; aq_step = aq_tile_w + aq_tile_padding; // for the timeline track (combat_timeline_draw)

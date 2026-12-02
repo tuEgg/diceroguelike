@@ -302,15 +302,9 @@ function draw_rot_ooze(_cx, _cy, _scale, _alpha = 0.9) {
 }
 
 /// @func ui_tag(_cx, _cy, _w, _h, _seed, [_alpha])
-/// @desc An intent's paper tag hung over an enemy: a short string up to a nail, then the paper (the icons and number go on
-///       top, drawn by the caller in ink).
+/// @desc An intent's paper tag over an enemy (no string or nail since 2026-12-03, Jared): the paper (the icons and number
+///       go on top, drawn by the caller in ink).
 function ui_tag(_cx, _cy, _w, _h, _seed, _alpha = 1) {
-	draw_set_alpha(_alpha);
-	draw_set_color(global.ui_col.rule);
-	draw_line_width(_cx, _cy - _h / 2 - 22, _cx, _cy - _h / 2 + 2, 2);
-	draw_set_color(global.ui_col.ink);
-	draw_circle(_cx, _cy - _h / 2 - 22, 3, false);
-	draw_set_alpha(1);
 	ui_paper(_cx - _w / 2, _cy - _h / 2, _cx + _w / 2, _cy + _h / 2, _seed, global.ui_col.paper, _alpha);
 }
 

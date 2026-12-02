@@ -814,12 +814,12 @@ function combat_gain_ink(_amount) {
 
 /// @func combat_ink_pot()
 /// @desc Where your inkwell sits in a fight (F400): just before the action queue, as it was before the ink tray (Jared,
-///       2026-12-03), but bigger. { cx, cy, s, x1, y1, x2, y2 }: the pot's middle as draw_inkwell takes it, its scale, and
+///       2026-12-03), off the left end of the centred queue, a little bigger. { cx, cy, s, x1, y1, x2, y2 }: the pot's middle as draw_inkwell takes it, its scale, and
 ///       a box round the pot, quill and the number under it, which is its hover and click area and the tips' target.
 function combat_ink_pot() {
-	var _s = 1.5;
+	var _s = 1.25;
 	var _cx = global.player_x + 150, _cy = global.player_y + 10;
-	if (instance_exists(oCombat) && variable_instance_exists(oCombat, "aq_left")) { _cx = oCombat.aq_left - 84 * global.ui_scale; _cy = oCombat.aq_mid_y - 8; }
+	if (instance_exists(oCombat) && variable_instance_exists(oCombat, "aq_left")) { _cx = oCombat.aq_left - 66 * global.ui_scale; _cy = oCombat.aq_mid_y - 8; }
 	return { cx: _cx, cy: _cy, s: _s, x1: _cx - 27 * _s, y1: _cy - 42 * _s, x2: _cx + 28 * _s, y2: _cy + 24 * _s + 40 };
 }
 
@@ -1763,7 +1763,7 @@ function define_combat_ui_sizes() {
 
 	global.enemy_x = (1600 * global.ui_scale) + (enemies_left_this_combat * (100 * global.ui_scale));
 	global.enemy_y = 638 * global.ui_scale; // raised (UI rework), and again (2026-11-21) so health bars clear the tray's edge
-	global.player_x = 295 * global.ui_scale - (25 * global.ui_scale); // 60 px further left, room round the inkwell (F400)
+	global.player_x = 355 * global.ui_scale - (25 * global.ui_scale);
 	global.player_xstart = global.player_x;
 	global.player_y = global.enemy_y;
 
@@ -2626,19 +2626,16 @@ function enemy_layout_update() {
 	var _ui = global.ui_scale;
 	var _gw = display_get_gui_width();
 
-	var _centre = 1480 * _ui;
-	var _spacing = ((_n == 2) ? 300 : 240) * _ui;
-	// the queue is laid out for four places from the start (slots plus the one to build), so the enemies only step right
-	// once a fifth place is needed, and the queue stays put as slots are built until then (Jared, 2026-11-24)
-	var _push = max(0, ds_list_size(action_queue) + 1 - 4) * aq_tile_w * _ui * 0.25;
-	var _left = _centre - _spacing * (_n - 1) / 2 + _push;
-	var _right = _centre + _spacing * (_n - 1) / 2 + _push;
-	// clear of the queue (four places always show, Jared 2026-11-22): the queue moves left as far as it can, the group
-	// starts past it
+	var _centre = 1520 * _ui;
+	var _spacing = ((_n == 2) ? 260 : 210) * _ui;
+	var _left = _centre - _spacing * (_n - 1) / 2;
+	var _right = _centre + _spacing * (_n - 1) / 2;
+	// clear of the queue, which is always centred (Jared, 2026-12-03): the group starts past its right end and squeezes
+	// together toward the right edge rather than run off screen
 	var _min_left = aq_min_right + 130 * _ui;
 	if (_left < _min_left) { _right += _min_left - _left; _left = _min_left; }
-	var _limit = _gw - 170 * _ui;
-	if (_right > _limit) { _right = _limit; _left = min(_left, _right); } // squeeze rather than run off screen
+	var _limit = _gw - 150 * _ui;
+	if (_right > _limit) { _right = _limit; _left = min(_left, _right); }
 
 	for (var e = 0; e < _n; e++) {
 		var _enemy = room_enemies[| e];
