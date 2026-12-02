@@ -763,15 +763,6 @@ function die_glossary(_die) {
 			array_push(_out, { name: _k, desc: global.keywords[$ _k].desc, key: _k });
 		}
 	}
-	// a face in its text that follows its size ("5" on a Grapnel die) is explained in a box of its own (F370)
-	var _raw = die_description(_die, true), _pa = string_pos("{p", _raw);
-	while (_pa > 0) {
-		var _pe = string_pos_ext("}", _raw, _pa);
-		if (_pe == 0) break;
-		var _pt = pip_token_parse(string_copy(_raw, _pa, _pe - _pa + 1));
-		if (_pt != undefined && _pt.code != "") { var _ptip = pip_code_tip(_pt.code, _pt.n); array_push(_out, { name: string(_pt.n) + ": " + string_lower(_ptip.name), desc: _ptip.desc, key: "" }); }
-		_pa = string_pos_ext("{p", _raw, _pe);
-	}
 	var _more = glossary_terms(die_description(_die));
 	for (var m = 0; m < array_length(_more); m++) {
 		var _have = false;
@@ -796,6 +787,17 @@ function queue_glossary_tooltip(_text) {
 		var _index = (_terms[i].key != "") ? global.keywords[$ _terms[i].key].index : 0;
 		array_push(global.tooltip_keywords, { name: _terms[i].name, desc: _terms[i].desc, icon: _icon, index: _index });
 	}
+}
+
+/// @func die_core_item(_die)
+/// @desc The core item a die carries (its name and icon index), found by its distribution; undefined for no core.
+function die_core_item(_die) {
+	if (!is_struct(_die) || !variable_struct_exists(_die, "distribution") || !is_string(_die.distribution) || _die.distribution == "") return undefined;
+	for (var c = 0; c < ds_list_size(global.master_item_list); c++) {
+		var _ci = global.master_item_list[| c];
+		if (_ci.type == "core" && _ci.distribution == _die.distribution) return _ci;
+	}
+	return undefined;
 }
 
 /// @func die_tip_sub(_die)
@@ -854,7 +856,10 @@ function draw_die_tip(_tt) {
 	var _name_w = string_width(_d.name);
 	var _name_h = string_height(_d.name);
 	draw_set_font(font_tip());
-	var _sub_w = string_width(_tt.sub);
+	// its core, named at the right of the title with its icon (Jared, 2026-12-03: in place of the "rolled 4" and the yellow bars)
+	var _core = die_core_item(_d);
+	var _core_w = is_struct(_core) ? 12 + 26 + 6 + string_width(_core.name) : 0;
+	var _dist_h = (_d.distribution != "") ? 68 : 0; // the paper distribution under the tip, overlapping its bottom a little
 	var _desc = die_description(_d);
 	var _line = font_get_size(font_tip()) * 1.5;
 	var _desc_w = min(_max_w, string_width(_desc));
@@ -862,8 +867,7 @@ function draw_die_tip(_tt) {
 	var _extra = variable_struct_exists(_tt, "extra") ? _tt.extra : "";
 	var _extra_h = (_extra != "") ? 6 + string_height_ext(_extra, _line, _max_w) : 0;
 	if (_extra != "") _desc_w = max(_desc_w, min(_max_w, string_width(_extra)));
-	var _mini_w = (_d.distribution != "") ? _d.dice_value * 7 : 0; // about draw_dist_mini's width
-	var _w0 = _pad * 2 + max(_name_w + 8 + _sub_w + (_mini_w > 0 ? 10 + _mini_w : 0), _desc_w);
+	var _w0 = _pad * 2 + max(_name_w + _core_w, _desc_w);
 	var _h0 = _pad * 2 + _name_h + 4 + _desc_h + _extra_h;
 
 	// its keywords, buffs, debuffs and game words (F137) as boxes of their own, the same style as every tooltip, stacked
@@ -892,9 +896,9 @@ function draw_die_tip(_tt) {
 	var _top = ui_top_bar_h() + 6;
 	var _bottom = _tt.bottom - 10; // room for the pointer
 	// a stack too tall to sit above the die splits: the tip stays above it, its extra boxes stand in a column beside
-	var _split = array_length(_terms) > 0 && (_h0 + _terms_h > _bottom - _top);
+	var _split = array_length(_terms) > 0 && (_h0 + _terms_h + _dist_h > _bottom - _top);
 	var _bw = _split ? _w0 : _w;
-	var _h = _split ? _h0 : _h0 + _terms_h;
+	var _h = (_split ? _h0 : _h0 + _terms_h) + _dist_h;
 	var _x1 = clamp(_tt.cx - _bw / 2, 10, _gui_w - _bw - 10);
 	var _y2 = _bottom;
 	var _y1 = max(_top, _y2 - _h);
@@ -928,9 +932,12 @@ function draw_die_tip(_tt) {
 	draw_set_font(ftDefault);
 	draw_outline_text(_d.name, c_black, c_white, 2, _x1 + _pad, _y1 + _pad, 1, 1, 0);
 	draw_set_font(font_tip());
-	var _sx = _x1 + _pad + _name_w + 8;
-	draw_outline_text(_tt.sub, c_black, make_color_rgb(185, 169, 136), 1, _sx, _y1 + _pad + 3, 1, 1, 0);
-	if (_mini_w > 0) draw_dist_mini(_d, _sx + _sub_w + 10, _y1 + _pad + _name_h - 3, 16);
+	if (is_struct(_core)) {
+		var _cs = 26 / max(1, max(sprite_get_width(sCores), sprite_get_height(sCores)));
+		var _ccx = _bx2 - _pad - string_width(_core.name) - 6 - 13;
+		draw_sprite_ext(sCores, _core.index, _ccx, _y1 + _pad + _name_h / 2, _cs, _cs, 0, c_white, 1);
+		draw_outline_text(_core.name, c_black, make_color_rgb(242, 210, 74), 1, _bx2 - _pad - string_width(_core.name), _y1 + _pad + 3, 1, 1, 0);
+	}
 	draw_outline_text(colorcode_text(die_description(_d, true), _d.action_type), c_black, c_white, 1, _x1 + _pad, _y1 + _pad + _name_h + 4, 1, 1, 0, _max_w);
 	var _ty = _y1 + _pad + _name_h + 4 + _desc_h;
 	if (_extra != "") draw_outline_text(_extra, c_black, make_color_rgb(185, 169, 136), 1, _x1 + _pad, _ty + 6, 1, 1, 0, _max_w);
@@ -951,6 +958,13 @@ function draw_die_tip(_tt) {
 
 	// the pointer down to the die, under the whole stack (or the tip, when the extras stand beside it)
 	var _py = _split ? _by2 : (_ky - _gap);
+	// the paper distribution under it all, overlapping the bottom of the last box a little (Jared, 2026-12-03)
+	if (_dist_h > 0) {
+		global.dist_alt_force = true; // Alt shows the chances here too
+		draw_dice_distribution(_d, _x1 + _bw / 2, _py + _dist_h - 6, true, 1, true, min(_bw - 40, 240), true);
+		global.dist_alt_force = false;
+		_py += _dist_h;
+	}
 	var _px = clamp(_tt.cx, _x1 + 16, _x1 + _bw - 16);
 	draw_set_alpha(0.85);
 	draw_set_color(c_black);
@@ -1127,7 +1141,7 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
     var desc_h = _mm.h;
 
     var has_core = (_dice != undefined && variable_struct_exists(_dice, "distribution") && _dice.distribution != "");
-    var icon_space = (_icon != undefined) ? (_compact ? 36 : 50) : 0; // a core's icon sits beside its bars at the foot instead
+    var icon_space = (_icon != undefined) ? ((_icon == sCores) ? (_compact ? 62 : 72) : (_compact ? 36 : 50)) : 0; // a core's picture is bigger (Jared, 2026-12-03) // a core's icon sits beside its bars at the foot instead
     var _width  = padding * 2 + max(name_w, longest_line_px) + icon_space;
     // a core's distribution sits inside the box, under the words, with the core's icon just left of it
     var _dist_h = has_core ? 55 + 8 : 0; // draw_dice_distribution at scale 1 is 55 tall
@@ -1140,6 +1154,7 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
         desc_h = _mm.h;
     }
     var _height = padding * (_compact ? 1.4 : 1.6) + name_h + desc_h + (_compact ? 4 : 10) + _dist_h;
+    if (_icon == sCores) _height = max(_height, _compact ? 72 : 82); // room for its bigger picture
 	if (_measure_only) return { w: _width, h: _height };
 
     // background
@@ -1183,8 +1198,8 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
         if (_kw != "") draw_keyword_icon(_kw, content_x + (_compact ? 10 : 16), yy + (_height / 2), icon_scale * 0.9, 1); // drawn in code (draw_keyword_icon)
         else {
 			// a core's picture is big: fitted to the box (keepsake and other icons are drawn as before)
-			var _isc = (icon_sprite == sCores) ? icon_scale * 34 / max(1, max(sprite_get_width(icon_sprite), sprite_get_height(icon_sprite))) : icon_scale;
-			draw_sprite_ext(icon_sprite, icon_idx, content_x + (_compact ? 10 : 16), yy + (_height / 2), _isc, _isc, 0, c_white, 1);
+			var _isc = (icon_sprite == sCores) ? (_compact ? 50 : 58) / max(1, max(sprite_get_width(icon_sprite), sprite_get_height(icon_sprite))) : icon_scale;
+			draw_sprite_ext(icon_sprite, icon_idx, content_x + ((icon_sprite == sCores) ? (_compact ? 26 : 32) : (_compact ? 10 : 16)), yy + (_height / 2), _isc, _isc, 0, c_white, 1);
 		}
         content_x += icon_space;
     }

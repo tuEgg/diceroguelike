@@ -81,12 +81,9 @@ for (var p = 0; p < 2; p++) {
 	var _spend = _full && p >= actions_left - _prev;
 	draw_set_color(global.ui_col.ink);
 	draw_roundrect_ext(_px1 - 5, _py1 - 5, _px1 + _apw + 5, _py1 + _aph + 5, 30, 30, false);
-	draw_set_color(_full ? global.ui_col.brass : make_color_rgb(70, 52, 36));
+	// flat, no shine (Jared, 2026-12-03); the ones a held tool would spend pulse to a lighter brass
+	draw_set_color(_full ? (_spend ? merge_colour(global.ui_col.brass, c_white, 0.15 + 0.25 * (0.5 + 0.5 * sin(current_time / 110))) : global.ui_col.brass) : make_color_rgb(70, 52, 36));
 	draw_roundrect_ext(_px1, _py1, _px1 + _apw, _py1 + _aph, 26, 26, false);
-	if (_full) {
-		draw_set_color(merge_colour(global.ui_col.brass, c_white, _spend ? 0.35 + 0.35 * sin(current_time / 110) : 0.3));
-		draw_roundrect_ext(_px1 + 10, _py1 + 8, _px1 + _apw - 10, _py1 + 24, 8, 8, false);
-	}
 	draw_set_font(ftBig);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);

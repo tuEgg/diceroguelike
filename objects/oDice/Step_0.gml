@@ -112,6 +112,10 @@ if (room == rmCombat && hovered && !is_dragging && !in_slot && !still && has_rol
 		if (_slot_i < ds_list_size(oCombat.action_queue) && tutorial_allows("place", struct, _slot_i)) {
 			var _die_id = id;
 			with (oCombat) apply_dice_to_slot(_die_id, _slot_i);
+		} else if (_slot_i == ds_list_size(oCombat.action_queue) && !die_has_keyword(struct, "exclusive") && tutorial_allows("sacrifice", struct)) {
+			// the next number is the new-slot tile (with 1 slot made, 2 puts the die on it), as dropping it there does
+			var _die_id2 = id;
+			with (oCombat) sacrifice_die(_die_id2);
 		}
 		break;
 	}
