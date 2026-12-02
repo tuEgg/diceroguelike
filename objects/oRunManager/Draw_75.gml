@@ -249,7 +249,7 @@ if (!global.show_settings && !show_dice_list) combat_insight_view_draw();
 
 // the bag icon (bottom left), above the map and every room window
 // Draw bag preview
-// where it's drawn (draw_bag_spot): smaller in a fight (F400)
+// where it's drawn (draw_bag_spot): smaller in a fight (F403)
 var _bs = draw_bag_spot();
 var bag_x = global.gui.bag_x;
 var bag_y = global.gui.bag_y;

@@ -217,6 +217,9 @@ if (room == rmMap || peek_now) {
 		}
 	}
 	
+	// while drafting, the courses grow as pages are taken (draft_routes_draw, 2026-12-03), under the stops and the cards
+	draft_routes_draw();
+
 	// B+: while drafting, the pages already chosen show their sea stop where it will be (past each island). Part of the
 	// map, so drawn here, under the cards still to choose from (Jared, 2026-11-21)
 	if (world_state == WORLD_STATE.DRAFTING) {

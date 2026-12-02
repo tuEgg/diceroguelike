@@ -813,7 +813,7 @@ function combat_gain_ink(_amount) {
 }
 
 /// @func combat_ink_pot()
-/// @desc Where your inkwell sits in a fight (F400): just before the action queue, as it was before the ink tray (Jared,
+/// @desc Where your inkwell sits in a fight (F403): just before the action queue, as it was before the ink tray (Jared,
 ///       2026-12-03), off the left end of the centred queue, a little bigger. { cx, cy, s, x1, y1, x2, y2 }: the pot's middle as draw_inkwell takes it, its scale, and
 ///       a box round the pot, quill and the number under it, which is its hover and click area and the tips' target.
 function combat_ink_pot() {
@@ -832,7 +832,7 @@ function combat_inkwell_pos() {
 
 /// @func draw_bag_spot()
 /// @desc Where the draw bag's sprite is drawn (sDiceBag frame 0, origin bottom left) and its scale: smaller, bottom left,
-///       in a fight (F400), with the discard bag below and right of it; full size elsewhere.
+///       in a fight (F403), with the discard bag below and right of it; full size elsewhere.
 function draw_bag_spot() {
 	var _gh = display_get_gui_height();
 	if (room == rmCombat) return { x: 70, y: _gh - 100, s: 0.85 }; // out of the corner a little (2026-12-03)
@@ -871,7 +871,7 @@ function combat_shuffle_effect(_n) {
 
 /// @func combat_discard_spot()
 /// @desc Where the discard pile sits in a fight (its sprite's draw position, origin bottom left, and scale s): smaller,
-///       below and right of the draw bag, bottom left (F400), so End Turn has the bottom right to itself. Spent
+///       below and right of the draw bag, bottom left (F403), so End Turn has the bottom right to itself. Spent
 ///       dice fly here.
 function combat_discard_spot() {
 	return { x: 212, y: display_get_gui_height() - 38, s: 0.7 };
@@ -3511,7 +3511,8 @@ function draw_ink_drop(_x, _y, _size) {
 ///       in hand is drawn again on top, edged in yellow: left-click rerolls it (3), right-click redraws it (3). Every
 ///       one has a tooltip with its cost tag; the cursor is a quill (cursor_draw). End Turn reads "Confirm"
 ///       (drawn in its place, the queue left in full colour); it, the inkwell or Enter closes the log, and the inkwell
-///       opens it any time on your turn. The cursor is a quill only over something it can change (quill_over).
+///       opens it any time on your turn. The cursor is always the quill; what it can act on grows and gets a thick ink
+///       outline when hovered (ink_hover_outline_circle / _rect, 2026-12-03).
 function combat_insight_view_draw() {
 	if (!instance_exists(oCombat) || !oCombat.insight_view) return;
 	with (oCombat) {
@@ -3583,8 +3584,9 @@ function combat_insight_view_draw() {
 			var _seal_hov = mouse_hovering(_et.x1, _et.y1, _et.x2 - _et.x1, _et.y2 - _et.y1, false, soSlotHover, noone, true, UI_LAYER.POPUP);
 			if (_seal_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Done", "Put your ink away. Unspent ink carries over.");
 			_seal_click = _seal_hov && mouse_check_button_pressed(mb_left);
+			if (_seal_hov) ink_hover_outline_rect(_et.x1, _et.y1, _et.x2, _et.y2); // the quill is over it
 		}
-		if (_ink_hov || _seal_hov) quill_over = true; // clickable: the normal pointer (cursor_draw)
+		if (_ink_hov || _seal_hov) quill_over = true; // clickable (doodling stays off)
 
 		// each intent: icon buttons under its tag (Jared, 2026-11-22: icons, like the dice's): Rewrite (a quill: it picks a
 		// different move) on the left and Reveal (an eye: its exact number) on the right (Jared, 2026-11-24)
@@ -3616,6 +3618,7 @@ function combat_insight_view_draw() {
 			var _ihov = !_rb_hov && !_wb_hov && _n > 0 && mouse_hovering(_ir.x, _ir.y, _ir.w, _ir.h, true, noone, noone, true, UI_LAYER.POPUP);
 			if (_ihov) {
 				quill_over = true;
+				ink_hover_outline_rect(_ir.x - _ir.w / 2, _ir.y - _ir.h / 2, _ir.x + _ir.w / 2, _ir.y + _ir.h / 2); // the quill is over it
 				if (mouse_check_button_pressed(mb_left) && _can_reveal) {
 					if (combat_insight_can(_rcost)) _do_reveal = true;
 					else throw_error("Not enough ink", "This costs " + string(_rcost) + " ink.");
@@ -3666,31 +3669,37 @@ function combat_insight_view_draw() {
 				var _ip = 0.5 + 0.5 * sin(current_time / 110);
 				draw_die_shape(x, y, _r * _ring_k * (1.36 + 0.08 * _ip), dice_value, c_white, tumble_angle, 0.3 + 0.4 * _ip);
 			}
-			// an ink edge (stronger when hovered), then the die itself, on top of the log
+			// an ink edge, then the die itself, on top of the log. Hovered (the quill over it): it grows and the edge turns
+			// into a thick dark ink outline, so you can tell a click will do something (Jared, 2026-12-03)
 			var _glow = (_rr_can || _rd_can) ? (_hov ? 1 : 0.7) : 0.3;
-			draw_die_shape(x, y, _r * _ring_k * (_hov ? 1.22 : 1.16), dice_value, global.color_intel, tumble_angle, _glow);
-			if (_rr_can || _rd_can) wet_ink_die(x, y, _r * _ring_k * (_hov ? 1.22 : 1.16), dice_value, tumble_angle); // the edge sloshes
-			draw_die(x, y, _r * (_hov ? 1.08 : 1), dice_value, _face, die_colours(struct.possible_type), tumble_angle, 1, struct);
+			if (_hov && (_rr_can || _rd_can)) draw_die_shape(x, y, _r * _ring_k * 1.38, dice_value, global.ui_col.ink, tumble_angle, 0.95);
+			draw_die_shape(x, y, _r * _ring_k * (_hov ? 1.28 : 1.16), dice_value, global.color_intel, tumble_angle, _glow);
+			if (_rr_can || _rd_can) wet_ink_die(x, y, _r * _ring_k * (_hov ? 1.28 : 1.16), dice_value, tumble_angle); // the edge sloshes
+			draw_die(x, y, _r * (_hov ? 1.14 : 1), dice_value, _face, die_colours(struct.possible_type), tumble_angle, 1, struct);
 			// its keyword icons over the redrawn die, as in hand (oDice Draw GUI): they were hidden under it (Jared, 2026-11-24)
 			if (!tumbling) draw_dice_keywords(struct, x, y + die_bottom_edge(dice_value, _r), 1.15 * scale, 1, "hand");
 			if (_inky) draw_ink_drop(x + _r * 0.85, y - _r * 0.85, 14 * scale);
 			if (!tumbling && die_is_mocked(struct)) draw_mock_mark(x, y - _r - 6, scale); // lit with it, so you see it before rerolling (B133)
 			}
+			var _btn_hov = false;
 			if (_ready) {
-				// two icon buttons over the die, side by side (Jared, 2026-11-22): reroll left, redraw right
+				// one button over the die, redraw (Jared, 2026-12-03: clicking the die rerolls, so its button went); a
+				// face-down die (Mist) also has reveal, to its left
 				var _top_y = y - _r * _ring_k - 30;
-				var _bdx = _hid ? 56 : 30; // a face-down die has a third button between the two
-				var _b1 = ink_icon_button(x - _bdx, _top_y, "reroll", INSIGHT_COST_REROLL, _rr_can);
-				var _b2 = ink_icon_button(x + _bdx, _top_y, "redraw", INSIGHT_COST_REDRAW, _rd_can);
+				var _b2 = ink_icon_button(x + (_hid ? 30 : 0), _top_y, "redraw", INSIGHT_COST_REDRAW, _rd_can);
 				if (_hid) {
-					var _b3 = ink_icon_button(x, _top_y, "reveal", INSIGHT_COST_REVEAL, _rv_can);
+					var _b3 = ink_icon_button(x - 30, _top_y, "reveal", INSIGHT_COST_REVEAL, _rv_can);
 					if (_b3.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Reveal", "Turn this die face up.\nMist: dice are face down this turn.", undefined, 0, undefined, INSIGHT_COST_REVEAL, "ink");
 					if (_b3.click) { _clicked = id; _clicked_what = "reveal"; }
+					_btn_hov = _b3.hover;
 				}
-				if (_b1.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Reroll", "Roll this die again.\nOr left-click the die." + (die_is_mocked(struct) ? "\nMocked: it still rolls 1." : "") + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REROLL, "ink");
-				if (_b2.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Redraw", "Discard this die and draw a new one.\nOr right-click the die." + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REDRAW, "ink");
-				if (_b1.click) { _clicked = id; _clicked_what = "reroll"; }
+				if (_b2.hover) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Redraw", "Discard this die and draw a new one." + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REDRAW, "ink");
 				if (_b2.click) { _clicked = id; _clicked_what = "redraw"; }
+				_btn_hov = _btn_hov || _b2.hover;
+			}
+			if (_hov && !_btn_hov) {
+				// the die itself: left-click rerolls, right-click redraws
+				queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Reroll or redraw", "Left-click to reroll.\nRight-click to redraw." + (die_is_mocked(struct) ? "\nMocked: it still rolls 1." : "") + (_inky ? "\n" + struct.name + ": " + struct.description : ""), undefined, 0, undefined, INSIGHT_COST_REROLL, "ink");
 			}
 			if (_hov) {
 				other.quill_over = true;
@@ -3712,7 +3721,7 @@ function combat_insight_view_draw() {
 		ink_costs_draw();
 
 		// your ink in its inkwell; what a hovered action would spend flickers
-		draw_ink_pot(1, ink_preview, 0, 0, false); // exactly over its sketch on the page, no glow, no quill: the quill is your cursor
+		draw_ink_pot(_ink_hov ? 1.08 : 1, ink_preview, 0, 0, false); // over its sketch on the page, no glow, no quill (the quill is your cursor); hovered, it grows
 
 		// drawing on the page: a left click on nothing starts a stroke (Jared, 2026-11-22)
 		ink_doodle_step(quill_over || _ink_hov || _seal_hov || ink_preview > 0);
@@ -3811,7 +3820,7 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 }
 
 /// @func draw_ink_pot(_scale, _preview, _glow, _lift, _quill)
-/// @desc Your ink in the inkwell (F400): draw_inkwell's pot shape, bigger, in clear glass with a dark rim, so the only
+/// @desc Your ink in the inkwell (F403): draw_inkwell's pot shape, bigger, in clear glass with a dark rim, so the only
 ///       blue is the ink (Jared, 2026-12-03). The quill behind it, then the glass (body and neck, a dark rim) and the ink
 ///       through shInkLiquid, then your ink as a number over the bottom of the pot ("6/12", with a black stroke). The level
 ///       follows oCombat's ink_bar_x (it eases after your ink and lands exactly on it); ink_slosh tips and ripples the
@@ -4173,7 +4182,7 @@ function combat_timeline_draw(_ink = false) {
 				// you can afford stays in colour (Jared, 2026-11-22). It still says what it is
 				draw_set_font(font_tip());
 				var _num0 = intent_has_numbers(_en.intent.move) ? intent_number_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) : "";
-				var _w0 = 62 + 24 * (min(2, array_length(string_split(_en.intent.move.action_type, "/"))) - 1) + ((_num0 != "") ? intent_text_width(_num0) + 8 : 0);
+				var _w0 = 62 + 24 * (min(2, array_length(string_split(_en.intent.move.action_type, "/"))) - 1) + ((_num0 != "") ? intent_text_width(_num0) + 14 : 0); // a touch more room after the number (2026-12-03)
 				if (ink_drag_enemy == undefined && mouse_hovering(_gx, _my, _w0, 34, true, noone, noone, true, _layer)) {
 					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(_en.data.name) + ": " + string(_en.intent.move.move_name), intent_hover_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) + "\n" + enemy_point_text(_en));
 					if (_movable && mouse_check_button_pressed(mb_left)) throw_error("Not enough ink", "Moving it costs " + string(INK_COST_MOVE) + " ink.");
@@ -4193,7 +4202,7 @@ function combat_timeline_draw(_ink = false) {
 			draw_set_font(font_tip());
 			var _parts = string_split(_en.intent.move.action_type, "/"); // a move that attacks and blocks shows both icons (Jared, 2026-11-28)
 			var _np = min(2, array_length(_parts));
-			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? intent_text_width(_num) + 8 : 0) + (_movable ? 26 : 0); // room for the grip
+			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? intent_text_width(_num) + 14 : 0) + (_movable ? 26 : 0); // room after the number (2026-12-03) and for the grip
 			if (_can) wet_ink_rect(_gx - _w / 2 - 3, _my - 20, _gx + _w / 2 + 3, _my + 20, 12); // the edge sloshes: it can be moved
 			draw_set_color(_col);
 			draw_roundrect_ext(_gx - _w / 2 - 3, _my - 17 - 3, _gx + _w / 2 + 3, _my + 17 + 3, 12, 12, false);
@@ -4825,14 +4834,33 @@ function ink_doodles_draw() {
 	}
 }
 
+/// @func ink_hover_outline_circle(_cx, _cy, _r)
+/// @desc In the ink view, what the quill is over and can act on gets a thick dark ink outline (Jared, 2026-12-03: the
+///       cursor is always the quill, so clickable things need their own feedback). A ring round a circle of radius _r.
+function ink_hover_outline_circle(_cx, _cy, _r) {
+	draw_set_color(global.ui_col.ink);
+	for (var k = 0; k < 24; k++) draw_line_width(_cx + lengthdir_x(_r + 2, k * 15), _cy + lengthdir_y(_r + 2, k * 15), _cx + lengthdir_x(_r + 2, (k + 1) * 15), _cy + lengthdir_y(_r + 2, (k + 1) * 15), 5);
+	draw_set_color(c_white);
+}
+
+/// @func ink_hover_outline_rect(_x1, _y1, _x2, _y2)
+/// @desc The same thick ink outline round a rectangle (an intent tag), with rounded corners.
+function ink_hover_outline_rect(_x1, _y1, _x2, _y2) {
+	draw_set_color(global.ui_col.ink);
+	for (var k = 0; k < 5; k++) draw_roundrect_ext(_x1 - 3 - k, _y1 - 3 - k, _x2 + 3 + k, _y2 + 3 + k, 10, 10, true);
+	draw_set_color(c_white);
+}
+
 /// @func ink_icon_button(_cx, _cy, _icon, _cost, _ok)
 /// @desc A round ink button with an icon, its cost as a pip at its lower right (ink_cost_pip): "reroll" (a die in a turning
 ///       arrow), "redraw" (a die between two swap arrows), "reveal" (an eye) or "rewrite" (a quill). Like ink_button: the pips it costs flicker on hover, faded
 ///       when you can't afford it, its edge sloshes (wet_ink_circle). Returns { hover, click }.
 function ink_icon_button(_cx, _cy, _icon, _cost, _ok, _size = 1) {
 	var _hov = mouse_hovering(_cx, _cy, 44 * _size, 44 * _size, true, soSlotHover, noone, true, UI_LAYER.POPUP);
-	var _r = 20 * _size * ((_hov && _ok) ? 1.1 : 1);
+	var _r = 20 * _size * ((_hov && _ok) ? 1.18 : 1);
 	if (_ok) wet_ink_circle(_cx, _cy, _r + 2);
+	if (_hov && _ok) ink_hover_outline_circle(_cx, _cy, _r + 3); // the quill is over it: a thick ink outline (2026-12-03)
+	if (_hov) oCombat.quill_over = true;
 	// a solid ink disc with a pale icon, black-rimmed with a shadow, so it stands out over paper and enemy art (Jared,
 	// 2026-11-22: pale ones got lost under the intents). One you can't afford is grey.
 	// One you can't afford is drawn like the inked page around it: parchment, an ink rim and an ink icon (Jared,

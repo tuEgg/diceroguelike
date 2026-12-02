@@ -675,10 +675,11 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 		var _icon_w = sprite_get_width(sIntentIcons) * _is;
 		var _gap = (text != "") ? 12 * _is : 0;
 		var text_w = _icon_w + _gap + intent_text_width(text) * _is;
-		var tag_w = text_w + 28 * _is, tag_h = 92 * _is; // even padding: about 10 px a side, 8 above and below the icon
+		var _rpad = 10 * _is; // a touch more room after the number (Jared, 2026-12-03)
+		var tag_w = text_w + 28 * _is + _rpad, tag_h = 92 * _is; // even padding: about 10 px a side (plus _rpad on the right), 8 above and below the icon
 		
 		var sprite = sIntentIcons;
-		var icon_x = xx - text_w / 2 + _icon_w / 2;
+		var icon_x = xx - text_w / 2 - _rpad / 2 + _icon_w / 2; // the content shifts left by half the extra, so the extra is all on the right
 		var text_x = icon_x + _icon_w / 2 + _gap;
 		var bonus_scale = 1;
 
@@ -1033,7 +1034,7 @@ if (state != CombatState.PLAYER_DEAD) {
 
 	// (the old ring gauge: the inkwell's ink level shows it now)
 
-	// the inkwell (F400): your ink, just before the queue; clicking it opens the ink view
+	// the inkwell (F403): your ink, just before the queue; clicking it opens the ink view
 	var _fk = combat_ink_pot();
 	var intel_hover = !show_rewards && mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false); // no hover under the rewards
 	ink_quill_lift = lerp(ink_quill_lift, intel_hover ? 1 : 0, 0.25); // hovered, the quill rises out of the pot, ready to pick up

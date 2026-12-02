@@ -1425,7 +1425,7 @@ function boss_preview_draw() {
 
 	// the boss, standing on a shadow (its sprite is anchored at its feet, as in a fight), shrunk to fit the page
 	var _fit = 324 / sprite_get_height(sEnemies);
-	var _foot = _py1 + 318; // the art sits low in its frame, so the block is centred on the page
+	var _foot = _py1 + 272; // the art sits low in its frame; the block sits high, leaving room under Continue (2026-12-03)
 	draw_set_alpha(0.35);
 	draw_set_color(c_black);
 	draw_ellipse(_gw / 2 - 110, _foot - 8, _gw / 2 + 110, _foot + 14, false);
@@ -1436,12 +1436,12 @@ function boss_preview_draw() {
 	draw_set_font(ftHuge);
 	draw_set_color(global.ui_col.ink);
 	var _ts = min(1, (_pw - 80) / max(1, string_width(_title)));
-	draw_text_transformed(_gw / 2, _py1 + 372, _title, _ts, _ts, 0);
+	draw_text_transformed(_gw / 2, _py1 + 326, _title, _ts, _ts, 0);
 	draw_set_font(ftBigger);
 	draw_set_color(global.ui_col.ink_soft);
-	draw_text_ext(_gw / 2, _py1 + 430, chapter_boss_line(_e.name), -1, _pw - 100);
+	draw_text_ext(_gw / 2, _py1 + 384, chapter_boss_line(_e.name), -1, _pw - 100);
 
-	var _btn = ui_primary(_gw / 2, _py1 + _ph - 56, 300, 80, "Continue", true, "", UI_LAYER.POPUP);
+	var _btn = ui_primary(_gw / 2, _py1 + _ph - 96, 300, 80, "Continue", true, "", UI_LAYER.POPUP); // well clear of the page's bottom edge
 	if (_btn.click) {
 		boss_preview = false;
 		global.ui_layer = UI_LAYER.BASE;
@@ -2547,6 +2547,34 @@ function spread_routes_draw(_spots) {
 			route_draw(_sp.x, _sp.y, book_right_x, _spots.strait.y, (strait.chosen == s && strait.leaving) ? _taken : (strait.chosen == -1 || strait.chosen == s ? _poss : _gone));
 		}
 	}
+}
+
+/// @func draft_routes_draw()
+/// @desc While drafting (Jared, 2026-12-03): the courses appear as the pages are taken, not only after Embark. With the
+///       first page taken: in from the book's left edge and along its stops; with the second: on through the gap
+///       between the pages (where the left page's sea stop will be) and along its stops, then out past the strait to
+///       the book's right edge. All faint, as untaken courses are (spread_routes_draw takes over after Embark).
+function draft_routes_draw() {
+	if (world_state != WORLD_STATE.DRAFTING || pages_drafted < 1) return;
+	var _n = ds_list_size(chosen_pages);
+	if (_n < pages_drafted) return;
+	var _poss = 0.38, _gh = display_get_gui_height(), _half = sprite_get_width(sMapParchment) / 2;
+	var _l = chosen_pages[| _n - pages_drafted];
+	if (page_is_boss(_l)) return;
+	var _L = _l.nodes, _ln = ds_list_size(_L);
+	if (_ln == 0) return;
+	route_draw(book_left_x, _gh / 2, _L[| 0].x, _L[| 0].y, _poss);
+	for (var i = 0; i < _ln - 1; i++) route_draw(_L[| i].x, _L[| i].y, _L[| i + 1].x, _L[| i + 1].y, _poss);
+	if (pages_drafted < 2) return;
+	var _r = chosen_pages[| _n - 1];
+	var _R = _r.nodes, _rn = ds_list_size(_R);
+	if (_rn == 0) return;
+	// each page's course to its own sea stop is drawn by page_passage_preview; these carry on from the stops
+	if (page_passage(_l) != "") route_draw(_l.x + _half + 70, _l.y, _R[| 0].x, _R[| 0].y, _poss); // from the left page's stop (spread_sea_spots' buoy)
+	else route_draw(_L[| _ln - 1].x, _L[| _ln - 1].y, _R[| 0].x, _R[| 0].y, _poss);
+	for (var i = 0; i < _rn - 1; i++) route_draw(_R[| i].x, _R[| i].y, _R[| i + 1].x, _R[| i + 1].y, _poss);
+	if (page_passage(_r) != "") route_draw(_r.x + _half + 80, _r.y, book_right_x, _r.y, _poss); // from the strait out
+	else route_draw(_R[| _rn - 1].x, _R[| _rn - 1].y, book_right_x, _r.y, _poss);
 }
 
 /// @func boat_sail_toward(_tx, _ty)

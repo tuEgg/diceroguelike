@@ -1,4 +1,4 @@
-// The inkwell (F400): draw_ink_pot draws one rectangle over the pot, and this paints it as clear glass (draw_inkwell's
+// The inkwell (F403): draw_ink_pot draws one rectangle over the pot, and this paints it as clear glass (draw_inkwell's
 // body and neck, a dark rim) with the ink inside the body, so the only blue is the ink (Jared,
 // 2026-12-03). The ink is "A. Warped ink" of docs/mockups/ink-liquid.html (domain-warped noise lit like a wet surface)
 // kept to a narrow range of tones. The level rises with your ink in equal steps of height; the surface tips and ripples

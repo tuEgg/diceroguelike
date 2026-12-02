@@ -11,7 +11,7 @@ if (pending_reward_die != undefined) {
 // the pause menu freezes the fight (F35); it is still drawn behind the menu
 if (instance_exists(oRunManager) && oRunManager.paused) exit;
 
-// the inkwell's ink level (F373, F400): eases after your ink without overshooting (critically damped), and lands exactly on it, so the
+// the inkwell's ink level (F373, F403): eases after your ink without overshooting (critically damped), and lands exactly on it, so the
 // level always reads as your ink; the slosh is a separate, purely visual spring kicked by the fill's movement
 if (ink_bar_x < -999) ink_bar_x = max(0, player_intel);
 var _ink_to = max(0, player_intel);

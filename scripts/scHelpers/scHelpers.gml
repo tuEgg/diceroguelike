@@ -2365,9 +2365,9 @@ function draw_mouse_hint(_x, _y, _button, _text, _scale = 1, _lit = c_red, _text
 ///       hover or click, and dips while the button is held. The system cursor is hidden while it's on.
 function cursor_draw() {
 	var _on = global.custom_cursor;
-	// the log: the cursor is a quill (draw_quill), its nib at the mouse, except over something you can click or drag
-	// (quill_over), where it's the normal one (Jared, 2026-11-22). Drawing keeps the quill.
-	var _quill = instance_exists(oCombat) && oCombat.insight_view && !global.show_settings && (!oCombat.quill_over || oCombat.ink_drawing);
+	// the log: the cursor is always the quill (draw_quill), its nib at the mouse (Jared, 2026-12-03: the quill is what
+	// rerolls and rewrites; what you can click scales up and gets an ink outline instead, ink_hover_outline)
+	var _quill = instance_exists(oCombat) && oCombat.insight_view && !global.show_settings;
 	var _hide = _on || _quill;
 	if (_hide != global.cursor_hidden) {
 		window_set_cursor(_hide ? cr_none : cr_default);
