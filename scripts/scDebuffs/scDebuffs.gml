@@ -333,51 +333,7 @@ function define_buffs_and_debuffs() {
 	    ]
 	};
 	
-	buff_intel = {
-	    _id: "intel",
-		name: "Queued ink",
-	    duration: 1,  // lasts 1 full turn
-		amount: 1,
-	    desc: "Ink carried into next turn.",
-	    icon_index: 2,
-		debuff: false,
-		color: make_color_rgb(210, 210, 0),
-		stackable: true, // if false, increase duration when adding more, otherwise increase amount
-		remove_next_turn: false,
-		removal_event: "on_turn_start",
-	    effects: [
-	        {
-	            trigger: "on_turn_start",
-	            modify: function(_ctx) {
-					oCombat.player_intel += _ctx.debuff.amount;
-				}
-	        }
-	    ]
-	};
-	
-	// insight for each of the next 2 turns (Radar die). Its own buff so it stacks only with more of the same: merged into
-	// "Queued insight" it would either cut the 2 turns to 1 or make the whole queue last 2 (Jared, 2026-11-20)
-	buff_intel_lasting = {
-	    _id: "intel_lasting",
-		name: "Lasting ink",
-	    duration: 2,
-		amount: 1,
-	    desc: "Gain ink at the start of each turn.",
-	    icon_index: 14,
-		debuff: false,
-		color: make_color_rgb(230, 190, 40),
-		stackable: true, // more of it adds to the amount (it all runs out together)
-		remove_next_turn: false,
-		removal_event: "on_turn_start",
-	    effects: [
-	        {
-	            trigger: "on_turn_start",
-	            modify: function(_ctx) {
-					oCombat.player_intel += _ctx.debuff.amount;
-				}
-	        }
-	    ]
-	};
+	// (the "Queued ink" and "Lasting ink" buffs are gone, 2026-12-02: ink goes straight into the pips, combat_gain_ink)
 
 	buff_might = {
 	    _id: "might",
@@ -575,7 +531,7 @@ function draw_mock_mark(_x, _y, _scale = 1) {
 ///       amount. An effect has no amount, doesn't stack, and shows the turns it has left (Bind, Rot, Mock, Stunned...).
 function buff_kind(_template) {
 	switch (_template._id) {
-		case "might": case "balance": case "intel": case "reserve": return "amount";
+		case "might": case "balance": case "reserve": return "amount";
 	}
 	return "effect";
 }
@@ -635,9 +591,7 @@ function buff_time_badge(_cx, _cy, _permanent, _sc = 1) {
 function buff_icon_draw(_x, _y, _inst, _list, _is_player, _sc = 1) {
 	var _w = sprite_get_width(sDebuffIcon) * _sc, _h = sprite_get_height(sDebuffIcon) * _sc; // _sc: the rows by the health bars draw smaller (2026-12-02)
 	var _cx = _x + _w / 2, _cy = _y + _h / 2;
-	// ink coming: the inkwell, as you click for the ink view (Jared, 2026-11-22)
-	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7 * _sc, 1, false);
-	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, _sc, _sc, 0, _inst.template.color, 1.0);
+	draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, _sc, _sc, 0, _inst.template.color, 1.0);
 	if (buff_kind(_inst.template) == "amount") buff_time_badge(_x + _w - 5 * _sc, _y + 5 * _sc, _inst.permanent, max(_sc, 0.85)); // all fight or this turn, at a glance
 	var _t = buff_icon_text(_inst);
 	if (_t.text != "") {

@@ -510,8 +510,8 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 		case "INTEL":
 			if (_source == "player") {
 				sfx_play(soInk2, AUDIO_GROUP.SFX, random_range(0.01, 0.05), 0.8); // wet, as when it's moved (Jared, 2026-11-22)
-				// insight counts next turn
-				apply_buff("player", oRunManager.buff_intel, 1, amount, oRunManager.buff_intel.remove_next_turn, { source: _source, index: _source_index });
+				// the ink goes straight into the pips (Jared, 2026-12-02: no more queued ink)
+				combat_gain_ink(amount);
 				var num = spawn_floating_number("player", amount, -1, global.text_intel, 1, -1, _dice_list_index);
 				num.x += 20;
 				num.y -= 20;
@@ -800,6 +800,16 @@ function is_mouse_over_discard_button() {
 	var _x1 = _s.x - sprite_get_xoffset(sDiceBag) - 10, _y1 = _s.y - sprite_get_yoffset(sDiceBag) - 10;
 	var mx = device_mouse_x_to_gui(0), my = device_mouse_y_to_gui(0);
 	return (mx > _x1 && mx < _x1 + sprite_get_width(sDiceBag) + 20 && my > _y1 && my < _y1 + sprite_get_height(sDiceBag) + 20);
+}
+
+/// @func combat_gain_ink(_amount)
+/// @desc Ink straight into your pips, up to the most you can hold (it can't lift you past the cap, and never lowers ink
+///       you already had above it). Returns what was added.
+function combat_gain_ink(_amount) {
+	if (!instance_exists(oCombat) || _amount <= 0) return 0;
+	var _gain = max(0, min(_amount, intel_max() - oCombat.player_intel));
+	oCombat.player_intel += _gain;
+	return _gain;
 }
 
 /// @func combat_inkwell_pos()
@@ -3867,10 +3877,15 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 				var _xe = _xr;
 				if (_f < 1) _xe = min(_xr, _xl + _f * (_xr - _xl) + _amp * sin((_py + dy) * 0.3 + _t * 0.007) + (_slosh * dy * 0.6));
 				if (_xe <= _xl) continue;
-				// a shimmer in the liquid: a slow pale band, a little stronger while it sloshes
-				var _sh = max(0, sin(dy * 0.35 + _t * 0.004 + _slosh * 2)) * (0.08 + min(0.25, abs(_slosh) * 0.6));
-				draw_set_color(merge_colour(_col, _surf, _sh));
-				draw_rectangle(_xl, _py + dy, _xe, _py + dy + 2, false);
+				// a shimmer in the liquid: pale bands drifting left to right, leaning a little (each row's phase is offset by its
+				// height, so the bands slant instead of reading as scan lines), two out-of-step waves, stronger while it sloshes
+				var _amt = 0.12 + min(0.3, abs(_slosh) * 0.7);
+				for (var _sx = _xl; _sx < _xe; _sx += 7) {
+					var _ph = (_sx - _px) * 0.11 - dy * 0.2 - _t * 0.0045 + _slosh * 2 + i * 0.9;
+					var _sh = (0.6 * max(0, sin(_ph)) + 0.4 * max(0, sin(_ph * 0.47 + 1.7))) * _amt;
+					draw_set_color(merge_colour(_col, _surf, _sh));
+					draw_rectangle(_sx, _py + dy, min(_sx + 7, _xe), _py + dy + 2, false);
+				}
 				if (_f < 1 && _xe < _xr) { // the liquid's edge, a pale line
 					draw_set_color(_surf);
 					draw_rectangle(max(_xl, _xe - 2), _py + dy, _xe, _py + dy + 2, false);

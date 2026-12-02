@@ -816,7 +816,7 @@ function generate_dice_bag() {
 	
 	global.die_lookout = make_die_struct(
 	    1, 6, "INTEL", "INTEL", "", "Lookout die",
-	    "Stowaway: Gain 3 ink next turn.",
+	    "Stowaway: Gain 3 ink.",
 		"uncommon", // F242
 		40,
 	    [
@@ -824,7 +824,7 @@ function generate_dice_bag() {
 	            trigger: "on_not_used",
 	            modify: function(_context) {
 					var amount = 3;
-	                apply_buff("player", oRunManager.buff_intel, 1, amount, oRunManager.buff_intel.remove_next_turn, { source: "player", index: -1 });
+	                combat_gain_ink(amount);
 					var num = spawn_floating_number("player", amount, -1, global.text_intel, 1, -1, 0);
 					num.x += 20;
 					num.y -= 20;

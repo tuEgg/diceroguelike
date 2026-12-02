@@ -114,4 +114,5 @@ Build enemy rules as **buff templates on the enemy** (scDebuffs shape: `_id, nam
 - **Favourite:** `deal_single_die` takes the Favourite die with the lowest uid in the bag first, on every deal.
 - **Giant Conch:** a broken shell sets `state.broken`; it stuns at once if the Conch hasn't acted, and every case again at the start of its next turn, where the shell gives +1 Might and Balance and removes itself.
 - **Enemy numbers (F383):** `intent_number_text`: Settings > Gameplay > Enemy numbers (`global.enemy_numbers_index`): Dice `intent_dice_text` "2d6+2" or Range "4-14"; revealed, `intent_hits_text` lists each die with the enemy's buffs ("7 + 4").
-- **Buff time badge (F366):** `buff_icon_draw` puts `buff_time_badge` on every amount buff (Might, Balance, queued ink, kept dice): a gold loop = lasts all fight, a pale hourglass = this turn only. Drawn in code until there is art.
+- **Ink is immediate (F387):** `combat_gain_ink(amount)` (scCombatScripts) adds ink to `player_intel` up to `intel_max()`; Ink dice (the INTEL action in `process_action`) and the Lookout die use it. The Queued ink and Lasting ink buffs no longer exist.
+- **Buff time badge (F366):** `buff_icon_draw` puts `buff_time_badge` on every amount buff (Might, Balance, kept dice): a gold loop = lasts all fight, a pale hourglass = this turn only. Drawn in code until there is art.
