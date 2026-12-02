@@ -21,7 +21,7 @@ aq_min_right = global.player_x + 230 * global.ui_scale + aq_total_w; // the queu
 aq_start_x = min(aq_start_x, _q_right - aq_total_w);
 aq_start_x = max(aq_start_x, global.player_x + 230 * global.ui_scale);
 var aq_start_y = gui_h / 2 - 92; // the fight sits higher, leaving the bottom right to End Turn and the tray's edge clear
-aq_left = aq_start_x; aq_mid_y = aq_start_y + aq_tile_w / 2;
+aq_left = aq_start_x; aq_mid_y = aq_start_y + aq_tile_w / 2; // the inkwell sits just before the queue (combat_ink_pot)
 aq_x0 = aq_start_x; aq_y0 = aq_start_y; aq_step = aq_tile_w + aq_tile_padding; // for the timeline track (combat_timeline_draw)
 
 // Keep tile_scale list synced with action_queue size
@@ -1039,7 +1039,7 @@ if (state != CombatState.PLAYER_DEAD) {
 
 	// (the old ring gauge: the inkwell's ink level shows it now)
 
-	// the inkwell (F400): your ink, under your health bar; clicking it opens the ink view
+	// the inkwell (F400): your ink, just before the queue; clicking it opens the ink view
 	var _fk = combat_ink_pot();
 	var intel_hover = !show_rewards && mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false); // no hover under the rewards
 	intel_scale = intel_hover ? lerp(intel_scale, 1.04, 0.2) : lerp(intel_scale, 1.0, 0.2);
@@ -1051,7 +1051,7 @@ if (state != CombatState.PLAYER_DEAD) {
 		_ink_s *= 1 + 0.05 * _beat * _fade;
 		_ink_glow = _beat * _fade;
 	}
-	draw_ink_pot(_ink_s, false, 0, _ink_glow);
+	draw_ink_pot(_ink_s, 0, _ink_glow);
 	if (intel_hover) {
 		var _tip_was_active = global.tooltip_active;
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");

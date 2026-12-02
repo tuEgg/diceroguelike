@@ -813,13 +813,14 @@ function combat_gain_ink(_amount) {
 }
 
 /// @func combat_ink_pot()
-/// @desc Where your inkwell sits in a fight (F400): left of the hand, under your health bar, above and right of the bags
-///       (Jared, 2026-12-03). { cx, cy, s, x1, y1, x2, y2 }: the pot's middle as draw_inkwell takes it, its scale, and a
-///       box round the pot and quill, which is its hover and click area and the tips' target.
+/// @desc Where your inkwell sits in a fight (F400): just before the action queue, as it was before the ink tray (Jared,
+///       2026-12-03), but bigger. { cx, cy, s, x1, y1, x2, y2 }: the pot's middle as draw_inkwell takes it, its scale, and
+///       a box round the pot, quill and the number under it, which is its hover and click area and the tips' target.
 function combat_ink_pot() {
-	var _gh = display_get_gui_height();
-	var _s = 2.4, _cx = 330, _cy = _gh - 195;
-	return { cx: _cx, cy: _cy, s: _s, x1: _cx - 27 * _s, y1: _cy - 42 * _s, x2: _cx + 28 * _s, y2: _cy + 26 * _s };
+	var _s = 1.5;
+	var _cx = global.player_x + 150, _cy = global.player_y + 10;
+	if (instance_exists(oCombat) && variable_instance_exists(oCombat, "aq_left")) { _cx = oCombat.aq_left - 84 * global.ui_scale; _cy = oCombat.aq_mid_y - 8; }
+	return { cx: _cx, cy: _cy, s: _s, x1: _cx - 27 * _s, y1: _cy - 42 * _s, x2: _cx + 28 * _s, y2: _cy + 24 * _s + 40 };
 }
 
 /// @func combat_inkwell_pos()
@@ -3713,8 +3714,8 @@ function combat_insight_view_draw() {
 		wet_ink_draw();
 		ink_costs_draw();
 
-		// your ink in its inkwell, the quill lifted out; what a hovered action would spend flickers
-		draw_ink_pot(_ink_hov ? 1.04 : 1, true, ink_preview, 1);
+		// your ink in its inkwell; what a hovered action would spend flickers
+		draw_ink_pot(1, ink_preview, 0); // exactly over its sketch on the page (no hover swell, so no second quill), no glow
 
 		// drawing on the page: a left click on nothing starts a stroke (Jared, 2026-11-22)
 		ink_doodle_step(quill_over || _ink_hov || _seal_hov || ink_preview > 0);
@@ -3812,49 +3813,43 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 	for (var i = 0; i < _n; i++) draw_line_width(_pts[i][0], _pts[i][1], _pts[(i + 1) mod _n][0], _pts[(i + 1) mod _n][1], _lw);
 }
 
-/// @func draw_ink_pot(_scale, _open, _preview, _glow)
-/// @desc Your ink in the inkwell (F400): draw_inkwell's pot and quill scaled up, the glass and the ink inside it through
-///       shInkLiquid, a shine, and your ink as a number on the glass ("6/12"). The level follows oCombat's ink_bar_x (it
-///       eases after your ink and lands exactly on it); ink_slosh tips and ripples the surface while it moves. _open: the
-///       ink view is open, so the quill is lifted out. _preview: ink a hovered action would spend, which flickers at the
-///       top of the ink. _glow 0..1: a soft halo behind it. Below 0 (Blotted): the spilt pot and a red number.
-function draw_ink_pot(_scale = 1, _open = false, _preview = 0, _glow = 0) {
+/// @func draw_ink_pot(_scale, _preview, _glow)
+/// @desc Your ink in the inkwell (F400): draw_inkwell's pot shape, bigger, in clear glass with no dark outline, so the only
+///       blue is the ink (Jared, 2026-12-03). The quill behind it, then the glass (body and neck, a pale rim) and the ink
+///       through shInkLiquid, then your ink as a number under it ("6/12"). The level follows oCombat's ink_bar_x (it eases
+///       after your ink and lands exactly on it); ink_slosh tips and ripples the surface while it moves. _preview: ink a
+///       hovered action would spend, which flickers at the top of the ink. _glow 0..1: the start-of-turn pulse's halo.
+///       The ink view draws it in the same place, so the page's sketch of it sits exactly under it. Below 0 (Blotted):
+///       draw_inkwell's spilt pot and a red number.
+function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0) {
 	var _p = combat_ink_pot();
 	var _x = _p.cx, _y = _p.cy, _s = _p.s * _scale;
 	var _amount = instance_exists(oCombat) ? oCombat.player_intel : 0;
 	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
 	var _level = _have ? clamp(oCombat.ink_bar_x, 0, INSIGHT_MAX) : clamp(_amount, 0, INSIGHT_MAX);
 	var _slosh = _have ? oCombat.ink_slosh : 0;
-	var _gx = _x, _gy = _y + 8 * _s; // the middle of the glass, where the number sits
+	var _ny = _y + 24 * _s + 22; // the number, under the pot
 	if (_amount < 0) {
 		draw_inkwell(_x, _y, _s, 0, true);
-		ui_numeral(string(_amount), _gx, _gy, 44 * _scale, global.text_attack, 1, fa_center);
+		ui_numeral(string(_amount), _x, _ny, 30 * _scale, global.text_attack, 1, fa_center);
 		return;
 	}
-	// the halo: the start-of-turn pulse, or the ink view open
+	// the start-of-turn pulse's halo
 	if (_glow > 0) {
 		draw_set_alpha(0.3 * _glow);
 		draw_set_color(global.text_intel);
-		draw_circle(_x, _y + 6 * _s, 34 * _s + 8 * _glow, false);
+		draw_circle(_x, _y + 4 * _s, 34 * _s + 8 * _glow, false);
 		draw_set_alpha(1);
 	}
-	// the quill behind the pot, lifted out while the ink view is open
-	draw_quill(_x + 2 * _s, _y - (_open ? 14 : 2) * _s, 44 * _s, _open ? 70 : 62);
-	// the pot: its outline, the neck and the opening (as draw_inkwell)
-	draw_set_color(c_black);
-	draw_roundrect_ext(_x - 25 * _s, _y - 8 * _s, _x + 25 * _s, _y + 24 * _s, 14 * _s, 14 * _s, false);
-	draw_roundrect_ext(_x - 12 * _s, _y - 20 * _s, _x + 12 * _s, _y - 4 * _s, 5 * _s, 5 * _s, false);
-	draw_set_color(make_color_rgb(70, 76, 100));
-	draw_roundrect_ext(_x - 9 * _s, _y - 17 * _s, _x + 9 * _s, _y - 6 * _s, 4 * _s, 4 * _s, false);
+	// the quill, behind the glass
+	if (_amount > 0) draw_quill(_x + 2 * _s, _y - 2 * _s, 44 * _s, 62);
 	// the glass and the ink in it
 	var _sh = shInkLiquid;
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
 	shader_set(_sh);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_cx"), _gx);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_cy"), _gy);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_hw"), 22 * _s);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_hh"), 13 * _s);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_rc"), 12 * _s);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_cx"), _x);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_cy"), _y);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_s"), _s);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_max"), INSIGHT_MAX);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_fill"), _level);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_slosh"), _slosh);
@@ -3862,28 +3857,23 @@ function draw_ink_pot(_scale = 1, _open = false, _preview = 0, _glow = 0) {
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_amount"), _amount);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_preview"), _preview);
 	shader_set_uniform_f(shader_get_uniform(_sh, "u_blink"), _blink);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_glow"), _glow);
 	draw_set_alpha(1);
 	draw_set_color(c_white);
-	draw_rectangle(_gx - 23 * _s, _gy - 14 * _s, _gx + 23 * _s, _gy + 14 * _s, false);
+	draw_rectangle(_x - 28 * _s, _y - 23 * _s, _x + 28 * _s, _y + 27 * _s, false);
 	shader_reset();
-	// a shine on the glass
-	draw_set_alpha(0.3);
-	draw_set_color(c_white);
-	draw_roundrect_ext(_x - 18 * _s, _y - 2 * _s, _x - 12 * _s, _y + 12 * _s, 3 * _s, 3 * _s, false);
-	draw_set_alpha(1);
-	// the number, on the glass: your ink, then the most you can hold, smaller
+	// the number, under the pot: your ink, then the most you can hold, smaller
 	var _txt = string(_amount), _max_txt = "/" + string(INSIGHT_MAX);
-	var _bsz = 44 * _scale, _ssz = 20 * _scale;
+	var _bsz = 30 * _scale, _ssz = 18 * _scale;
 	var _big = ui_numeral_font(_bsz), _small = ui_numeral_font(_ssz);
 	draw_set_font(_big.font);
 	var _bw = string_width(_txt) * _big.scale;
 	draw_set_font(_small.font);
 	var _smw = string_width(_max_txt) * _small.scale;
-	var _x0 = _gx - (_bw + _smw) / 2;
-	ui_numeral(_txt, _x0 + 2, _gy + 2, _bsz, c_black, 0.55, fa_left);
-	ui_numeral(_txt, _x0, _gy, _bsz, c_white, 1, fa_left);
-	ui_numeral(_max_txt, _x0 + _bw + 2, _gy + 9 * _scale, _ssz, make_color_rgb(214, 205, 240), 0.9, fa_left);
+	var _x0 = _x - (_bw + _smw) / 2;
+	ui_numeral(_txt, _x0 + 2, _ny + 2, _bsz, c_black, 0.45, fa_left);
+	ui_numeral(_txt, _x0, _ny, _bsz, c_white, 1, fa_left);
+	ui_numeral(_max_txt, _x0 + _bw + 2 + 1, _ny + 6 * _scale + 1, _ssz, c_black, 0.45, fa_left);
+	ui_numeral(_max_txt, _x0 + _bw + 2, _ny + 6 * _scale, _ssz, make_color_rgb(226, 220, 238), 1, fa_left);
 	draw_set_color(c_white);
 }
 
