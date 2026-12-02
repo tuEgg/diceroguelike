@@ -464,6 +464,27 @@ function die_jiggle_pose(_die) {
 	return { scale: 1 + 0.4 * _k * _k, angle: sin((1 - _k) * pi * 5) * 22 * _k };
 }
 
+/// @func draw_sprite_outlined(_spr, _sub, _x, _y, _xscale, _yscale, _rot, _col, _alpha, _flash)
+/// @desc draw_sprite_ext with a black stroke 2 px wide on screen round the figure (shOutline; the radius is divided by the draw scale so it stays 2 px).
+///       _flash draws the figure solid white and keeps the stroke black (the hit flash; the fog flash does not reach a shader). Plain draw if the shader did not compile.
+function draw_sprite_outlined(_spr, _sub, _x, _y, _xscale, _yscale, _rot, _col, _alpha, _flash) {
+	_sub = _sub mod sprite_get_number(_spr); // an index past the last frame (art not imported yet) wraps, as the plain draw does
+	if (!shader_is_compiled(shOutline)) {
+		if (_flash) hit_flash_set(true);
+		draw_sprite_ext(_spr, _sub, _x, _y, _xscale, _yscale, _rot, _col, _alpha);
+		if (_flash) hit_flash_set(false);
+		return;
+	}
+	var _tex = sprite_get_texture(_spr, _sub);
+	var _s = max(0.01, (abs(_xscale) + abs(_yscale)) / 2);
+	shader_set(shOutline);
+	shader_set_uniform_f(shader_get_uniform(shOutline, "u_texel"), texture_get_texel_width(_tex), texture_get_texel_height(_tex));
+	shader_set_uniform_f(shader_get_uniform(shOutline, "u_radius"), clamp(2 / _s, 1, 6));
+	shader_set_uniform_f(shader_get_uniform(shOutline, "u_flash"), _flash ? 1 : 0);
+	draw_sprite_ext(_spr, _sub, _x, _y, _xscale, _yscale, _rot, _col, _alpha);
+	shader_reset();
+}
+
 /// @func hit_flash_set(_on)
 /// @desc Draws everything after it solid white while _on (a hit or death flash), via fog. Call hit_flash_set(false) after.
 function hit_flash_set(_on) {

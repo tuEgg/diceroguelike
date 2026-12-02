@@ -1430,7 +1430,7 @@ function boss_preview_draw() {
 	draw_set_color(c_black);
 	draw_ellipse(_gw / 2 - 110, _foot - 8, _gw / 2 + 110, _foot + 14, false);
 	draw_set_alpha(1);
-	draw_sprite_ext(sEnemies, _e.index, _gw / 2, _foot, _fit, _fit, 0, _e.tint, 1);
+	draw_sprite_outlined(sEnemies, _e.index, _gw / 2, _foot, _fit, _fit, 0, _e.tint, 1, false);
 
 	var _title = (string_pos("The ", _e.name) == 1) ? _e.name : "The " + _e.name;
 	draw_set_font(ftHuge);

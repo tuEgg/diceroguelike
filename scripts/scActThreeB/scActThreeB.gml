@@ -280,7 +280,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 2, move_name: "Dive" },
 		{ dice_amount: 1, dice_value: 3, action_type: "BLK", bonus_amount: 1, move_name: "Wheel" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Storm Petrel", 2, 0.5, 24, 7, 0, petrel_moves, "pseudo_random", false, a3b_passive_flock), make_colour_rgb(120, 140, 190), 0.8, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Storm Petrel", 51, 1, 24, 7, 0, petrel_moves, "pseudo_random", false, a3b_passive_flock), c_white, 1, 3));
 
 	// Lava Crab: shells up on the first hit, rots your dice
 	var lava_crab_moves = [
@@ -288,7 +288,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 3, move_name: "Harden" },
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Scald", timing: "last", debuff: debuff_rot, amount: 1, duration: 1, weight: 30 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Lava Crab", 3, 1, 60, 20, 0, lava_crab_moves, "pseudo_random", false, a3b_passive_clam), make_colour_rgb(255, 100, 50), 1.1, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Lava Crab", 52, 1, 60, 20, 0, lava_crab_moves, "pseudo_random", false, a3b_passive_clam), c_white, 1, 3));
 
 	// Magma Imp: +1 Might every turn, burns with Rot
 	var imp_moves = [
@@ -296,7 +296,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Singe", timing: "last", debuff: debuff_rot, amount: 1, duration: 1, weight: 30 },
 		{ dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 1, move_name: "Flare", timing: "last" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Magma Imp", 7, 0.8, 36, 18, 0, imp_moves, "pseudo_random", false, a3b_passive_stoke), make_colour_rgb(255, 70, 20), 0.85, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Magma Imp", 53, 1, 36, 18, 0, imp_moves, "pseudo_random", false, a3b_passive_stoke), c_white, 1, 3));
 
 	// Marine: the Pirate King's soldier. Heavy hits, and Balance makes its Block heavy too.
 	var marine_moves = [
@@ -304,7 +304,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 3, move_name: "Shield Wall", weight: 45 },
 		{ dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Stand Firm", timing: "first", debuff: buff_balance, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Marine", 1, 1, 44, 22, 0, marine_moves, "weighted"), make_colour_rgb(110, 130, 190), 1.1, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Marine", 54, 1, 44, 22, 0, marine_moves, "weighted"), c_white, 1, 3));
 
 	// Cannon Crew: two gunners on a three turn count, one turn apart. Powder Boy fires on turns 2, 5, 8 and the Cannoneer on 3, 6, 9,
 	// so a volley lands two turns in a row and then there is a quiet one.
@@ -314,13 +314,13 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Load" },
 		{ dice_amount: 3, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Volley", timing: "last" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Cannoneer", 5, 1, 30, 18, 0, cannoneer_moves, "ordered"), make_colour_rgb(150, 110, 80), 1.0, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Cannoneer", 55, 1, 30, 18, 0, cannoneer_moves, "ordered"), c_white, 1, 3));
 	var powder_moves = [
 		{ dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Load" },
 		{ dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Volley", timing: "last" },
 		{ dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Reload" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Powder Boy", 0, 0.8, 26, 14, 0, powder_moves, "ordered"), make_colour_rgb(190, 150, 110), 0.85, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Powder Boy", 56, 1, 26, 14, 0, powder_moves, "ordered"), c_white, 1, 3));
 
 	// Kraken Tentacle: a pack of three. Each Coil binds a slot; a second Bind just refreshes the first.
 	var tentacle_moves = [
@@ -328,7 +328,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Coil", timing: "last", debuff: debuff_bind, amount: 1, duration: 1, weight: 30 },
 		{ dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Thrash", timing: "first" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Kraken Tentacle", 3, 0.8, 40, 16, 0, tentacle_moves, "pseudo_random"), make_colour_rgb(110, 40, 120), 0.9, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Kraken Tentacle", 57, 1, 40, 16, 0, tentacle_moves, "pseudo_random"), c_white, 1, 3));
 
 	// Reaper's Crow: heals a little for every hit you land
 	var crow_moves = [
@@ -336,7 +336,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 2, move_name: "Carrion Dive", timing: "first" },
 		{ dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 3, move_name: "Wing Cover" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reaper's Crow", 2, 0.9, 38, 18, 0, crow_moves, "pseudo_random", false, a3b_passive_carrion), make_colour_rgb(70, 40, 90), 1.0, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reaper's Crow", 58, 1, 38, 18, 0, crow_moves, "pseudo_random", false, a3b_passive_carrion), c_white, 1, 3));
 
 	// Anchor Golem: keeps its block, and its spines grow each turn
 	var golem_moves = [
@@ -344,7 +344,7 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Rust Over" },
 		{ dice_amount: 1, dice_value: 4, action_type: "BLK/ATK", bonus_amount: 3, move_name: "Chain Sweep" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Anchor Golem", 4, 1.3, 70, 26, 0, golem_moves, "pseudo_random", false, a3b_passive_golem), make_colour_rgb(80, 110, 120), 1.3, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Anchor Golem", 59, 1, 70, 26, 0, golem_moves, "pseudo_random", false, a3b_passive_golem), c_white, 1, 3));
 
 	// Shipwreck Ghoul: splits at half health, the other half is a Ghoul Shard
 	var ghoul_moves = [
@@ -352,12 +352,12 @@ function define_act_three_b_enemies() {
 		{ dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 3, move_name: "Lurch", timing: "first" },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Barnacle Skin" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Shipwreck Ghoul", 1, 1.1, 64, 24, 0, ghoul_moves, "pseudo_random", false, a3b_passive_split), make_colour_rgb(70, 130, 120), 1.15, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Shipwreck Ghoul", 60, 1, 64, 24, 0, ghoul_moves, "pseudo_random", false, a3b_passive_split), c_white, 1, 3));
 
 	// the half it leaves behind: summoned by name, never in an encounter
 	var shard_moves = [
 		{ dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Gnash" },
 		{ dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Cower" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Ghoul Shard", 1, 0.8, 30, 5, 0, shard_moves, "pseudo_random"), make_colour_rgb(90, 160, 140), 0.8, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Ghoul Shard", 61, 1, 30, 5, 0, shard_moves, "pseudo_random"), c_white, 1, 3));
 }

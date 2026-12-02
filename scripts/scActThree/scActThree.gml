@@ -363,7 +363,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 3, dice_value: 3, action_type: "ATK", bonus_amount: 0, move_name: "Grapeshot", timing: "first" },
 		{ dice_amount: 2, dice_value: 6, action_type: "BLK", bonus_amount: 8, move_name: "Run Out the Guns" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Grey Galleon", 6, 1.6, 300, 90, 0, galleon_moves, "pseudo_random", false, a3a_sinks), make_colour_rgb(150, 165, 175), 1.5, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Grey Galleon", 42, 1, 300, 90, 0, galleon_moves, "pseudo_random", false, a3a_sinks), c_white, 1, 3));
 
 	// Mist Wight: every third turn it hides your dice
 	var wight_moves = [
@@ -371,7 +371,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 3, move_name: "Wail", timing: "last" },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 3, move_name: "Dissolve" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Mist Wight", 4, 1, 48, 30, 0, wight_moves, "pseudo_random", false, a3a_mist), make_colour_rgb(190, 210, 235), 1.05, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Mist Wight", 43, 1, 48, 30, 0, wight_moves, "pseudo_random", false, a3a_mist), c_white, 1, 3));
 
 	// Thing in the Net: hit it late in the turn, or it changes its mind
 	var net_moves = [
@@ -380,7 +380,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Entangle", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Curl Up" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Thing in the Net", 3, 1.2, 60, 35, 0, net_moves, "pseudo_random", false, a3a_restless), make_colour_rgb(70, 110, 115), 1.25, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Thing in the Net", 44, 1, 60, 35, 0, net_moves, "pseudo_random", false, a3a_restless), c_white, 1, 3));
 
 	// Fire Ship: kill it early, or not at all while it's hot
 	var fire_moves = [
@@ -388,7 +388,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 10, action_type: "ATK", bonus_amount: 4, move_name: "Ram", timing: "last" },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Bank the Fires" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Fire Ship", 5, 1.3, 48, 30, 0, fire_moves, "pseudo_random", false, a3a_heat), make_colour_rgb(240, 120, 55), 1.15, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Fire Ship", 45, 1, 48, 30, 0, fire_moves, "pseudo_random", false, a3a_heat), c_white, 1, 3));
 
 	// Brittle Idol: wants a swarm of small dice, and a count to "It Is Time"
 	var idol_moves = [
@@ -396,7 +396,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 1, move_name: "It Is Time", timing: "last" },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Hold" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brittle Idol", 2, 1.3, 66, 40, 0, idol_moves, "pseudo_random", false, a3a_brittle), make_colour_rgb(195, 165, 115), 1.3, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brittle Idol", 46, 1, 66, 40, 0, idol_moves, "pseudo_random", false, a3a_brittle), c_white, 1, 3));
 
 	// Sea's Judge: your alignment is on trial
 	var judge_moves = [
@@ -404,14 +404,14 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 12, action_type: "ATK", bonus_amount: 2, move_name: "Gavel", timing: "last" },
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Scorn", timing: "last", debuff: debuff_mock, amount: 1, duration: 1 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Sea's Judge", 1, 1.2, 72, 45, 0, judge_moves, "pseudo_random", false, a3a_conviction), make_colour_rgb(235, 228, 195), 1.25, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Sea's Judge", 47, 1, 72, 45, 0, judge_moves, "pseudo_random", false, a3a_conviction), c_white, 1, 3));
 
 	// Siren: drains your ink, then mimics; every max you roll feeds it
 	var siren_moves = [
 		{ dice_amount: 0, dice_value: 5, action_type: "DRAIN", bonus_amount: 0, move_name: "Siren Song", timing: "first" },
 		{ dice_amount: 3, dice_value: 3, action_type: "MIMIC", bonus_amount: 2, move_name: "Echo", timing: "last" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Siren", 7, 1, 42, 30, 0, siren_moves, "ordered", false, a3a_charmed), make_colour_rgb(120, 205, 195), 1.0, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Siren", 48, 1, 42, 30, 0, siren_moves, "ordered", false, a3a_charmed), c_white, 1, 3));
 
 	// Tide Witch: block, Rot, strike, and you can read the next two
 	var witch_moves = [
@@ -419,7 +419,7 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Curse of Rot", timing: "last", debuff: debuff_rot, amount: 1, duration: 1 },
 		{ dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Tide Strike" },
 	];
-	var tide_witch = enemy_look(enemy_create("Tide Witch", 0, 1, 54, 35, 0, witch_moves, "ordered", false, a3a_tide), make_colour_rgb(85, 135, 195), 1.1, 3);
+	var tide_witch = enemy_look(enemy_create("Tide Witch", 49, 1, 54, 35, 0, witch_moves, "ordered", false, a3a_tide), c_white, 1, 3);
 	tide_witch.show_next = 2;
 	ds_list_add(global.enemy_list, tide_witch);
 
@@ -429,5 +429,5 @@ function define_act_three_a_enemies() {
 		{ dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Snap" },
 		{ dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Dive" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Deep Angler", 3, 1.15, 50, 35, 0, angler_moves, "pseudo_random", false, a3a_ink_eater), make_colour_rgb(55, 80, 150), 1.15, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Deep Angler", 50, 1, 50, 35, 0, angler_moves, "pseudo_random", false, a3a_ink_eater), c_white, 1, 3));
 }

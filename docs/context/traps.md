@@ -5,8 +5,7 @@ Each one cost a round of fixes. One line for what happened, one for the rule. Ad
 - **A bare variable name in a script crashes at runtime** (Anchor Golem used a buff template name that was only defined inside `define_*_rules`). Reach shared templates as `oRunManager.<name>`.
 - **Names are strings and nothing checks them** (the boss was "The Pirate King" in one place and "Pirate King" in another, so the lookup returned undefined). Enemy names in `enemy_find_by_name`, `summon:` and `chapter_boss_name` must match `enemy_create` exactly. (checked)
 - **`ds_exists(undefined)` stops the web build.** Use `ds_safe_exists`. (checked)
-- **A new sprite frame needs the frame count and the index to agree.** `enemy_create`'s second argument must be below the `sEnemies` frame count. (checked)
-- **Real art drawn through `enemy_look` with a colour wash comes out stained.** Real art uses `c_white` and size 1. (checked)
+- **An enemy's sEnemies frame is its number in `docs/art/enemy-prompts.md`** (0 to 66, no gaps, no repeats, checked), so a frame past the end of the sprite is an enemy whose art is not imported yet: it wraps onto the real frames (it shows another enemy's art until its own is imported). No enemy carries a colour wash or a size change: `enemy_look` is `c_white`, size 1 (it only sets the act), and `enemy_create`'s scale argument is 1, so imported art shows as drawn (the Parrot 0.5 and the Pirate Captain 1.2 are the only exceptions, for now). New enemies take the next number at the end; never renumber. `define_enemies` sorts the list by frame at its end. (checked)
 - **Every script and object must be in `Tides of Fortune.yyp`** or GameMaker ignores it. (checked)
 - **`pseudo_random` with one move loops forever.** Use `ordered`. The ordered pick skips `use_trigger` moves, or the first move replays.
 - **A summoned enemy must set `turn_done = true`**, or it acts as an uncounted extra turn.

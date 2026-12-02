@@ -116,6 +116,7 @@
     {"id":{"name":"shErode","path":"shaders/shErode/shErode.yy",},},
     {"id":{"name":"shInk","path":"shaders/shInk/shInk.yy",},},
     {"id":{"name":"shInkLiquid","path":"shaders/shInkLiquid/shInkLiquid.yy",},},
+    {"id":{"name":"shOutline","path":"shaders/shOutline/shOutline.yy",},},
     {"id":{"name":"shWetInk","path":"shaders/shWetInk/shWetInk.yy",},},
     {"id":{"name":"shWhiteFill","path":"shaders/shWhiteFill/shWhiteFill.yy",},},
     {"id":{"name":"sIntro","path":"sounds/sIntro/sIntro.yy",},},

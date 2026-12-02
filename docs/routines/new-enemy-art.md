@@ -1,6 +1,6 @@
 # Routine: a new enemy, from prompt to game
 
-Jared generates and picks; Claude reviews the batch and can run the scripts if asked. Prompts: `docs/art/enemy-prompts-act1-2.md` and `enemy-prompts-act3.md` (read `docs/art/midjourney-prompt-rules.md` before writing new ones). Pipeline detail: `docs/art/enemy-pipeline.md`. First time on a machine: `npm install` in `tools/art` (sharp).
+Jared generates and picks; Claude reviews the batch and can run the scripts if asked. Prompts: `docs/art/enemy-prompts.md`, in art order; the number on each heading is the enemy's sEnemies frame (read `docs/art/midjourney-prompt-rules.md` before writing new ones). Pipeline detail: `docs/art/enemy-pipeline.md`. First time on a machine: `npm install` in `tools/art` (sharp).
 
 ## 1. Generate (Jared)
 Paste the enemy's whole prompt line into Midjourney. Its `{a, b, c, d}` block runs 4 jobs of 4 images = 16 (4 jobs is the most a Basic plan allows). Download all 16 into `art/inbox/<enemy-name>/` (git-ignored, no upscaling needed).

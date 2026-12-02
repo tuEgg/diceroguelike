@@ -38,11 +38,18 @@ for (const f of gml) {
 		for (const m of line.matchAll(/enemy_create\(\s*"([^"]+)"\s*,\s*(\d+)/g)) {
 			if (defs.has(m[1])) fail(`duplicate enemy "${m[1]}" (${f}:${n + 1} and ${defs.get(m[1]).where})`);
 			defs.set(m[1], { idx: +m[2], where: `${f}:${n + 1}` });
-			if (+m[2] >= frames) fail(`${f}:${n + 1} "${m[1]}" uses sEnemies frame ${m[2]}, but the sprite has ${frames} frames`);
-			// real art (frame 8+) is drawn with the enemy_look tint and size: a colour wash would stain it
-			if (+m[2] >= 8 && /enemy_look\(/.test(line) && /make_colour_rgb|make_color_rgb/.test(line)) fail(`${f}:${n + 1} "${m[1]}" has real art (frame ${m[2]}) but a placeholder colour wash; use c_white`);
+			// the frame is the enemy's place in the art list (docs/art/enemy-prompts.md); a frame past the end of the sprite is a placeholder until its art is imported
+			// real art (a frame the sprite has) is drawn with the enemy_look tint and size: a colour wash would stain it
+			if (+m[2] < frames && /enemy_look\(/.test(line) && /make_colour_rgb|make_color_rgb/.test(line)) fail(`${f}:${n + 1} "${m[1]}" has real art (frame ${m[2]}) but a placeholder colour wash; use c_white`);
 		}
 	});
+}
+
+// the frames are the art list order: unique and without gaps, or the doc and the sprite drift apart
+{
+	const used = new Map();
+	for (const [name, d] of defs) { if (used.has(d.idx)) fail(`enemies "${used.get(d.idx)}" and "${name}" share sEnemies frame ${d.idx}`); used.set(d.idx, name); }
+	for (let i = 0; i < defs.size; i++) if (!used.has(i)) fail(`no enemy has sEnemies frame ${i} (frames must run 0 to ${defs.size - 1} with no gaps)`);
 }
 
 // names that must exist: enemy_find_by_name("X"), summon: "X", enemy_summon(..., "X")

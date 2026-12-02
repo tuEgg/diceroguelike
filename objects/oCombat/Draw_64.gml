@@ -627,9 +627,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 		_e_sink = 50 * _de;
 		if (current_time - enemy.death_t < 130) _e_flash = true;
 	}
-	if (_e_flash) hit_flash_set(true);
-	draw_sprite_ext(sEnemies, enemy.data.index, enemy.pos_x, enemy.pos_y + 60 + _e_sink, enemy.scale * enemy.data.size, enemy.scale * enemy.data.size, _e_ang, enemy.data.tint, enemy.alpha);
-	if (_e_flash) hit_flash_set(false);
+	draw_sprite_outlined(sEnemies, enemy.data.index, enemy.pos_x, enemy.pos_y + 60 + _e_sink, enemy.scale * enemy.data.size, enemy.scale * enemy.data.size, _e_ang, enemy.data.tint, enemy.alpha, _e_flash);
 	
 	// X and Y coordinates for testing: turned off (flip to true when placing enemies)
 	if (false) {
@@ -978,9 +976,7 @@ if (player_death_t >= 0) {
 	_p_alpha = 1 - 0.7 * _pk;
 }
 var _p_flash = (current_time - player_hit_t < 90) || (player_death_t >= 0 && current_time - player_death_t < 150);
-if (_p_flash) hit_flash_set(true);
-draw_sprite_ext(sEnemies, 0, global.player_x, global.player_y + 60 + _p_sink, -1, 1, _p_ang, c_white, _p_alpha);
-if (_p_flash) hit_flash_set(false);
+draw_sprite_outlined(sEnemies, 0, global.player_x, global.player_y + 60 + _p_sink, -1, 1, _p_ang, c_white, _p_alpha, _p_flash);
 
 // =========================================================
 // PLAYER HEALTH BAR (left side)

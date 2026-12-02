@@ -509,47 +509,47 @@ function define_act_two_enemies() {
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Kelp Snare", timing: "first", debuff: a2_debuff_kelp, amount: 1, duration: 1, weight: 40 },
 	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Slap", weight: 60 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Kelp Tangler", 2, 1, 42, 16, 0, kelp_tangler_moves, "weighted"), make_colour_rgb(110, 190, 110), 1.05, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Kelp Tangler", 29, 1, 42, 16, 0, kelp_tangler_moves, "weighted"), c_white, 1, 2));
 
 	// Half damage from each hit, until three hits bring it down. Usually a pair.
 	var albatross_moves = [
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 3, move_name: "Dive", timing: "last", weight: 60 },
 	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Ride the Wind", weight: 40 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Albatross", 7, 0.9, 48, 17, 0, albatross_moves, "weighted", false, a2_passive_aloft), make_colour_rgb(210, 225, 245), 1.1, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Albatross", 30, 1, 48, 17, 0, albatross_moves, "weighted", false, a2_passive_aloft), c_white, 1, 2));
 
 	// Eats your ink: Block for every ink you hold when it acts.
 	var ink_eater_moves = [
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Tentacle Whip", weight: 55 },
 	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 3, move_name: "Draw In", weight: 45 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Ink Eater", 5, 1, 42, 17, 0, ink_eater_moves, "weighted", false, a2_passive_ink_sac), make_colour_rgb(120, 90, 190), 1.0, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Ink Eater", 31, 1, 42, 17, 0, ink_eater_moves, "weighted", false, a2_passive_ink_sac), c_white, 1, 2));
 
 	// Splits in two at half health, each half keeping half of what is left.
 	var man_o_war_moves = [
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Stinging Tentacles", weight: 60 },
 	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 4, move_name: "Bell Pulse", weight: 40 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Man o' War", 6, 1, 66, 19, 0, man_o_war_moves, "weighted", false, a2_passive_split), make_colour_rgb(150, 190, 255), 1.15, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Man o' War", 32, 1, 66, 19, 0, man_o_war_moves, "weighted", false, a2_passive_split), c_white, 1, 2));
 	// what a Man o' War leaves behind (not in encounters): its HP is set when it splits
 	var man_o_war_half_moves = [
 	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Sting", weight: 60 },
 	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 3, move_name: "Drift", weight: 40 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Man o' War Half", 6, 0.8, 33, 8, 0, man_o_war_half_moves, "weighted"), make_colour_rgb(150, 190, 255), 0.8, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Man o' War Half", 33, 1, 33, 8, 0, man_o_war_half_moves, "weighted"), c_white, 1, 2));
 
 	// Bristle stacks Barbs that hit back for their amount, then it jabs. Kill it early or leave it be.
 	var urchin_moves = [
 	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Bristle", timing: "first", debuff: a2_buff_urchin_spines, amount: 1, duration: -1 },
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Spine Jab", timing: "last" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Sea Urchin", 3, 1, 45, 18, 0, urchin_moves, "ordered", false, a2_buff_urchin_spines), make_colour_rgb(190, 110, 190), 1.0, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Sea Urchin", 34, 1, 45, 18, 0, urchin_moves, "ordered", false, a2_buff_urchin_spines), c_white, 1, 2));
 
 	// What the Phantom Quartermaster impounds your die into. It does nothing; break it to get the die back.
 	var strongbox_moves = [
 	    { dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Locked", timing: "last" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Strongbox", 5, 0.8, 27, 5, 0, strongbox_moves, "ordered"), make_colour_rgb(190, 140, 70), 0.9, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Strongbox", 35, 1, 27, 5, 0, strongbox_moves, "ordered"), c_white, 1, 2));
 
 	// Act 2 elites
 	// Fights beside two Albatrosses (the encounter is built in scMap). Clam on a big body, and it rallies the flock.
@@ -558,7 +558,7 @@ function define_act_two_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Reef Wall", weight: 30 },
 	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Rally the Flock", timing: "first", debuff: buff_might, target: "other", amount: 1, duration: -1, weight: 30 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reef Warden", 3, 1.2, 100, 45, 0, reef_warden_moves, "weighted", true, a2_passive_clam), make_colour_rgb(120, 170, 190), 1.3, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reef Warden", 39, 1, 100, 45, 0, reef_warden_moves, "weighted", true, a2_passive_clam), c_white, 1, 2));
 
 	// Rattled the first time it falls to half health: stunned once. Hides, lunges, binds.
 	var matriarch_moves = [
@@ -566,5 +566,5 @@ function define_act_two_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 8, move_name: "Lunge", timing: "last", weight: 40 },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Coil Bind", timing: "last", debuff: debuff_bind, amount: 1, duration: 1, weight: 25 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Moray Matriarch", 4, 1.2, 95, 45, 0, matriarch_moves, "weighted", true, a2_passive_rattled), make_colour_rgb(110, 200, 150), 1.3, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Moray Matriarch", 40, 1, 95, 45, 0, matriarch_moves, "weighted", true, a2_passive_rattled), c_white, 1, 2));
 }

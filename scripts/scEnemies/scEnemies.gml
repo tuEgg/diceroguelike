@@ -33,7 +33,14 @@ function define_enemies() {
 	global.enemy_list = ds_list_create();
 
 	// -------------------------------
-	// VOYAGE 1 ENEMIES
+	// ENEMY ORDER = SPRITE FRAME (the list in docs/art/enemy-prompts.md)
+	// The second argument of enemy_create is the sEnemies frame and the number in that doc. Frames 0 to 5 have art.
+	// The rest are placeholders until their art is imported: the frame number wraps onto the real frames. No enemy has a colour wash or a size change (enemy_look is c_white, size 1, and the scale argument is 1) so art shows exactly as drawn; only the Parrot (0.5) and Pirate Captain (1.2) keep a scale.
+	// Acts 2 and 3 have more enemies in scActTwo, scActThree, scActThreeB and scActThreeBoss. define_enemies sorts the list by frame at the end.
+	// -------------------------------
+
+	// -------------------------------
+	// ACT 1
 	// -------------------------------
 
 	// Basic enemy that does attacks and defends
@@ -41,96 +48,25 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 1, move_name: "Pointed Cutlass" },
 	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 3, move_name: "Block" },
 	];
-	var pirate_ruffian = enemy_create("Pirate Ruffian", 8, 1, 18, 7, 0, pirate_ruffian_moves, "pseudo_random");
+	var pirate_ruffian = enemy_create("Pirate Ruffian", 0, 1, 18, 7, 0, pirate_ruffian_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, pirate_ruffian);
-	
+
 	// Weak enemy that always copies the players last intent
 	var parrot_moves = [
 	    { dice_amount: 3, dice_value: 2, action_type: "MIMIC", bonus_amount: 1, move_name: "Mimic", timing: "last" },
 	    { dice_amount: 3, dice_value: 2, action_type: "MIMIC", bonus_amount: 1, move_name: "Mimic", timing: "last" },
 	];
-	var parrot = enemy_create("Parrot", 9, 0.5, 8, 5, 0, parrot_moves, "pseudo_random");
+	var parrot = enemy_create("Parrot", 1, 0.5, 8, 5, 0, parrot_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, parrot);
-	
-	// Spends 2 turns charging, third turn dealing big damage, then runs away on the final turn
-	var peg_leg_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Stretching" },
-	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Removing Leg" },
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 14, move_name: "Throwing Leg", timing: "last" },
-	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Escaping", timing: 2 },
-	];
-	var peg_leg = enemy_create("Peg-leg", 0, 1, 26, 20, 0, peg_leg_moves, "ordered");
-	ds_list_add(global.enemy_list, peg_leg);
-	
-	// Pack enemy that does attacks and defends
-	var seagull_moves = [
-	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: -1, move_name: "Peck", timing: "first" },
-	    { dice_amount: 1, dice_value: 2, action_type: "BLK", bonus_amount: 2, move_name: "Evade" },
-	];
-	var seagull = enemy_create("Seagull", 2, 0.5, 6, 8, 0, seagull_moves, "pseudo_random");
-	ds_list_add(global.enemy_list, seagull);
-	
+
 	// Basic enemy that has attack, defend and a disabling debuff
 	var baby_kraken_moves = [
 	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: 2, move_name: "Tentacle Whip" },
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 0, move_name: "Coil", timing: "first" },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Bind", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 	];
-	var baby_kraken = enemy_create("Baby Kraken", 10, 1, 28, 16, 0, baby_kraken_moves, "pseudo_random");
+	var baby_kraken = enemy_create("Baby Kraken", 2, 1, 28, 16, 0, baby_kraken_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, baby_kraken);
-	
-	// Basic enemy that has attack and defend.
-	var deckhand_moves = [
-	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Slash" }, // Slash
-	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Duck" }  // Duck
-	];
-	var deckhand = enemy_create("Deckhand", 0, 1, 23, 15, 0, deckhand_moves, "pseudo_random");
-	ds_list_add(global.enemy_list, deckhand);
-
-	// Moderate enemy that has a debuff
-	var thug_moves = [
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Mock", timing: "last", debuff: debuff_mock, amount: 1, duration: 1 }, // Mock
-	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
-	];
-	var thug = enemy_create("Thug", 1, 1, 28, 17, 0, thug_moves, "pseudo_random");
-	ds_list_add(global.enemy_list, thug);
-
-	// Comes in a pair with Bill, has a debuff, and a passive.
-	var elizabeak_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Flutter", timing: "last", debuff: buff_might, amount: -1, duration: 1, weight: 30},
-	    { dice_amount: 2, dice_value: 2, action_type: "BLK/ATK", bonus_amount: 3, move_name: "Flap", weight: 70 },
-	    { dice_amount: 2, dice_value: 2, action_type: "HEAL", bonus_amount: 3, move_name: "Rest", timing: "last", use_trigger: "HEALTH 50", weight: 0 },
-	];
-	var elizabeak = enemy_create("Elizabeak", 2, 1, 12, 8, 0, elizabeak_moves, "weighted", false, passive_heartache);
-	ds_list_add(global.enemy_list, elizabeak);
-	
-	// Comes in a pair with Elizabeak, has a buff, and a passive.
-	var bill_moves = [
-	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 2, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Sharpen Cutlass", timing: "first", debuff: buff_might, amount: 1, duration: -1 }, // Mock
-	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
-	];
-	var bill = enemy_create("Bill", 0, 1, 16, 17, 0, bill_moves, "pseudo_random", false, passive_heartache);
-	ds_list_add(global.enemy_list, bill);
-	
-	// Moderate enemy with a first turn buff!
-	var pufferfish_moves = [
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Eject Spines", weight: 50 }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Inflate Spines", timing: "first", weight: 0, use_trigger: "FIRST", debuff: buff_spines, amount: 1, duration: -1 }, // Mock
-	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }  // Duck
-	];
-	var pufferfish = enemy_create("Pufferfish", 12, 1, 28, 17, 0, pufferfish_moves, "weighted");
-	ds_list_add(global.enemy_list, pufferfish);
-
-	// Moderate enemy that aims, fires, reloads on a cycle.
-	var gunner_moves = [
-	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 5, move_name: "Take Aim" }, // Aim
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Volley Fire", timing: "last" }, // Volley Fire
-	    { dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Reload" } // Reload
-	];
-	var gunner = enemy_create("Corsair Gunner", 5, 1, 28, 19, 0, gunner_moves, "ordered");
-	ds_list_add(global.enemy_list, gunner);
 
 	// Moderate enemy that builds up block over time, doesn't lose it between turns.
 	var turtle_moves = [
@@ -138,125 +74,18 @@ function define_enemies() {
 	    { dice_amount: 4, dice_value: 2, action_type: "ATK", bonus_amount: 4, move_name: "Claw" }, // Volley Fire
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK/ATK", bonus_amount: 1, move_name: "Rapid Spin" }, // Volley Fire
 	];
-	var turtle = enemy_create("Turtle", 11, 1, 16, 18, 32, turtle_moves, "pseudo_random", false, passive_turtle_shell);
+	var turtle = enemy_create("Turtle", 3, 1, 16, 18, 32, turtle_moves, "pseudo_random", false, passive_turtle_shell);
 	ds_list_add(global.enemy_list, turtle);
-	
-	// Support enemy that heals others and debuffs the player.
-	var barrel_of_fish_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Rot", timing: "last", debuff: debuff_rot, weight: 25, amount: 1, duration: 1  },
-	    { dice_amount: 2, dice_value: 2, action_type: "HEAL", bonus_amount: 4, move_name: "Feeding Frenzy", timing: "last", weight: 25, target: "other" },
-	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Snap", weight: 50, timing: "first" }
-	];
-	var barrel_of_fish = enemy_create("Barrel o' Fish", 4, 1, 12, 10, 0, barrel_of_fish_moves, "weighted");
-	ds_list_add(global.enemy_list, barrel_of_fish);
 
-	// Pack enemy that gets stronger when attacked, and messes with player focus.
-	var driftnet_fish_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Shiny Scales", timing: "first", debuff: buff_shiny_scales, amount: 1, duration: -1, weight: 0, use_trigger: "FIRST" },
-	    { dice_amount: 1, dice_value: 2, action_type: "ATK", bonus_amount: 3, move_name: "Snap", weight: 75 },
-	    { dice_amount: 0, dice_value: 6, action_type: "DRAIN", bonus_amount: 0, move_name: "Overwhelm", timing: "first", weight: 25 }
+	// Moderate enemy with a first turn buff!
+	var pufferfish_moves = [
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Eject Spines", weight: 50 }, // Heavy Swing
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Inflate Spines", timing: "first", weight: 0, use_trigger: "FIRST", debuff: buff_spines, amount: 1, duration: -1 }, // Mock
+	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }  // Duck
 	];
-	var driftnet_fish = enemy_create("Driftnet Fish", 6, 1, 14, 10, 0, driftnet_fish_moves, "weighted");
-	ds_list_add(global.enemy_list, driftnet_fish);
+	var pufferfish = enemy_create("Pufferfish", 4, 1, 28, 17, 0, pufferfish_moves, "weighted");
+	ds_list_add(global.enemy_list, pufferfish);
 
-	// Teaches Grudge cheaply before the Bosun tests it (docs/design/sts-enemy-analysis.md).
-	var brawler_moves = [
-	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Haymaker", weight: 60 },
-	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 2, move_name: "Guard", weight: 40 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 1, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge_small), make_colour_rgb(235, 190, 160), 1.05));
-
-	// -------------------------------
-	// ACT 2: THE SMUGGLERS' REACH (v0.4, docs/design/enemies-act2-3.md)
-	// Hard-coded numbers (Jared, 2026-11-28: no chapter scaling). They start from the Act 1 scale lifted by the old chapter 2 rule:
-	// +50% health and +3 attack and block.
-	// All use the Act 1 art (index 0 and friends) until the Act 2 art exists.
-	// -------------------------------
-
-	// Hit-and-hide crew. The plain Act 2 body.
-	var smuggler_moves = [
-	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 5, move_name: "Quick Stab", weight: 60 },
-	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 6, move_name: "Hide the Goods", weight: 40 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler", 0, 1, 33, 15, 0, smuggler_moves, "weighted"), make_colour_rgb(225, 190, 150), 1, 2));
-
-	// Buffs the crew. Kill it first or everything hits harder.
-	var lookout_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Signal", timing: "first", debuff: buff_might, weight: 40, target: "other", amount: 1, duration: -1 },
-	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Sling Shot", weight: 60 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Lookout", 7, 0.7, 21, 12, 0, lookout_moves, "weighted"), make_colour_rgb(170, 200, 235), 0.9, 2));
-
-	// Takes your ink, then hits.
-	var cutpurse_moves = [
-	    { dice_amount: 0, dice_value: 3, action_type: "DRAIN", bonus_amount: 0, move_name: "Distract", timing: "first", weight: 35 },
-	    { dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 5, move_name: "Knife in the Ribs", weight: 65 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Cutpurse", 0, 1, 30, 14, 0, cutpurse_moves, "weighted"), make_colour_rgb(180, 150, 200), 1, 2));
-
-	// Keeps its block between turns, like the Turtle, but hits in a flurry.
-	var reef_crab_moves = [
-	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Burrow", timing: "first" },
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Pinch" },
-	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 3, move_name: "Snip Snip", timing: "last" },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reef Crab", 3, 1, 39, 17, 12, reef_crab_moves, "pseudo_random", false, a2_passive_clam), make_colour_rgb(235, 140, 120), 1.0, 2));
-
-	// Hides, then lunges and binds a slot.
-	var moray_moves = [
-	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 7, move_name: "Slip Into the Rocks", timing: "first" },
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Lunge", timing: "last" },
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Coil", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Moray Eel", 3, 1, 39, 18, 0, moray_moves, "ordered"), make_colour_rgb(150, 210, 120), 1, 2));
-
-	// Lights a fuse, then blows. Like the Peg-leg: a big hit on a clock.
-	var powder_monkey_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Lighting Fuse" },
-	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 11, move_name: "Boom", timing: "last" },
-	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Scampering", timing: 2 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Powder Monkey", 7, 0.7, 18, 16, 0, powder_monkey_moves, "ordered", false, a2_passive_fuse), make_colour_rgb(255, 170, 90), 0.9, 2));
-
-	// Heals itself once when low. Slow to put down.
-	var drowned_sailor_moves = [
-	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 6, move_name: "Waterlogged Swing", weight: 60 },
-	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 6, move_name: "Sink Down", weight: 40 },
-	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 5, move_name: "Rise Again", timing: "last", use_trigger: "HEALTH 40", weight: 0 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Drowned Sailor", 0, 1, 39, 17, 0, drowned_sailor_moves, "weighted"), make_colour_rgb(130, 190, 180), 1, 2));
-
-	// Pack enemy: little hits that leave Rot.
-	var jellyfish_moves = [
-	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Sting", weight: 65 },
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Venom", timing: "last", debuff: debuff_rot, amount: 1, duration: 1, weight: 35 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Jellyfish", 6, 0.6, 18, 9, 0, jellyfish_moves, "weighted"), make_colour_rgb(255, 180, 220), 0.85, 2));
-
-	// Blots your insight, then comes out of the fog.
-	var fog_wraith_moves = [
-	    { dice_amount: 0, dice_value: 4, action_type: "DRAIN", bonus_amount: 0, move_name: "Thicken the Fog", timing: "first", weight: 30 },
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Chill Touch", weight: 50 },
-	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 6, move_name: "Fade", weight: 20 },
-	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Fog Wraith", 7, 1, 30, 18, 0, fog_wraith_moves, "weighted", false, a2_passive_ink_sac), make_colour_rgb(170, 170, 215), 1, 2));
-
-	// Plots a course (block bonus), then closes in with a plays-down debuff.
-	var navigator_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Plot a Course", timing: "first", debuff: buff_balance, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Boarding Axe", weight: 45 },
-	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 6, move_name: "Brace", weight: 35 },
-	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Boarding Axe", weight: 0 },
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Tangle the Lines", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 20 },
-	];
-	var navigator = enemy_create("Navigator", 0, 1, 36, 18, 0, navigator_moves, "ordered");
-	navigator.show_next = 2; // its next two moves are shown (drawn in oCombat)
-	ds_list_add(global.enemy_list, enemy_look(navigator, make_colour_rgb(120, 170, 230), 1.0, 2));
-	
-	// -------------------------------
-	// ELITES
-	// -------------------------------
-	
 	// Elite that buffs others and summons minions to the fight.
 	var pirate_captain_moves = [
 	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Command", timing: "first", debuff: buff_might, weight: 20, use_trigger: "FIRST", target: "other", include_self: true, amount: 1, duration: -1 }, // Command: stacks for the rest of the fight, on an ally or himself
@@ -264,9 +93,96 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Take Cover", weight: 40 }, // Pistol Shot
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Open Barrel", timing: "last", weight: 0, summon: "Barrel o' Fish", use_trigger: "HEALTH 50" } // Pistol Shot
 	];
-	var pirate_captain = enemy_create("Pirate Captain", 13, 1.2, 70, 45, 0, pirate_captain_moves, "weighted", true);
+	var pirate_captain = enemy_create("Pirate Captain", 5, 1.2, 70, 45, 0, pirate_captain_moves, "weighted", true);
 	ds_list_add(global.enemy_list, pirate_captain);
-	
+
+	// Spends 2 turns charging, third turn dealing big damage, then runs away on the final turn
+	var peg_leg_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Stretching" },
+	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Removing Leg" },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 14, move_name: "Throwing Leg", timing: "last" },
+	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Escaping", timing: 2 },
+	];
+	var peg_leg = enemy_create("Peg-leg", 6, 1, 26, 20, 0, peg_leg_moves, "ordered");
+	ds_list_add(global.enemy_list, enemy_look(peg_leg, c_white, 1));
+
+	// Pack enemy that does attacks and defends
+	var seagull_moves = [
+	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: -1, move_name: "Peck", timing: "first" },
+	    { dice_amount: 1, dice_value: 2, action_type: "BLK", bonus_amount: 2, move_name: "Evade" },
+	];
+	var seagull = enemy_create("Seagull", 7, 1, 6, 8, 0, seagull_moves, "pseudo_random");
+	ds_list_add(global.enemy_list, enemy_look(seagull, c_white, 1));
+
+	// Basic enemy that has attack and defend.
+	var deckhand_moves = [
+	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Slash" }, // Slash
+	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Duck" }  // Duck
+	];
+	var deckhand = enemy_create("Deckhand", 8, 1, 23, 15, 0, deckhand_moves, "pseudo_random");
+	ds_list_add(global.enemy_list, enemy_look(deckhand, c_white, 1));
+
+	// Moderate enemy that has a debuff
+	var thug_moves = [
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Mock", timing: "last", debuff: debuff_mock, amount: 1, duration: 1 }, // Mock
+	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
+	];
+	var thug = enemy_create("Thug", 9, 1, 28, 17, 0, thug_moves, "pseudo_random");
+	ds_list_add(global.enemy_list, enemy_look(thug, c_white, 1));
+
+	// Comes in a pair with Bill, has a debuff, and a passive.
+	var elizabeak_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Flutter", timing: "last", debuff: buff_might, amount: -1, duration: 1, weight: 30},
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK/ATK", bonus_amount: 3, move_name: "Flap", weight: 70 },
+	    { dice_amount: 2, dice_value: 2, action_type: "HEAL", bonus_amount: 3, move_name: "Rest", timing: "last", use_trigger: "HEALTH 50", weight: 0 },
+	];
+	var elizabeak = enemy_create("Elizabeak", 10, 1, 12, 8, 0, elizabeak_moves, "weighted", false, passive_heartache);
+	ds_list_add(global.enemy_list, enemy_look(elizabeak, c_white, 1));
+
+	// Comes in a pair with Elizabeak, has a buff, and a passive.
+	var bill_moves = [
+	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 2, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Sharpen Cutlass", timing: "first", debuff: buff_might, amount: 1, duration: -1 }, // Mock
+	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
+	];
+	var bill = enemy_create("Bill", 11, 1, 16, 17, 0, bill_moves, "pseudo_random", false, passive_heartache);
+	ds_list_add(global.enemy_list, enemy_look(bill, c_white, 1));
+
+	// Moderate enemy that aims, fires, reloads on a cycle.
+	var gunner_moves = [
+	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 5, move_name: "Take Aim" }, // Aim
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Volley Fire", timing: "last" }, // Volley Fire
+	    { dice_amount: 0, dice_value: 0, action_type: "NONE", bonus_amount: 0, move_name: "Reload" } // Reload
+	];
+	var gunner = enemy_create("Corsair Gunner", 12, 1, 28, 19, 0, gunner_moves, "ordered");
+	ds_list_add(global.enemy_list, enemy_look(gunner, c_white, 1));
+
+	// Support enemy that heals others and debuffs the player.
+	var barrel_of_fish_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Rot", timing: "last", debuff: debuff_rot, weight: 25, amount: 1, duration: 1  },
+	    { dice_amount: 2, dice_value: 2, action_type: "HEAL", bonus_amount: 4, move_name: "Feeding Frenzy", timing: "last", weight: 25, target: "other" },
+	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Snap", weight: 50, timing: "first" }
+	];
+	var barrel_of_fish = enemy_create("Barrel o' Fish", 13, 1, 12, 10, 0, barrel_of_fish_moves, "weighted");
+	ds_list_add(global.enemy_list, enemy_look(barrel_of_fish, c_white, 1));
+
+	// Pack enemy that gets stronger when attacked, and messes with player focus.
+	var driftnet_fish_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Shiny Scales", timing: "first", debuff: buff_shiny_scales, amount: 1, duration: -1, weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 1, dice_value: 2, action_type: "ATK", bonus_amount: 3, move_name: "Snap", weight: 75 },
+	    { dice_amount: 0, dice_value: 6, action_type: "DRAIN", bonus_amount: 0, move_name: "Overwhelm", timing: "first", weight: 25 }
+	];
+	var driftnet_fish = enemy_create("Driftnet Fish", 14, 1, 14, 10, 0, driftnet_fish_moves, "weighted");
+	ds_list_add(global.enemy_list, enemy_look(driftnet_fish, c_white, 1));
+
+	// Teaches Grudge cheaply before the Bosun tests it (docs/design/sts-enemy-analysis.md).
+	var brawler_moves = [
+	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Haymaker", weight: 60 },
+	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 2, move_name: "Guard", weight: 40 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 15, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge_small), c_white, 1));
+
 	// Elite that disrupts intel, echoes attacks, and has 3 protective layers that block damage. Each hit loses 2 damage (1 on the last layer); a layer breaks at 8/10/12 total damage.
 	// (F20) its only move used to be Command, an ally buff, though it always fights alone: now it hums to blot your
 	// insight, echoes your last action back at you, slams and shelters behind its layers
@@ -277,8 +193,8 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 5, move_name: "Retreat Inward", weight: 20 },
 	    { dice_amount: 0, dice_value: 6, action_type: "DRAIN", bonus_amount: 0, move_name: "Siren Hum", timing: "first", weight: 10 },
 	];
-	var giant_conch = enemy_create("Giant Conch", 0, 1.25, 55, 50, 0, giant_conch_moves, "weighted", true, passive_conch_layers);
-	ds_list_add(global.enemy_list, giant_conch);
+	var giant_conch = enemy_create("Giant Conch", 16, 1, 55, 50, 0, giant_conch_moves, "weighted", true, passive_conch_layers);
+	ds_list_add(global.enemy_list, enemy_look(giant_conch, c_white, 1));
 
 	// The scaling elite for Act 1: every Block die you play makes him hit harder. Race him, or take a hit instead of a small block.
 	var bosun_moves = [
@@ -287,9 +203,100 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 2, move_name: "Lash", timing: "last", weight: 35 },
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Brace", weight: 20 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 1, 1.2, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), make_colour_rgb(255, 170, 130), 1.15));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 17, 1, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), c_white, 1));
 
-	// Act 2 elites. Hard-coded like the regulars.
+	var titan_moves = [
+	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Crushing Slam", timing: "last" }, // Crushing Slam
+	    { dice_amount: 2, dice_value: 6, action_type: "BLK", bonus_amount: 6, move_name: "Harden Shell", timing: "first" }, // Harden Shell
+	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1 } // Barnacle Bind
+	];
+	var titan = enemy_create("Barnacle Titan", 18, 1, 125, 151, 0, titan_moves, "pseudo_random");
+	ds_list_add(global.enemy_list, enemy_look(titan, c_white, 1));
+
+	// -------------------------------
+	// ACT 2: THE SMUGGLERS' REACH (v0.4, docs/design/enemies-act2-3.md). Hard-coded numbers, no chapter scaling (Jared, 2026-11-28)
+	// -------------------------------
+
+	// Hit-and-hide crew. The plain Act 2 body.
+	var smuggler_moves = [
+	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 5, move_name: "Quick Stab", weight: 60 },
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 6, move_name: "Hide the Goods", weight: 40 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler", 19, 1, 33, 15, 0, smuggler_moves, "weighted"), c_white, 1, 2));
+
+	// Buffs the crew. Kill it first or everything hits harder.
+	var lookout_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Signal", timing: "first", debuff: buff_might, weight: 40, target: "other", amount: 1, duration: -1 },
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Sling Shot", weight: 60 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Lookout", 20, 1, 21, 12, 0, lookout_moves, "weighted"), c_white, 1, 2));
+
+	// Takes your ink, then hits.
+	var cutpurse_moves = [
+	    { dice_amount: 0, dice_value: 3, action_type: "DRAIN", bonus_amount: 0, move_name: "Distract", timing: "first", weight: 35 },
+	    { dice_amount: 1, dice_value: 8, action_type: "ATK", bonus_amount: 5, move_name: "Knife in the Ribs", weight: 65 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Cutpurse", 21, 1, 30, 14, 0, cutpurse_moves, "weighted"), c_white, 1, 2));
+
+	// Keeps its block between turns, like the Turtle, but hits in a flurry.
+	var reef_crab_moves = [
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Burrow", timing: "first" },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Pinch" },
+	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 3, move_name: "Snip Snip", timing: "last" },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Reef Crab", 22, 1, 39, 17, 12, reef_crab_moves, "pseudo_random", false, a2_passive_clam), c_white, 1, 2));
+
+	// Hides, then lunges and binds a slot.
+	var moray_moves = [
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 7, move_name: "Slip Into the Rocks", timing: "first" },
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Lunge", timing: "last" },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Coil", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Moray Eel", 23, 1, 39, 18, 0, moray_moves, "ordered"), c_white, 1, 2));
+
+	// Lights a fuse, then blows. Like the Peg-leg: a big hit on a clock.
+	var powder_monkey_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Lighting Fuse" },
+	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 11, move_name: "Boom", timing: "last" },
+	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Scampering", timing: 2 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Powder Monkey", 24, 1, 18, 16, 0, powder_monkey_moves, "ordered", false, a2_passive_fuse), c_white, 1, 2));
+
+	// Heals itself once when low. Slow to put down.
+	var drowned_sailor_moves = [
+	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 6, move_name: "Waterlogged Swing", weight: 60 },
+	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 6, move_name: "Sink Down", weight: 40 },
+	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 5, move_name: "Rise Again", timing: "last", use_trigger: "HEALTH 40", weight: 0 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Drowned Sailor", 25, 1, 39, 17, 0, drowned_sailor_moves, "weighted"), c_white, 1, 2));
+
+	// Pack enemy: little hits that leave Rot.
+	var jellyfish_moves = [
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Sting", weight: 65 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Venom", timing: "last", debuff: debuff_rot, amount: 1, duration: 1, weight: 35 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Jellyfish", 26, 1, 18, 9, 0, jellyfish_moves, "weighted"), c_white, 1, 2));
+
+	// Blots your insight, then comes out of the fog.
+	var fog_wraith_moves = [
+	    { dice_amount: 0, dice_value: 4, action_type: "DRAIN", bonus_amount: 0, move_name: "Thicken the Fog", timing: "first", weight: 30 },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Chill Touch", weight: 50 },
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 6, move_name: "Fade", weight: 20 },
+	];
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Fog Wraith", 27, 1, 30, 18, 0, fog_wraith_moves, "weighted", false, a2_passive_ink_sac), c_white, 1, 2));
+
+	// Plots a course (block bonus), then closes in with a plays-down debuff.
+	var navigator_moves = [
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Plot a Course", timing: "first", debuff: buff_balance, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Boarding Axe", weight: 45 },
+	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 6, move_name: "Brace", weight: 35 },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Boarding Axe", weight: 0 },
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Tangle the Lines", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 20 },
+	];
+	var navigator = enemy_create("Navigator", 28, 1, 36, 18, 0, navigator_moves, "ordered");
+	navigator.show_next = 2; // its next two moves are shown (drawn in oCombat)
+	ds_list_add(global.enemy_list, enemy_look(navigator, c_white, 1, 2));
+
 	// Calls her crew when hurt and hits hard behind them.
 	var smuggler_queen_moves = [
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 8, move_name: "Gilded Cutlass", weight: 40 },
@@ -297,7 +304,7 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Jeer", timing: "last", debuff: debuff_mock, amount: 1, duration: 1, weight: 30 },
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Call the Crew", timing: "last", weight: 0, summon: "Smuggler", use_trigger: "HEALTH 50" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler Queen", 14, 1.2, 98, 45, 0, smuggler_queen_moves, "weighted", true), c_white, 1, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Smuggler Queen", 36, 1, 98, 45, 0, smuggler_queen_moves, "weighted", true), c_white, 1, 2));
 
 	// Takes your ink and your plays, and copies your last action.
 	var phantom_moves = [
@@ -307,7 +314,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Dock Pay", weight: 30 },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Short Hands", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, weight: 20 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Phantom Quartermaster", 16, 1.2, 90, 45, 0, phantom_moves, "weighted", true, a2_passive_impound), c_white, 1, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Phantom Quartermaster", 37, 1, 90, 45, 0, phantom_moves, "weighted", true, a2_passive_impound), c_white, 1, 2));
 
 	// Rots and binds, and mends itself.
 	var brine_hag_moves = [
@@ -317,30 +324,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 7, move_name: "Barnacled Nails", weight: 25 },
 	    { dice_amount: 2, dice_value: 4, action_type: "HEAL", bonus_amount: 4, move_name: "Brine Broth", timing: "last", weight: 10 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brine Hag", 15, 1.2, 93, 45, 0, brine_hag_moves, "weighted", true), c_white, 1, 2));
-	
-	//// Elite that buffs others and summons minions to the fight.
-	//var pirate_captain_moves = [
-	//    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Command", debuff: buff_might, weight: 20, use_trigger: "FIRST", target: "other", amount: 1, duration: 2 }, // Command
-	//    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Pistol Shot", weight: 40 }, // Take Cover
-	//    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Take Cover", weight: 40 }, // Pistol Shot
-	//    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Open Barrel", weight: 0, summon: "Barrel o' Fish", use_trigger: "HEALTH 50" } // Pistol Shot
-	//];
-	//var pirate_captain = enemy_create("Pirate Captain", 0, 1, 70, 45, 0, pirate_captain_moves, "weighted", true);
-	//ds_list_add(global.enemy_list, pirate_captain);
-
-
-	// -------------------------------
-	// BOSSES
-	// -------------------------------
-
-	var titan_moves = [
-	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Crushing Slam", timing: "last" }, // Crushing Slam
-	    { dice_amount: 2, dice_value: 6, action_type: "BLK", bonus_amount: 6, move_name: "Harden Shell", timing: "first" }, // Harden Shell
-	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1 } // Barnacle Bind
-	];
-	var titan = enemy_create("Barnacle Titan", 0, 1.5, 125, 151, 0, titan_moves, "pseudo_random");
-	ds_list_add(global.enemy_list, titan);
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brine Hag", 38, 1, 93, 45, 0, brine_hag_moves, "weighted", true), c_white, 1, 2));
 
 	// Chapter 2's boss. Rises in cycles: shields, a heavy hit, a bind, and (once hurt) calls up his drowned crew.
 	var admiral_moves = [
@@ -352,11 +336,18 @@ function define_enemies() {
 	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 3, move_name: "Barnacle Shot", timing: "last", weight: 25 },
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Raise the Crew", timing: "last", weight: 0, summon: "Drowned Sailor", use_trigger: "HEALTH 50" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Drowned Admiral", 0, 1.5, 158, 151, 0, admiral_moves, "weighted", false, a2_passive_barnacle), make_colour_rgb(150, 190, 215), 1.5, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Drowned Admiral", 41, 1, 158, 151, 0, admiral_moves, "weighted", false, a2_passive_barnacle), c_white, 1, 2));
 
 	// the v0.4 casts: their own scripts, their own rules
 	define_act_two_enemies();
 	define_act_three_enemies();
+
+	// keep the list in sprite-frame order, whichever file defined each enemy: that is the art order in docs/art/enemy-prompts.md
+	var _sorted = [];
+	for (var i = 0; i < ds_list_size(global.enemy_list); i++) array_push(_sorted, global.enemy_list[| i]);
+	array_sort(_sorted, function(_a, _b) { return _a.index - _b.index; });
+	ds_list_clear(global.enemy_list);
+	for (var i = 0; i < array_length(_sorted); i++) ds_list_add(global.enemy_list, _sorted[i]);
 }
 
 /// @func enemy_copy_for_fight(_enemy)

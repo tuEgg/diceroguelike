@@ -368,7 +368,7 @@ function define_act_three_boss_enemies() {
 		{ dice_amount: 3, dice_value: 4, action_type: "BLK", bonus_amount: 8, move_name: "Basalt Shell", timing: "first", weight: 20 },
 		{ dice_amount: 4, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Eruption", timing: "last", weight: 15 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Warden of the Volcano", 3, 1.3, 150, 60, 0, warden_moves, "weighted", true, a3c_passive_smoulder), make_colour_rgb(190, 70, 40), 1.3, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Warden of the Volcano", 62, 1, 150, 60, 0, warden_moves, "weighted", true, a3c_passive_smoulder), c_white, 1, 3));
 
 	// Ghostly every other turn (each die you play deals 1); its Scythe only swings when it is solid. The order is fixed so the
 	// telegraph matches: ghost, solid, ghost, solid.
@@ -378,7 +378,7 @@ function define_act_three_boss_enemies() {
 		{ dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 4, move_name: "Cold Grasp", ghost: true },
 		{ dice_amount: 2, dice_value: 8, action_type: "ATK", bonus_amount: 6, move_name: "Drowned Anchor" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Drowned Knight", 7, 1.25, 140, 60, 0, knight_moves, "ordered", true, a3c_passive_phasing), make_colour_rgb(80, 105, 150), 1.25, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Drowned Knight", 63, 1, 140, 60, 0, knight_moves, "ordered", true, a3c_passive_phasing), c_white, 1, 3));
 
 	// Bargains: a debuff that makes you pay a price. The rest is a cycle of Rot, Bind, Mock, two attacks and a heal.
 	var calypso_moves = [
@@ -391,13 +391,13 @@ function define_act_three_boss_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Weed Chains", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Mocking Laughter", timing: "last", debuff: debuff_mock, amount: 1, duration: 1 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Calypso", 4, 1.2, 135, 60, 0, calypso_moves, "ordered", true), make_colour_rgb(50, 140, 125), 1.2, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Calypso", 64, 1, 135, 60, 0, calypso_moves, "ordered", true), c_white, 1, 3));
 
 	// ---- The Strongbox (a body for the Pirate King's Impound: break it to get the die back)
 	var strongbox_moves = [
 		{ dice_amount: 1, dice_value: 1, action_type: "NONE", bonus_amount: 0, move_name: "Holding your die" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Pirate Strongbox", 5, 0.9, 30, 0, 0, strongbox_moves, "ordered"), make_colour_rgb(150, 110, 50), 0.85, 3));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Pirate Strongbox", 65, 1, 30, 0, 0, strongbox_moves, "ordered"), c_white, 1, 3));
 
 	// ---- BOSS: the Pirate King, three bars (Heart style): the Captain, the Pact, the Damned. 90 + 80 + 80 health.
 	// Phase 1: Impound (a Strongbox holds your biggest die) and heavy attacks.
@@ -423,12 +423,12 @@ function define_act_three_boss_enemies() {
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Chains of the Pact", timing: "last", debuff: debuff_bind, amount: 1, duration: 1, weight: 15 },
 		{ dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Final Insult", timing: "last", debuff: debuff_mock, amount: 1, duration: 1, weight: 10 },
 	];
-	var king = enemy_create("Pirate King", 0, 1.6, 90, 200, 0, king_p1, "weighted", false, a3c_passive_king);
+	var king = enemy_create("Pirate King", 66, 1, 90, 200, 0, king_p1, "weighted", false, a3c_passive_king);
 	king.show_next = 0; // the Pact turns it on (a3c_king_refresh)
 	king.phases = [
 		{ name: "Pirate King", max_hp: 90, moves: king_p1, order: "weighted", text: "The Captain" },
 		{ name: "The Pact", max_hp: 80, moves: king_p2, order: "ordered", summon: "Marine", summon_count: 1, text: "The Pact" },
 		{ name: "The Damned", max_hp: 80, moves: king_p3, order: "weighted", summon: "Marine", summon_count: 2, text: "The Damned" },
 	];
-	ds_list_add(global.enemy_list, enemy_look(king, make_colour_rgb(110, 60, 130), 1.6, 3));
+	ds_list_add(global.enemy_list, enemy_look(king, c_white, 1, 3));
 }
