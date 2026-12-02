@@ -59,7 +59,7 @@ function define_enemies() {
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 14, move_name: "Throwing Leg", timing: "last" },
 	    { dice_amount: 1, dice_value: 2, action_type: "EXIT", bonus_amount: 2, move_name: "Escaping", timing: 2 },
 	];
-	var peg_leg = enemy_create("Peg-leg", 0, 1, 14, 20, 0, peg_leg_moves, "ordered");
+	var peg_leg = enemy_create("Peg-leg", 0, 1, 26, 20, 0, peg_leg_moves, "ordered");
 	ds_list_add(global.enemy_list, peg_leg);
 	
 	// Pack enemy that does attacks and defends

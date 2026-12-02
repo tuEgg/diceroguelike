@@ -1104,8 +1104,18 @@ if (show_rewards) {
 	draw_set_valign(fa_top);
 	draw_set_font(ftBigger);
 	draw_outline_text("Rewards!", c_black, c_white, 2, gui_w/2, gui_h/2 - 350, 1, 1, 0);
-	draw_set_font(ftDefault);
-	draw_outline_text(string(rewards_stage) + "/" + string(ds_list_size(reward_list)), c_black, c_white, 2, gui_w/2, gui_h/2 - 300, 1, 1, 0);
+	// one pip per reward page, the one you're on lit and bigger (replaces the "2/3" text; Jared, 2026-12-01)
+	var _rp_n = ds_list_size(reward_list);
+	for (var _rp = 0; _rp < _rp_n; _rp++) {
+		var _rpx = gui_w / 2 + (_rp - (_rp_n - 1) / 2) * 36, _rpy = gui_h / 2 - 292;
+		var _rp_here = (_rp == rewards_stage - 1);
+		draw_set_color(c_black);
+		draw_circle(_rpx, _rpy, _rp_here ? 13 : 10, false);
+		draw_set_color(_rp_here ? global.ui_col.brass : global.ui_col.paper);
+		draw_set_alpha(_rp_here ? 1 : (_rp < rewards_stage - 1 ? 0.8 : 0.3));
+		draw_circle(_rpx, _rpy, _rp_here ? 10 : 7, false);
+		draw_set_alpha(1);
+	}
 	
 	switch(reward_list[| rewards_stage - 1 ]) {
 		case "keepsakes":
@@ -1329,10 +1339,8 @@ if (show_rewards) {
 	
 	var next_hover = mouse_hovering(next_x, next_y, sprite_get_width(sButtonSmall), sprite_get_height(sButtonSmall), true, noone, soClick4, true, UI_LAYER.POPUP);
 	
-	// Next waits a moment on every page, so the click that followed the dice flying to the bag can't also skip the next
-	// page's pick (Jared, 2026-11-24)
-	reward_stage_t++;
-	var _next_ready = reward_stage_t > game_get_speed(gamespeed_fps) * 0.8;
+	// Next no longer waits (Jared, 2026-12-01: Back lets you flick between pages, so a late click costs nothing)
+	var _next_ready = true;
 	var next_btn_col = c_lime;
 	if (rewards_stage == ds_list_size(reward_list)) next_btn_col = c_red;
 	if (instance_number(oDiceParticle) > 0 || !_next_ready) next_btn_col = c_dkgray;
@@ -1366,7 +1374,6 @@ if (show_rewards) {
 		reward_back_hover = lerp(reward_back_hover, (_back_hover && !instance_exists(oDiceParticle)) ? 1.2 : 1.0, 0.2);
 		if (_back_hover && mouse_check_button_pressed(mb_left) && instance_number(oDiceParticle) == 0) {
 			rewards_stage--;
-			reward_stage_t = 0;
 			reward_auto_t = 0;
 			for (var s = 0; s < ds_list_size(reward_scale); s++) reward_scale[| s] = 0.1;
 		}
@@ -1383,7 +1390,6 @@ if (show_rewards) {
 	var _auto_next = reward_auto_t > game_get_speed(gamespeed_fps) * 0.5;
 	if (((next_hover && _next_ready && mouse_check_button_pressed(mb_left)) || _auto_next) && instance_number(oDiceParticle) == 0) {
 		reward_auto_t = 0;
-		reward_stage_t = 0;
 		if (rewards_stage < ds_list_size(reward_list)) {
 			if (reward_list[| rewards_stage-1 ] == "dice") {
 				rewards_dice_taken = true;

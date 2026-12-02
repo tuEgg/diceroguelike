@@ -606,6 +606,28 @@ function buff_icon_text(_inst) {
 	return { text: string(_inst.remaining), col: c_white };
 }
 
+/// @func buff_time_badge(_cx, _cy, _permanent)
+/// @desc A small round badge on an amount buff's icon (Jared, 2026-12-01): a gold loop for "lasts all fight", a pale hourglass
+///       for "this turn only", so the two read apart without the tooltip. Drawn in code until there is art for it.
+function buff_time_badge(_cx, _cy, _permanent) {
+	var _r = 10;
+	draw_set_alpha(1);
+	draw_set_color(c_black);
+	draw_circle(_cx, _cy, _r + 1, false);
+	draw_set_color(_permanent ? make_color_rgb(201, 160, 96) : make_color_rgb(150, 205, 235));
+	draw_circle(_cx, _cy, _r - 1, false);
+	draw_set_color(c_black);
+	if (_permanent) {
+		// an infinity loop: two rings side by side
+		draw_circle(_cx - 3.5, _cy, 3, true);
+		draw_circle(_cx + 3.5, _cy, 3, true);
+	} else {
+		// an hourglass: two triangles tip to tip
+		draw_triangle(_cx - 4, _cy - 5, _cx + 4, _cy - 5, _cx, _cy, false);
+		draw_triangle(_cx - 4, _cy + 5, _cx + 4, _cy + 5, _cx, _cy, false);
+	}
+}
+
 /// @func buff_icon_draw(_x, _y, _inst, _list, _is_player)
 /// @desc One buff or debuff icon with its number and hover tooltip, at its top left; returns its width. Used for the
 ///       player's row and for each enemy's (oCombat Draw GUI).
@@ -615,6 +637,7 @@ function buff_icon_draw(_x, _y, _inst, _list, _is_player) {
 	// ink coming: the inkwell, as you click for the ink view (Jared, 2026-11-22)
 	if (_is_player && (_inst.template._id == "intel" || _inst.template._id == "intel_lasting")) draw_inkwell(_cx, _cy, 0.7, 1, false);
 	else draw_sprite_ext(sDebuffIcon, _inst.template.icon_index, _cx, _cy, 1, 1, 0, _inst.template.color, 1.0);
+	if (buff_kind(_inst.template) == "amount") buff_time_badge(_x + _w - 7, _y + 7, _inst.permanent); // all fight or this turn, at a glance
 	var _t = buff_icon_text(_inst);
 	if (_t.text != "") {
 		draw_set_font(ftDefault);

@@ -968,7 +968,11 @@ function new_slot_total() {
 	for (var j = 0; j < ds_list_size(global.sacrifice_list); j++) {
 		var _d = global.sacrifice_list[| j];
 		var _f = die_face_total(_d);
-		_t += (_f != -1) ? _f + die_tile_effect_amount(_d) : ceil(_d.dice_value / 2); // a die that wasn't dealt (and so never rolled) counts half its size
+		if (_f == -1) { _t += ceil(_d.dice_value / 2); continue; } // a die that wasn't dealt (and so never rolled) counts half its size
+		// the same bonus the die shows in hand (its own effect, Might, keepsakes: a 3+1 counts as 4); the tile's own-effect
+		// reading can be higher when the effect depends on the slot, so the larger one counts (Jared, 2026-12-01)
+		var _b = get_dice_output(_d, -1, -1, true, "player").keepsake_dice_bonus_amount;
+		_t += _f + max(_b, die_tile_effect_amount(_d));
 	}
 	return _t;
 }

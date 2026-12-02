@@ -40,7 +40,7 @@ draw_set_alpha(1);
 draw_set_color(make_color_rgb(42, 26, 14));
 for (var k = 0; k < 5; k++) draw_roundrect_ext(_tx1 - k, _ty1 - k, _tx2 + k, _ty2 + k, 20, 20, true);
 // a sheet pinned to the bench, the logbook touch
-var _lx = _tx2 - 260, _ly = _ty1 + 70;
+var _lx = (_tx1 + _tx2) / 2, _ly = _ty1 + 70; // top centre of the table
 ui_paper(_lx - 170, _ly - 50, _lx + 170, _ly + 50, 7);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
@@ -64,31 +64,32 @@ draw_set_color(c_black);
 draw_set_alpha(0.35);
 for (var _yy = rack.y1 + 30; _yy < rack.y2 - 10; _yy += 40) for (var _xx = rack.x1 + 25; _xx < rack.x2 - 10; _xx += 40) draw_circle(_xx, _yy, 4, false);
 draw_set_alpha(1);
-// the visit's actions: 2 pips over the rack, filled while left (2026-11-24)
-// two rounded bars across the rack's width, brass while left; the ones the thing in hand would spend pulse
+// the visit's actions: two big brass pips at the bottom of the screen, under the table (Jared, 2026-12-01); filled while left,
+// the ones the thing in hand would spend pulse
 var _prev = 0;
 if (is_struct(wb_held)) {
 	if (wb_held.kind == "tool") _prev = wb_cost(wb_held.ref.kind);
 	else if (wb_in_bin(_mx, _my)) _prev = wb_cost("bin");
 }
-var _pw2 = (rack.x2 - rack.x1 - 8) / 2;
-draw_set_font(font_tip());
-draw_set_halign(fa_center);
+var _apy = (table.y2 + gui_h) / 2 + 6, _apr = 40, _apgap = 120;
+var _apx0 = (table.x1 + table.x2) / 2 - _apgap / 2;
+draw_set_font(ftBig);
+draw_set_halign(fa_right);
 draw_set_valign(fa_middle);
+draw_set_color(global.ui_col.paper);
+draw_text(_apx0 - _apr - 28, _apy, "Actions");
 for (var p = 0; p < 2; p++) {
-	var _px1 = rack.x1 + p * (_pw2 + 8), _py1 = rack.y1 - 50;
+	var _apx = _apx0 + p * _apgap;
 	var _full = p < actions_left;
 	var _spend = _full && p >= actions_left - _prev;
 	draw_set_color(global.ui_col.ink);
-	draw_roundrect_ext(_px1 - 3, _py1 - 3, _px1 + _pw2 + 3, _py1 + 33, 16, 16, false);
+	draw_circle(_apx, _apy, _apr + 5, false);
 	draw_set_color(_full ? global.ui_col.brass : make_color_rgb(70, 52, 36));
-	draw_roundrect_ext(_px1, _py1, _px1 + _pw2, _py1 + 30, 14, 14, false);
+	draw_circle(_apx, _apy, _apr, false);
 	if (_full) {
 		draw_set_color(merge_colour(global.ui_col.brass, c_white, _spend ? 0.35 + 0.35 * sin(current_time / 110) : 0.3));
-		draw_roundrect_ext(_px1 + 5, _py1 + 4, _px1 + _pw2 - 5, _py1 + 12, 4, 4, false);
+		draw_circle(_apx - 8, _apy - 10, _apr * 0.5, false);
 	}
-	draw_set_color(_full ? global.ui_col.ink : make_color_rgb(130, 108, 84));
-	draw_text(_px1 + _pw2 / 2, _py1 + 19, _full ? "Action" : "Used");
 }
 for (var i = 0; i < array_length(wb_tools); i++) {
 	var _t = wb_tools[i];
