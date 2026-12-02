@@ -1217,7 +1217,8 @@ function draw_tooltip_box(_x, _y, _name, _desc, _icon, _index, _dice, _compact, 
     var _py = yy + padding + name_h + 2;
     for (var p = 0; p < array_length(_paras); p++) {
 	    draw_set_font(font_tip());
-	    draw_outline_text(colorcode_text(_paras[p], (is_struct(_dice) && variable_struct_exists(_dice, "action_type")) ? _dice.action_type : ""), c_black, c_white, 1, content_x, _py, 1, 1, 0, max_desc_w);
+	    if (string_pos("[subtext]", _paras[p]) == 1) draw_outline_text(string_delete(_paras[p], 1, 9), c_black, make_color_rgb(150, 144, 130), 1, content_x, _py, 1, 1, 0, max_desc_w); // a grey line of its own (a buff's duration): drawn plain, colorcode_text would print the tag
+	    else draw_outline_text(colorcode_text(_paras[p], (is_struct(_dice) && variable_struct_exists(_dice, "action_type")) ? _dice.action_type : ""), c_black, c_white, 1, content_x, _py, 1, 1, 0, max_desc_w);
 	    draw_set_font(font_tip());
 	    _py += string_height_ext(_plain[p], line_sep, max_desc_w) + para_gap;
     }
