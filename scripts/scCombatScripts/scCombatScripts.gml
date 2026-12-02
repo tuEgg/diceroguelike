@@ -3839,10 +3839,11 @@ function draw_ink_tray() {
 
 /// @func draw_ink_pips(_x, _y, _amount, _preview)
 /// @desc Your ink as a row of rounded-rectangle windows on the tray (draw_ink_tray first; Jared's mockup, 2026-12-02; _x and
-///       _y are no longer used, the row has its own place: combat_ink_bar_rect). Each window fills left to right, a window at a
-///       time, so it always reads as exactly your ink (oCombat's ink_bar_x eases after it without overshooting and snaps
-///       when it arrives). The slosh is only decoration: a tilt in the filling pip's edge and a shimmer in the liquid
-///       (ink_slosh). The last _preview filled pips flicker (what a hovered action spends). Below 0 (Blotted): a red number.
+///       _y are no longer used, the row has its own place: combat_ink_bar_rect). One rectangle over the row is drawn with
+///       shInkLiquid (2026-12-03), which paints every window: the glass, the warped-noise ink behind it and the ring. Each
+///       window is exactly full or empty unless the ink is on its way; oCombat's ink_bar_x eases after your ink without
+///       overshooting and snaps when it arrives, and the slosh (ink_slosh) is only a tilt and ripple. The last _preview
+///       filled pips flicker (what a hovered action spends). Below 0 (Blotted): a red number.
 function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	var _b = combat_ink_bar_rect();
 	if (_amount < 0) {
@@ -3852,54 +3853,29 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
 	var _val = _have ? clamp(oCombat.ink_bar_x, 0, _b.max) : _amount;
 	var _slosh = _have ? oCombat.ink_slosh : 0;
-	var _t = current_time;
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
-	var _ink = global.color_intel;
-	var _surf = merge_colour(_ink, c_white, 0.5);
-	var _bw = _b.w, _bh = _b.h, _rc = 9;
-	for (var i = 0; i < _b.max; i++) {
-		var _px = _b.left + i * _b.pitch + (i div _b.per) * _b.gap + _b.pitch / 2, _py = _b.cy;
-		var _f = clamp(_val - i, 0, 1);
-		if (_f < 0.03) _f = 0; else if (_f > 0.97) _f = 1; // a pip is empty or full unless the ink is on its way
-		var _spend = (i < _amount) && (i >= _amount - _preview);
-		// the window: dark glass in a ring
-		draw_set_alpha(1);
-		draw_set_color(c_black);
-		ink_rr_fill(_px, _py, _bw + 6, _bh + 6, _rc + 3);
-		draw_set_color(make_color_rgb(24, 28, 44));
-		ink_rr_fill(_px, _py, _bw, _bh, _rc);
-		if (_f > 0) {
-			var _col = _spend ? merge_colour(_ink, c_white, 0.65 * _blink) : _ink;
-			var _amp = (_f < 1) ? (1.5 + min(5, abs(_slosh) * 6)) * 4 * _f * (1 - _f) : 0; // the edge only waves while it moves
-			for (var dy = -_bh / 2; dy < _bh / 2; dy += 2) {
-				var _hw = ink_rr_halfw(_bw, _bh, _rc, dy + 1);
-				var _xl = _px - _hw, _xr = _px + _hw;
-				var _xe = _xr;
-				if (_f < 1) _xe = min(_xr, _xl + _f * (_xr - _xl) + _amp * sin((_py + dy) * 0.3 + _t * 0.007) + (_slosh * dy * 0.6));
-				if (_xe <= _xl) continue;
-				// a shimmer in the liquid: pale bands drifting left to right, leaning a little (each row's phase is offset by its
-				// height, so the bands slant instead of reading as scan lines), two out-of-step waves, stronger while it sloshes
-				var _amt = 0.12 + min(0.3, abs(_slosh) * 0.7);
-				for (var _sx = _xl; _sx < _xe; _sx += 7) {
-					var _ph = (_sx - _px) * 0.11 - dy * 0.2 - _t * 0.0045 + _slosh * 2 + i * 0.9;
-					var _sh = (0.6 * max(0, sin(_ph)) + 0.4 * max(0, sin(_ph * 0.47 + 1.7))) * _amt;
-					draw_set_color(merge_colour(_col, _surf, _sh));
-					draw_rectangle(_sx, _py + dy, min(_sx + 7, _xe), _py + dy + 2, false);
-				}
-				if (_f < 1 && _xe < _xr) { // the liquid's edge, a pale line
-					draw_set_color(_surf);
-					draw_rectangle(max(_xl, _xe - 2), _py + dy, _xe, _py + dy + 2, false);
-				}
-			}
-		}
-		// the ring
-		draw_set_color(global.text_intel);
-		draw_set_alpha((_f >= 1) ? 0.9 : 0.5);
-		ink_rr_outline(_px, _py, _bw + 1, _bh + 1, _rc + 0.5, 2);
-		draw_set_alpha(1);
-	}
+	var _sh = shInkLiquid;
+	shader_set(_sh);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_left"), _b.left);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_cy"), _b.cy);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_pitch"), _b.pitch);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_gap"), _b.gap);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_per"), _b.per);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_w"), _b.w);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_h"), _b.h);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_rc"), 9);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_max"), _b.max);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_fill"), _val);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_slosh"), _slosh);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_time"), (current_time / 1000) mod 100); // kept small: shader floats lose precision
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_amount"), _amount);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_preview"), _preview);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_blink"), _blink);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_ring"), colour_get_red(global.text_intel) / 255, colour_get_green(global.text_intel) / 255, colour_get_blue(global.text_intel) / 255);
 	draw_set_alpha(1);
 	draw_set_color(c_white);
+	draw_rectangle(_b.left - 8, _b.cy - _b.h / 2 - 8, _b.right + 8, _b.cy + _b.h / 2 + 8, false);
+	shader_reset();
 }
 
 /// @func float_text(_x, _y, _text, _col)

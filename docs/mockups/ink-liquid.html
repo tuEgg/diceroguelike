@@ -68,7 +68,7 @@ vec3 inkShade(vec2 x, float edgeD){
 		vec2 n = normalize(vec2(h-q2.x, h-q2.y)+1e-4);
 		float spec = pow(max(dot(n, normalize(vec2(-.6,.8))),0.)*smoothstep(.25,.7,h),3.);
 		float body = smoothstep(.2,.85,h);
-		return vec3(body*.85+spec*.7, 0., 0.);
+		return vec3(clamp(body*.85+spec*.45,0.,1.), 0., 0.);
 	#elif MODE == 1
 		float f = 0.;
 		for(int i=0;i<7;i++){ float fi=float(i);
@@ -124,8 +124,7 @@ void main(){
 			ink = mix(fluid, vec3(.02,.02,.05), clamp((1.-s.x)*.95 + s.y*.6, 0., 1.));
 			ink = mix(ink, vec3(.015,.015,.04), (1.-smoothstep(0.,left+fill*pitch, x.x))*.45*s.x);
 		#else
-			ink = mix(vec3(.09,.105,.26), mid, clamp(s.x*1.1,0.,1.));
-			ink += hi*smoothstep(.6,1.,s.x)*.45;
+			ink = mix(vec3(.15,.17,.40), vec3(.225,.255,.60), clamp(s.x,0.,1.)); // option A: only ~50% between the darkest and lightest
 		#endif
 		// inner shadow so it reads as sitting in a window
 		ink *= .75 + .25*smoothstep(-14.,-1.,sd);
