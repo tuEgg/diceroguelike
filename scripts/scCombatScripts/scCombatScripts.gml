@@ -797,9 +797,9 @@ function apply_dice_to_slot(_die, _slot_i) {
 function is_mouse_over_discard_button() {
 	// the discard pile, beside the draw bag bottom left (combat_discard_spot)
 	var _s = combat_discard_spot();
-	var _x1 = _s.x - sprite_get_xoffset(sDiceBag) - 10, _y1 = _s.y - sprite_get_yoffset(sDiceBag) - 10;
+	var _x1 = _s.x - sprite_get_xoffset(sDiceBag) * _s.s - 10, _y1 = _s.y - sprite_get_yoffset(sDiceBag) * _s.s - 10;
 	var mx = device_mouse_x_to_gui(0), my = device_mouse_y_to_gui(0);
-	return (mx > _x1 && mx < _x1 + sprite_get_width(sDiceBag) + 20 && my > _y1 && my < _y1 + sprite_get_height(sDiceBag) + 20);
+	return (mx > _x1 && mx < _x1 + sprite_get_width(sDiceBag) * _s.s + 20 && my > _y1 && my < _y1 + sprite_get_height(sDiceBag) * _s.s + 20);
 }
 
 /// @func combat_gain_ink(_amount)
@@ -812,37 +812,37 @@ function combat_gain_ink(_amount) {
 	return _gain;
 }
 
+/// @func combat_ink_flask()
+/// @desc Where the ink flask sits in a fight (F395, docs/mockups/ink-hud-options.html option 1): bottom left, the bags
+///       beside it. { cx, cy, r, x1, y1, x2, y2 }: the round bowl's centre and radius, and a box round the whole flask
+///       (neck and cork too), which is its hover and click area and the tips' target.
+function combat_ink_flask() {
+	var _gh = display_get_gui_height();
+	var _cx = 140, _cy = _gh - 132, _r = 88;
+	return { cx: _cx, cy: _cy, r: _r, x1: _cx - _r - 6, y1: _cy - _r - 62, x2: _cx + _r + 6, y2: _cy + _r + 6 };
+}
+
 /// @func combat_inkwell_pos()
-/// @desc Where the inkwell (your insight) sits in a fight: just before the action queue (UI rework; it used to float
-///       over your head), so it reads as something you use. The ink view and the tips read it too.
+/// @desc The middle of the ink flask's bowl (combat_ink_flask): float text and the start-of-turn pulse use it.
 function combat_inkwell_pos() {
-	// at the left end of the ink tray along the bottom of the screen (Jared's mockup, 2026-12-02)
-	var _b = combat_ink_bar_rect();
-	return { x: _b.left - 62, y: _b.cy - 4 };
+	var _f = combat_ink_flask();
+	return { x: _f.cx, y: _f.cy };
 }
 
-/// @func combat_ink_bar_rect()
-/// @desc Where the ink tray sits (F373): a plate rising from the bottom edge of the screen, centred, with the inkwell at its
-///       left and one row of INSIGHT_MAX pill-shaped windows (the ink pips). { left, right, cy, pitch, gap, per, max, w, h,
-///       px1, py1, px2, py2 }: left and right are the pips' ends, a pip every pitch with an extra gap after each group of
-///       ink_cost_rewrite() (one intent rewrite), w and h a pill's size, px1.. the plate (clicking it toggles the ink view).
-function combat_ink_bar_rect() {
-	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
-	var _max = max(1, INSIGHT_MAX), _per = max(1, ink_cost_rewrite());
-	var _pitch = min(64, 780 / _max), _gap = (_per < _max) ? 10 : 0;
-	var _w = _max * _pitch + (ceil(_max / _per) - 1) * _gap;
-	var _left = _gw / 2 - _w / 2 + 50, _cy = _gh - 46;
-	return { left: _left, right: _left + _w, cy: _cy, pitch: _pitch, gap: _gap, per: _per, max: _max, w: _pitch - 7, h: 30,
-		px1: _left - 120, py1: _cy - 54, px2: _left + _w + 28, py2: _gh + 20 };
+/// @func draw_bag_spot()
+/// @desc Where the draw bag's sprite is drawn (sDiceBag frame 0, origin bottom left) and its scale: smaller and beside the
+///       ink flask in a fight (F395), bottom left at full size elsewhere.
+function draw_bag_spot() {
+	var _gh = display_get_gui_height();
+	if (room == rmCombat) return { x: 262, y: _gh - 96, s: 0.85 };
+	return { x: 60, y: _gh - 40, s: 1 };
 }
 
-/// @func ink_bar_x_at(_bar, _v)
-/// @desc The x on the bar where an ink value _v (0 to max, fractions too) reaches: along the pips, across the gaps.
-function ink_bar_x_at(_bar, _v) {
-	var _i = clamp(floor(_v), 0, _bar.max - 1);
-	var _frac = clamp(_v - _i, 0, 1);
-	if (_v >= _bar.max) { _i = _bar.max - 1; _frac = 1; }
-	return _bar.left + _i * _bar.pitch + (_i div _bar.per) * _bar.gap + _frac * _bar.pitch;
+/// @func draw_bag_centre()
+/// @desc The middle of the draw bag as drawn (draw_bag_spot): where dealt dice come out and returning dice fly to.
+function draw_bag_centre() {
+	var _b = draw_bag_spot();
+	return { x: _b.x + sprite_get_width(sDiceBag) * _b.s / 2, y: _b.y - sprite_get_height(sDiceBag) * _b.s / 2 };
 }
 
 /// @func combat_shuffle_effect(_n)
@@ -851,8 +851,9 @@ function ink_bar_x_at(_bar, _v) {
 ///       nothing), another burst as they land, and a shuffle sound.
 function combat_shuffle_effect(_n) {
 	var _s = combat_discard_spot();
-	var _fx = _s.x + sprite_get_width(sDiceBag) / 2, _fy = _s.y - sprite_get_height(sDiceBag) / 2;
-	var _tx = global.gui.bag_x + global.gui.bag_w / 2, _ty = global.gui.bag_y + global.gui.bag_h / 2;
+	var _fx = _s.x + sprite_get_width(sDiceBag) * _s.s / 2, _fy = _s.y - sprite_get_height(sDiceBag) * _s.s / 2;
+	var _bc = draw_bag_centre();
+	var _tx = _bc.x, _ty = _bc.y;
 	particle_emit(_fx, _fy, "burst", global.ui_col.rule, 24);
 	repeat (min(8, max(1, _n))) {
 		var _p = instance_create_layer(_fx + irandom_range(-14, 14), _fy + irandom_range(-10, 10), "Instances", oDiceParticle);
@@ -868,10 +869,11 @@ function combat_shuffle_effect(_n) {
 }
 
 /// @func combat_discard_spot()
-/// @desc Where the discard pile sits in a fight (its sprite's draw position): bottom left, beside the draw bag, so End
-///       Turn has the bottom right to itself (UI rework). Spent dice fly here.
+/// @desc Where the discard pile sits in a fight (its sprite's draw position, origin bottom left, and scale s): smaller,
+///       below and right of the draw bag, beside the ink flask (F395), so End Turn has the bottom right to itself. Spent
+///       dice fly here.
 function combat_discard_spot() {
-	return { x: 270, y: display_get_gui_height() - 40 }; // a little left (Jared, 2026-11-22)
+	return { x: 380, y: display_get_gui_height() - 16, s: 0.6 };
 }
 
 function discard_dice(_die) {
@@ -2084,7 +2086,7 @@ function tutorial_target_rect(_target) {
 			case "end_turn":
 				return variable_instance_exists(id, "tut_end_turn") ? tut_end_turn : undefined;
 			case "ink":
-				var _iw = combat_inkwell_pos(); return { x: _iw.x - 60, y: _iw.y - 65, w: 120, h: 120 };
+				var _fk = combat_ink_flask(); return { x: _fk.x1, y: _fk.y1, w: _fk.x2 - _fk.x1, h: _fk.y2 - _fk.y1 };
 		}
 	}
 	return undefined;
@@ -2384,7 +2386,7 @@ function tips_rect(_target) {
 			if (!instance_exists(oWorldManager) || !is_struct(oWorldManager.sea_buoy) || !variable_struct_exists(oWorldManager.sea_buoy, "x")) return undefined;
 			return { x: oWorldManager.sea_buoy.x - 40, y: oWorldManager.sea_buoy.y - 40, w: 80, h: 100 }; // the buoy
 		case "ink":
-			var _iw = combat_inkwell_pos(); return { x: _iw.x - 60, y: _iw.y - 65, w: 120, h: 120 };
+			var _fk = combat_ink_flask(); return { x: _fk.x1, y: _fk.y1, w: _fk.x2 - _fk.x1, h: _fk.y2 - _fk.y1 };
 		case "bounty_contracts":
 			var _bw = sprite_get_width(sBountyContract), _bh = sprite_get_height(sBountyContract);
 			return { x: 900 - _bw / 2 - 10, y: display_get_gui_height() / 2 - 100 - _bh / 2 - 20, w: 2 * _bw + 50, h: _bh + 40 };
@@ -3560,16 +3562,13 @@ function combat_insight_view_draw() {
 		// your doodles, on the page under everything you can click (ink_doodle_step, below)
 		ink_doodles_draw();
 
-		// the inkwell, on top: clicking it closes the log (a toggle, like Done). Your ink shows as pips under it (drawn last,
-		// so a hovered action can show what it would spend)
+		// the ink flask, uncorked: clicking it closes the log (a toggle, like Done). It's drawn last (below), so a hovered
+		// action can show what it would spend
 		ink_preview = 0;
 		wet_shapes = []; // what gets the wet edge this frame (wet_ink_draw, below)
 		ink_costs = []; // costs, drawn over it (ink_costs_draw)
-		var _ex = combat_inkwell_pos().x, _ey = combat_inkwell_pos().y;
-		var _tray = combat_ink_bar_rect();
-		var _ink_hov = mouse_hovering(_ex, _ey, 70, 70, true, noone, noone, true, UI_LAYER.POPUP) || mouse_hovering(_tray.px1, _tray.py1, _tray.px2 - _tray.px1, _tray.py2 - _tray.py1, false, noone, noone, true, UI_LAYER.POPUP); // the whole tray closes it too
-		draw_ink_tray();
-		draw_inkwell(_ex, _ey, _ink_hov ? 1.25 : 1.15, player_intel / INSIGHT_MAX, false);
+		var _fk = combat_ink_flask();
+		var _ink_hov = mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false, noone, noone, true, UI_LAYER.POPUP);
 		if (_ink_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Put your ink away", "Back to your dice.");
 		var _ink_click = _ink_hov && mouse_check_button_pressed(mb_left);
 
@@ -3710,8 +3709,8 @@ function combat_insight_view_draw() {
 		wet_ink_draw();
 		ink_costs_draw();
 
-		// your ink as pips under the inkwell; the ones a hovered action would spend flicker
-		draw_ink_pips(_ex, _ey + 50, player_intel, ink_preview);
+		// your ink in its flask, uncorked; what a hovered action would spend flickers
+		draw_ink_flask(_ink_hov ? 1.04 : 1, true, ink_preview, 1);
 
 		// drawing on the page: a left click on nothing starts a stroke (Jared, 2026-11-22)
 		ink_doodle_step(quill_over || _ink_hov || _seal_hov || ink_preview > 0);
@@ -3809,73 +3808,95 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 	for (var i = 0; i < _n; i++) draw_line_width(_pts[i][0], _pts[i][1], _pts[(i + 1) mod _n][0], _pts[(i + 1) mod _n][1], _lw);
 }
 
-/// @func draw_ink_tray()
-/// @desc The plate behind the ink pips and the inkwell (draw it first; Jared's mockup, 2026-12-02): the top half of a
-///       rectangle that runs to the bottom of the screen, its top corners true quarter circles, centred.
-function draw_ink_tray() {
-	var _b = combat_ink_bar_rect();
-	var _x1 = _b.px1, _x2 = _b.px2, _y1 = _b.py1, _y2 = _b.py2, _R = 44;
-	draw_set_alpha(0.96);
-	draw_set_color(global.ui_col.paper); // parchment, so the ink stands out (Jared, 2026-12-03)
-	draw_rectangle(_x1, _y1 + _R, _x2, _y2, false);
-	draw_rectangle(_x1 + _R, _y1, _x2 - _R, _y1 + _R, false);
-	draw_circle(_x1 + _R, _y1 + _R, _R, false);
-	draw_circle(_x2 - _R, _y1 + _R, _R, false);
-	// the rim: the sides, the top and the two arcs
-	draw_set_alpha(0.8);
-	draw_set_color(global.ui_col.ink_soft);
-	draw_line_width(_x1, _y1 + _R, _x1, _y2, 2);
-	draw_line_width(_x2, _y1 + _R, _x2, _y2, 2);
-	draw_line_width(_x1 + _R, _y1, _x2 - _R, _y1, 2);
-	for (var k = 0; k < 12; k++) {
-		var _a0 = 90 + k * 7.5, _a1 = 90 + (k + 1) * 7.5;
-		// top left: 90 to 180 degrees round (x1 + R, y1 + R); top right: 0 to 90 round (x2 - R, y1 + R)
-		draw_line_width(_x1 + _R + lengthdir_x(_R, _a0), _y1 + _R + lengthdir_y(_R, _a0), _x1 + _R + lengthdir_x(_R, _a1), _y1 + _R + lengthdir_y(_R, _a1), 2);
-		draw_line_width(_x2 - _R + lengthdir_x(_R, _a0 - 90), _y1 + _R + lengthdir_y(_R, _a0 - 90), _x2 - _R + lengthdir_x(_R, _a1 - 90), _y1 + _R + lengthdir_y(_R, _a1 - 90), 2);
+/// @func draw_ink_flask(_scale, _open, _preview, _glow)
+/// @desc Your ink in a round glass flask, bottom left (F395, docs/mockups/ink-hud-options.html option 1): the neck and
+///       cork in plain shapes, the bowl (glass, ink and rim) through shInkLiquid, then a shine and your ink as a number
+///       on top. The level follows oCombat's ink_bar_x (it eases after your ink and lands exactly on it); ink_slosh tilts
+///       and ripples the surface while it moves. _open: the ink view is open, so the cork is off. _preview: ink a hovered
+///       action would spend, which flickers at the top of the ink. _glow 0..1: a soft halo behind it. Below 0 (Blotted)
+///       the flask is empty and the number red.
+function draw_ink_flask(_scale = 1, _open = false, _preview = 0, _glow = 0) {
+	var _f = combat_ink_flask();
+	var _s = _scale, _cx = _f.cx, _cy = _f.cy, _r = _f.r * _s;
+	var _amount = instance_exists(oCombat) ? oCombat.player_intel : 0;
+	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
+	var _level = _have ? clamp(oCombat.ink_bar_x, 0, INSIGHT_MAX) : clamp(_amount, 0, INSIGHT_MAX);
+	var _slosh = _have ? oCombat.ink_slosh : 0;
+	var _rim = make_color_rgb(216, 200, 168), _glass = make_color_rgb(63, 51, 46);
+	// the halo: the start-of-turn pulse, or the ink view open
+	if (_glow > 0) {
+		draw_set_alpha(0.3 * _glow);
+		draw_set_color(global.text_intel);
+		draw_circle(_cx, _cy, _r + 12 + 8 * _glow, false);
+		draw_set_alpha(1);
+	}
+	// the neck, behind the bowl's rim
+	var _nw = 28 * _s, _ny1 = _cy - _r - 40 * _s, _ny2 = _cy - _r + 16 * _s;
+	draw_set_color(_rim);
+	draw_roundrect_ext(_cx - _nw - 5, _ny1 - 5, _cx + _nw + 5, _ny2, 10, 10, false);
+	draw_set_color(_glass);
+	draw_roundrect_ext(_cx - _nw, _ny1, _cx + _nw, _ny2, 8, 8, false);
+	// the bowl
+	var _sh = shInkLiquid;
+	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
+	shader_set(_sh);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_cx"), _cx);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_cy"), _cy);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_r"), _r);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_max"), INSIGHT_MAX);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_fill"), _level);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_slosh"), _slosh);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_time"), (current_time / 1000) mod 100); // kept small: shader floats lose precision
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_amount"), max(0, _amount));
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_preview"), _preview);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_blink"), _blink);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_glow"), _glow);
+	shader_set_uniform_f(shader_get_uniform(_sh, "u_ring"), colour_get_red(_rim) / 255, colour_get_green(_rim) / 255, colour_get_blue(_rim) / 255);
+	draw_set_alpha(1);
+	draw_set_color(c_white);
+	draw_rectangle(_cx - _r - 8, _cy - _r - 8, _cx + _r + 8, _cy + _r + 8, false);
+	shader_reset();
+	// a shine on the glass, top left
+	draw_set_alpha(0.35);
+	draw_set_color(c_white);
+	var _sr = _r - 16 * _s;
+	for (var k = 0; k < 8; k++) {
+		var _a0 = 118 + k * 5, _a1 = _a0 + 5;
+		draw_line_width(_cx + lengthdir_x(_sr, _a0), _cy + lengthdir_y(_sr, _a0), _cx + lengthdir_x(_sr, _a1), _cy + lengthdir_y(_sr, _a1), 7 * _s);
 	}
 	draw_set_alpha(1);
+	// the cork: in the neck, or lifted off and tipped aside while the ink view is open
+	if (_open) ink_flask_cork(_cx + 40 * _s, _ny1 - 22 * _s, 36 * _s, 22 * _s, 32);
+	else ink_flask_cork(_cx, _ny1 - 4 * _s, 36 * _s, 22 * _s, 0);
+	// the number, on the ink: your ink, then the most you can hold, smaller
+	var _txt = string(_amount), _max_txt = "/" + string(INSIGHT_MAX);
+	var _big = ui_numeral_font(56 * _s), _small = ui_numeral_font(24 * _s);
+	draw_set_font(_big.font);
+	var _bw = string_width(_txt) * _big.scale;
+	draw_set_font(_small.font);
+	var _smw = string_width(_max_txt) * _small.scale;
+	var _x0 = _cx - (_bw + _smw) / 2;
+	var _col = (_amount < 0) ? global.text_attack : c_white;
+	ui_numeral(_txt, _x0 + 2, _cy + 8 * _s, 56 * _s, c_black, 0.55, fa_left);
+	ui_numeral(_txt, _x0, _cy + 6 * _s, 56 * _s, _col, 1, fa_left);
+	ui_numeral(_max_txt, _x0 + _bw + 2, _cy + 18 * _s, 24 * _s, make_color_rgb(214, 205, 240), 0.9, fa_left);
 	draw_set_color(c_white);
 }
 
-/// @func draw_ink_pips(_x, _y, _amount, _preview)
-/// @desc Your ink as a row of rounded-rectangle windows on the tray (draw_ink_tray first; Jared's mockup, 2026-12-02; _x and
-///       _y are no longer used, the row has its own place: combat_ink_bar_rect). One rectangle over the row is drawn with
-///       shInkLiquid (2026-12-03), which paints every window: the glass, the warped-noise ink behind it and the ring. Each
-///       window is exactly full or empty unless the ink is on its way; oCombat's ink_bar_x eases after your ink without
-///       overshooting and snaps when it arrives, and the slosh (ink_slosh) is only a tilt and ripple. The last _preview
-///       filled pips flicker (what a hovered action spends). Below 0 (Blotted): a red number.
-function draw_ink_pips(_x, _y, _amount, _preview = 0) {
-	var _b = combat_ink_bar_rect();
-	if (_amount < 0) {
-		ui_numeral(string(_amount), (_b.left + _b.right) / 2, _b.cy + 2, 30, global.text_attack, 1, fa_center);
-		return;
+/// @func ink_flask_cork(_x, _y, _w, _h, _ang)
+/// @desc The flask's cork: a brown block with a dark edge, centred on _x, _y, turned _ang degrees.
+function ink_flask_cork(_x, _y, _w, _h, _ang) {
+	var _c = dcos(_ang), _sn = dsin(_ang);
+	for (var _pass = 0; _pass < 2; _pass++) {
+		var _g = (_pass == 0) ? 3 : 0;
+		var _hw = _w / 2 + _g, _hh = _h / 2 + _g;
+		draw_set_color((_pass == 0) ? make_color_rgb(79, 52, 32) : make_color_rgb(155, 107, 66));
+		var _pts = [[-_hw, -_hh], [_hw, -_hh], [-_hw, _hh], [_hw, _hh]];
+		draw_primitive_begin(pr_trianglestrip);
+		for (var i = 0; i < 4; i++) draw_vertex(_x + _pts[i][0] * _c - _pts[i][1] * _sn, _y + _pts[i][0] * _sn + _pts[i][1] * _c);
+		draw_primitive_end();
 	}
-	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
-	var _val = _have ? clamp(oCombat.ink_bar_x, 0, _b.max) : _amount;
-	var _slosh = _have ? oCombat.ink_slosh : 0;
-	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
-	var _sh = shInkLiquid;
-	shader_set(_sh);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_left"), _b.left);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_cy"), _b.cy);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_pitch"), _b.pitch);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_gap"), _b.gap);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_per"), _b.per);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_w"), _b.w);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_h"), _b.h);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_rc"), 9);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_max"), _b.max);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_fill"), _val);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_slosh"), _slosh);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_time"), (current_time / 1000) mod 100); // kept small: shader floats lose precision
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_amount"), _amount);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_preview"), _preview);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_blink"), _blink);
-	shader_set_uniform_f(shader_get_uniform(_sh, "u_ring"), colour_get_red(global.ui_col.ink) / 255, colour_get_green(global.ui_col.ink) / 255, colour_get_blue(global.ui_col.ink) / 255); // the ring: ink brown
-	draw_set_alpha(1);
 	draw_set_color(c_white);
-	draw_rectangle(_b.left - 8, _b.cy - _b.h / 2 - 8, _b.right + 8, _b.cy + _b.h / 2 + 8, false);
-	shader_reset();
 }
 
 /// @func float_text(_x, _y, _text, _col)
@@ -4448,7 +4469,7 @@ function ink_egg_drawn_die() {
 			_die.min_roll_bonus = 3; // always a 4
 			_die.name = "Drawn die";
 			_die.description = "Always rolls 4.";
-			pending_reward_die = { x: _cx, y: _cy, tx: global.gui.bag_x + global.gui.bag_w / 2, ty: global.gui.bag_y + global.gui.bag_h / 2, die: _die }; // made next Step (B108)
+			pending_reward_die = { x: _cx, y: _cy, tx: draw_bag_centre().x, ty: draw_bag_centre().y, die: _die }; // made next Step (B108)
 			ink_strokes = []; // the drawing lifts off the page as the die
 			ink_drawing = false;
 			particle_emit_later(_cx, _cy, "burst", global.color_intel, 30);

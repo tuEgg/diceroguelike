@@ -249,30 +249,34 @@ if (!global.show_settings && !show_dice_list) combat_insight_view_draw();
 
 // the bag icon (bottom left), above the map and every room window
 // Draw bag preview
+// where it's drawn (draw_bag_spot): smaller and beside the ink flask in a fight (F395)
+var _bs = draw_bag_spot();
 var bag_x = global.gui.bag_x;
 var bag_y = global.gui.bag_y;
 var bag_w = global.gui.bag_w;
 var bag_h = global.gui.bag_h;
+if (room == rmCombat) { bag_x = _bs.x; bag_y = _bs.y - sprite_get_height(sDiceBag) * _bs.s; bag_w = sprite_get_width(sDiceBag) * _bs.s; bag_h = sprite_get_height(sDiceBag) * _bs.s; }
 bag_hover = mouse_hovering(bag_x, bag_y, bag_w, bag_h, false, noone, soClick4, true, new_run_offering ? UI_LAYER.POPUP : UI_LAYER.BASE); // under the quartermaster's offer the bag still opens
 
 // Draw draw bag (discard bag in oCombat)
 if (bag_hover || show_bag_contents) {
-	draw_sprite_ext(sDiceBag, 0, 56, gui_h - 36, 1.07, 1.07, 0, c_black, 1);
+	draw_sprite_ext(sDiceBag, 0, _bs.x - 4 * _bs.s, _bs.y + 4 * _bs.s, 1.07 * _bs.s, 1.07 * _bs.s, 0, c_black, 1);
 }
-draw_sprite(sDiceBag, 0, 60, gui_h - 40);
+draw_sprite_ext(sDiceBag, 0, _bs.x, _bs.y, _bs.s, _bs.s, 0, c_white, 1);
 draw_set_font(ftBigger);
 draw_set_valign(fa_bottom)
 draw_set_halign(fa_left);
-draw_outline_text(room = rmCombat ? "DRAW" : "BAG", c_black, c_white, 2, 110, gui_h - 33, 1, 1, 0);
+draw_outline_text(room = rmCombat ? "DRAW" : "BAG", c_black, c_white, 2, _bs.x + 50 * _bs.s, _bs.y + 7 * _bs.s, (room == rmCombat) ? 0.85 : 1, 1, 0);
 
 // Draw bag count
+var _bcx = _bs.x + 10 * _bs.s, _bcy = _bs.y - 15 * _bs.s, _bcr = (room == rmCombat) ? 17 : 20;
 draw_set_color(c_black);
-draw_circle(70, gui_h - 55, 20, false);
+draw_circle(_bcx, _bcy, _bcr, false);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 draw_set_color(c_white);
 draw_set_font(ftBig);
-draw_text(70, gui_h - 55, string(ds_list_size(global.dice_bag)));
+draw_text_transformed(_bcx, _bcy, string(ds_list_size(global.dice_bag)), _bcr / 20, _bcr / 20, 0);
 
 if (bag_hover) {
 	if (mouse_check_button_pressed(mb_left) && !global.all_input_disabled && instance_exists(oWorkbenchManager) && dice_selection == false && !oWorkbenchManager.exiting) {

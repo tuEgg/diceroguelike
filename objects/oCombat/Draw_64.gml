@@ -21,7 +21,7 @@ aq_min_right = global.player_x + 230 * global.ui_scale + aq_total_w; // the queu
 aq_start_x = min(aq_start_x, _q_right - aq_total_w);
 aq_start_x = max(aq_start_x, global.player_x + 230 * global.ui_scale);
 var aq_start_y = gui_h / 2 - 92; // the fight sits higher, leaving the bottom right to End Turn and the tray's edge clear
-aq_left = aq_start_x; aq_mid_y = aq_start_y + aq_tile_w / 2; // the inkwell sits just before the queue (combat_inkwell_pos)
+aq_left = aq_start_x; aq_mid_y = aq_start_y + aq_tile_w / 2;
 aq_x0 = aq_start_x; aq_y0 = aq_start_y; aq_step = aq_tile_w + aq_tile_padding; // for the timeline track (combat_timeline_draw)
 
 // Keep tile_scale list synced with action_queue size
@@ -1039,34 +1039,24 @@ if (state != CombatState.PLAYER_DEAD) {
 
 	// (the old ring gauge: the inkwell's ink level shows it now)
 
-	// the inkwell: your insight as ink (draw_inkwell). Spent at the start of a turn, in the insight phase.
-	var _iw = combat_inkwell_pos(); // beside you, on the ground (UI rework)
-	var _tray = combat_ink_bar_rect();
-	var intel_hover = !show_rewards && (mouse_hovering(_iw.x, _iw.y, 70, 70, true) || mouse_hovering(_tray.px1, _tray.py1, _tray.px2 - _tray.px1, _tray.py2 - _tray.py1, false)); // no hover under the rewards; the whole tray counts
-	intel_scale = intel_hover ? lerp(intel_scale, 1.1, 0.2) : lerp(intel_scale, 1.0, 0.2);
+	// the ink flask (F395): your ink, bottom left; clicking it opens the ink view
+	var _fk = combat_ink_flask();
+	var intel_hover = !show_rewards && mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false); // no hover under the rewards
+	intel_scale = intel_hover ? lerp(intel_scale, 1.04, 0.2) : lerp(intel_scale, 1.0, 0.2);
 	// the start-of-turn pulse (ink_pulse, oCombat Step): it swells and glows, so you know your ink can do something
-	var _ink_s = intel_scale;
+	var _ink_s = intel_scale, _ink_glow = 0;
 	if (ink_pulse > 0) {
 		var _beat = 0.5 + 0.5 * sin(current_time / 140);
 		var _fade = min(1, ink_pulse / 20);
-		_ink_s *= 1 + 0.14 * _beat * _fade;
-		draw_set_alpha(0.35 * _beat * _fade);
-		draw_set_color(global.text_intel);
-		draw_circle(_iw.x, _iw.y, 40 + 10 * _beat, false);
-		draw_set_alpha(1);
+		_ink_s *= 1 + 0.05 * _beat * _fade;
+		_ink_glow = _beat * _fade;
 	}
-	draw_ink_tray(); // the plate first, so the inkwell and pips sit on it
-	draw_inkwell(_iw.x, _iw.y, _ink_s, player_intel / INSIGHT_MAX, intel_is_blotted());
+	draw_ink_flask(_ink_s, false, 0, _ink_glow);
 	if (intel_hover) {
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");
 		else queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Use your ink", "Spend ink to rewrite enemy intents, see their exact numbers, or reroll and redraw dice. Unspent ink carries over, up to " + string(INSIGHT_MAX) + ".", undefined, 0, undefined, 0, "ink", { button: "left", text: "Use", col: global.color_intel });
-		// a toggle: the inkwell opens the log any time on your turn
+		// a toggle: the flask opens the log any time on your turn
 		if (mouse_check_button_pressed(mb_left) && !intel_is_blotted() && state == CombatState.PLAYER_INPUT && !show_rewards && global.ui_layer == UI_LAYER.BASE) combat_insight_view_set(true);
-	}
-
-	// the number shows when it isn't zero, negative intel (from Overwhelm) included
-	{ // always: empty pips show you have no ink
-		draw_ink_pips(_iw.x, _iw.y + 50, player_intel, 0); // your ink as pips under the inkwell (Jared, 2026-11-22)
 	}
 
 }
@@ -1425,32 +1415,32 @@ if (show_rewards) {
 // Draw discard bag either side (draw bag in oRunManager)
 // outlined like the draw bag when hovered or open; while a die is dragged over it, the outline swells and pulses
 var _disc_open = (oRunManager.show_bag_contents && oRunManager.bag_to_show == global.discard_pile);
-var _ds = combat_discard_spot(); // bottom left, beside the draw bag (End Turn has the bottom right)
+var _ds = combat_discard_spot(); // small, below and right of the draw bag (F395; End Turn has the bottom right)
 if (is_discarding || disc_bag_hover || _disc_open) {
 	var _pulse = is_discarding ? 0.05 + 0.03 * sin(current_time / 90) : 0;
-	draw_sprite_ext(sDiceBag, 1, _ds.x - 4, _ds.y + 4, 1.07 + _pulse, 1.07 + _pulse, 0, is_discarding ? c_white : c_black, 1);
+	draw_sprite_ext(sDiceBag, 1, _ds.x - 3, _ds.y + 3, _ds.s * (1.07 + _pulse), _ds.s * (1.07 + _pulse), 0, is_discarding ? c_white : c_black, 1);
 }
-draw_sprite(sDiceBag, 1, _ds.x, _ds.y);
+draw_sprite_ext(sDiceBag, 1, _ds.x, _ds.y, _ds.s, _ds.s, 0, c_white, 1);
 draw_set_font(ftBigger);
 draw_set_valign(fa_bottom);
 draw_set_halign(fa_left);
-draw_outline_text("DISCARD", c_black, c_white, 2, _ds.x + 50, _ds.y + 7, 1, 1, 0);
+draw_outline_text("DISCARD", c_black, c_white, 2, _ds.x + 60 * _ds.s, _ds.y + 4, 0.75, 1, 0);
 
 // --- the discard count, on the pile like the draw bag's ---
 draw_set_color(c_black);
-draw_circle(_ds.x + 10, _ds.y - 15, 20, false);
+draw_circle(_ds.x + 6, _ds.y - 12, 15, false);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 draw_set_color(c_white);
 draw_set_font(ftBig);
-draw_text(_ds.x + 10, _ds.y - 15, string(ds_list_size(global.discard_pile)));
+draw_text_transformed(_ds.x + 6, _ds.y - 12, string(ds_list_size(global.discard_pile)), 0.8, 0.8, 0);
 
 // Draw discard preview
 // the click area is the discard bag sprite as drawn above (bottom left, combat_discard_spot)
-var disc_bag_w = sprite_get_width(sDiceBag);
-var disc_bag_h = sprite_get_height(sDiceBag);
-var disc_bag_x = _ds.x - sprite_get_xoffset(sDiceBag);
-var disc_bag_y = _ds.y - sprite_get_yoffset(sDiceBag);
+var disc_bag_w = sprite_get_width(sDiceBag) * _ds.s;
+var disc_bag_h = sprite_get_height(sDiceBag) * _ds.s;
+var disc_bag_x = _ds.x - sprite_get_xoffset(sDiceBag) * _ds.s;
+var disc_bag_y = _ds.y - sprite_get_yoffset(sDiceBag) * _ds.s;
 disc_bag_hover = (mx > disc_bag_x && mx < disc_bag_x + disc_bag_w && my > disc_bag_y && my < disc_bag_y + disc_bag_h);
 
 if (disc_bag_hover) {

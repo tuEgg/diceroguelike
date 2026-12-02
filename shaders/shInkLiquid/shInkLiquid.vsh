@@ -1,5 +1,5 @@
-// The ink pips' liquid (Jared, 2026-12-03: option A of docs/mockups/ink-liquid.html). Passes the vertex's own position through, so
-// the fragment shader works in the GUI's pixel space (draw_ink_pips draws one rectangle over the row of pips).
+// The ink flask's bowl (F395): passes the vertex's own position through, so the fragment shader works in the GUI's pixel
+// space (draw_ink_flask draws one rectangle over the bowl).
 attribute vec3 in_Position;
 attribute vec4 in_Colour;
 attribute vec2 in_TextureCoord;

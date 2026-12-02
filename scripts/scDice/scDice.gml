@@ -94,7 +94,7 @@ function deal_single_die( _can_discard_this_turn = true) {
 	if (room == rmCombat) die_roll_faces(die_struct);
 
     // Spawn instance
-    var die_inst = instance_create_layer(global.gui.bag_x_deal, global.gui.bag_y_deal, "Instances", oDice);
+    var die_inst = instance_create_layer(draw_bag_centre().x, draw_bag_centre().y, "Instances", oDice); // out of the draw bag (F395)
     die_inst.struct = die_struct;
     die_inst.action_type = die_struct.action_type;
     die_inst.dice_amount = die_struct.dice_amount;
@@ -163,7 +163,7 @@ function die_roll_faces(_die) {
 function die_effect_popup(_die, _text, _col) {
 	if (die_is_hidden(_die)) return; // Mist: a face-down die shows nothing of its effect
 	die_jiggle(_die); // and the die wobbles (F40)
-	var _x = global.gui.bag_x_deal, _y = global.gui.bag_y_deal - 60;
+	var _x = draw_bag_centre().x, _y = draw_bag_centre().y - 60;
 	with (oDice) if (struct == _die) { _x = x; _y = y - 60; }
 	var _inst = instance_create_layer(_x, _y, "Instances", oDamageText);
 	_inst.txt = _text;

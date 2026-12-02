@@ -11,8 +11,8 @@ if (pending_reward_die != undefined) {
 // the pause menu freezes the fight (F35); it is still drawn behind the menu
 if (instance_exists(oRunManager) && oRunManager.paused) exit;
 
-// the ink bar's fill (F373): eases after your ink without overshooting (critically damped), and lands exactly on it, so the
-// pips always read as your ink; the slosh is a separate, purely visual spring kicked by the fill's movement
+// the ink flask's level (F373, F395): eases after your ink without overshooting (critically damped), and lands exactly on it, so the
+// flask always reads as your ink; the slosh is a separate, purely visual spring kicked by the fill's movement
 if (ink_bar_x < -999) ink_bar_x = max(0, player_intel);
 var _ink_to = max(0, player_intel);
 ink_bar_v += (_ink_to - ink_bar_x) * 0.05 - ink_bar_v * 0.45;

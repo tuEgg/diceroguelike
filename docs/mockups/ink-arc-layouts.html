@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Arc Layouts</title>
+<link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --page: #1b1512; --text: #eadfc8; --muted: #a89a82; --line: #3d312a; --panel: #2b1f19; --parch: #eadab2; --rim: #6e4f33; --ink: #2a2f7a; --gold: #e7bf4f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 Aleo, Georgia, serif; }
+header { position: sticky; top: 0; z-index: 10; background: rgba(27,21,18,.96); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+header .row { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+h1 { font-size: 20px; margin: 0 10px 0 0; }
+button, select { font: 600 14px Aleo, Georgia, serif; background: var(--parch); color: #2a1f19; border: 2px solid var(--rim); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover { background: #f3e6c6; }
+button.on { background: var(--ink); color: #fff; border-color: #11143a; }
+.count { color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; padding: 8px 16px 64px; }
+section { margin: 26px 0 36px; }
+h2 { font-size: 21px; margin: 0 0 2px; }
+.lede { color: var(--muted); margin: 0 0 10px; max-width: 900px; }
+.wrap { width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); }
+.keycap { display: inline-block; font: 700 13px/18px Aleo, serif; padding: 0 6px; border: 2px solid currentColor; border-radius: 4px; opacity: .8; }
+
+.stage { position: relative; width: 1920px; height: 380px; transform-origin: 0 0; background: var(--panel); overflow: hidden; color: #f2e8d4; font-family: Aleo, Georgia, serif; }
+.stage .sand { position: absolute; left: 0; right: 0; top: 0; height: 28px; background: linear-gradient(#b5815a, #8c5f3d); border-bottom: 3px solid #4a372c; }
+.stage .sand::after { content: ""; position: absolute; inset: 0; background: rgba(40,50,140,.55); opacity: 0; transition: opacity .3s; }
+body.inkview .stage .sand::after { opacity: 1; }
+.stage canvas.arc { position: absolute; left: 0; top: 0; pointer-events: none; }
+.stage svg.marks { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+
+/* your bag art, smaller */
+.bag { position: absolute; cursor: pointer; }
+.bag img { display: block; width: 100%; transition: transform .15s; }
+.bag:hover img { transform: scale(1.06); }
+.bag .badge { position: absolute; left: -10px; bottom: -6px; min-width: 34px; height: 34px; border-radius: 17px; background: #111; color: #fff; font: 700 20px/34px Aleo, serif; text-align: center; padding: 0 6px; }
+.bag .lbl { position: absolute; white-space: nowrap; font: 700 22px Aleo, serif; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 #000; }
+
+/* dice */
+.die { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; cursor: pointer; }
+.die svg { position: absolute; left: 7px; top: 7px; transition: transform .15s; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
+.die .tip { position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%); width: 240px; background: var(--parch); color: #2a1f19; border: 3px solid var(--rim); border-radius: 8px; padding: 8px 12px; font: 18px/1.3 Aleo, serif; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+.die .tip b { display: block; font-size: 20px; }
+.die:hover .tip { opacity: 1; }
+.die .cost { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%) scale(.8); background: var(--ink); color: #fff; border: 2px solid #9aa3ee; border-radius: 14px; padding: 0 10px; font: 700 18px/26px Aleo, serif; white-space: nowrap; opacity: 0; transition: .2s; }
+body.inkview .die .cost { opacity: 1; transform: translateX(-50%) scale(1); }
+body.inkview .die:hover .cost { opacity: 0; }
+
+/* the bottle in the middle */
+.bottle { position: absolute; cursor: pointer; transform-origin: 50% 100%; }
+.bottle svg, .bottle canvas { position: absolute; }
+.bottle .cork { position: absolute; border-radius: 6px 6px 3px 3px; background: #9b6b42; border: 3px solid #4f3420; transition: transform .25s; }
+body.inkview .bottle .cork { transform: translate(28px, -8px) rotate(35deg); }
+.bottle .halo { position: absolute; border-radius: 30px; box-shadow: 0 0 30px 12px rgba(111,123,224,.55); opacity: 0; transition: .25s; }
+body.inkview .bottle .halo { opacity: 1; }
+.bottle .label { position: absolute; background: var(--parch); border: 3px solid var(--rim); border-radius: 6px; color: #2a1f19; text-align: center; font: 700 28px/34px Aleo, serif; }
+.bottle .key { position: absolute; width: 100%; text-align: center; font: 600 14px Aleo, serif; color: #b9ab90; }
+
+.endturn { position: absolute; display: flex; align-items: center; justify-content: center; background: var(--parch); color: #2a1f19; border: 4px solid var(--rim); box-shadow: inset 0 0 0 3px var(--parch), inset 0 0 0 5px var(--rim), 0 6px 0 rgba(0,0,0,.35); border-radius: 8px; font: 700 40px Aleo, serif; cursor: pointer; }
+.plays { position: absolute; text-align: center; font: 600 20px Aleo, serif; }
+.plays .dots { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+.plays .dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); box-shadow: inset 0 -3px 0 #b48a26; }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 24px; margin-top: 12px; }
+.controls label { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 8px; color: var(--muted); }
+.controls input[type=range], .controls select { width: 100%; min-width: 0; }
+.controls output { color: var(--text); text-align: right; }
+.cfg { font-family: Consolas, monospace; font-size: 13px; color: var(--muted); margin-top: 8px; word-break: break-all; }
+.notes { margin-top: 18px; border: 1px solid var(--gold); border-radius: 8px; padding: 12px 18px; background: #2a2116; }
+.notes ul { margin: 4px 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header><div class="row">
+	<h1>Ink arc layouts</h1>
+	<button id="spend1">Spend 1</button>
+	<button id="spend3">Spend 3</button>
+	<button id="gain1">Gain 1</button>
+	<button id="gain4">Gain 4</button>
+	<button id="tog">Ink view <span class="keycap">Tab</span></button>
+	<span class="count" id="count">ink 6 / 12</span>
+	<span class="count">Click a bottle to toggle ink view. Hover a die for its note.</span>
+</div></header>
+
+<main id="main">
+	<div class="notes">
+		<ul>
+			<li>The bottle sits at the bottom centre. Its level matches the arc, and clicking it uncorks it for ink view.</li>
+			<li>The bar has no pips, just markers. The ink edge flows along the arc, and the bar's bottom ends never go below the bottle's base.</li>
+			<li>The dice sit on a second, wider arc outside the bar, spaced evenly along it. They lean with the curve in some variations and stay upright in others.</li>
+			<li>Bags use your sDiceBag art: the draw bag is larger, higher and further left (about 85% of its size now), and the discard bag is smaller, lower and to the right (about 60%).</li>
+			<li>The last section has sliders to tune a variation, and prints the numbers to copy into the game.</li>
+		</ul>
+	</div>
+</main>
+
+<script>
+const BAG_DRAW = 'data:image/png;base64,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';
+const BAG_DISC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHIAAABsCAYAAAC2AeaWAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAD/AP8A/6C9p5MAAAsUSURBVHja7Z1Lc9vWFcd/fFMQSZF6RHKq2HKmmXrRGbG77szuuouyyy7KJ6g+gvMNlOmmu9qrznRTZdfpSv4GVlfeNJUdN35ItkiK4gu4uF1cQLxkwJf4tu5vhkOCAAEQf5xzzzkA7gWDwWAwGAwGg8FgMBgMBoPBMENCs96BESkAeSDrfQ7iGXDqvR/PeocNLQrAY6AIyCFfRe+3hVn/idvOIcOL1+11DOzM+g+Ni0VyrfvAXzu/tBIxrESMeCxMMh4lEYtcz3Ncl6uaTdN2KdeaNG2n8+cl4ABlpQvNogi5DzwC7gFEwyE+yS2ztZoiGhn8L1TrNm8+VDkvVztn/YEFbz8jo69iouwB/wS+QQU0AGx/kuHTtRTh8HDnYSwaIZdOkkslqdRsbOH6s74CHnjbOAXqs/7jwzLPFnkI/Cloxm931rGSsZFW7gjJ85fvqTbszlkl4Eh7LQTzJmQWZYX7wEN9RjwWJRELk0sn2cotj2Vj1brN/84rXFS6GqAv6iEqfZlb5kXIPe/1TdDMT9dSbG+kJ7ZxR0iKlToXl/Veor6gJerpzI5UF2YpZB5lefvAStAC0XCIL7ZXSVvxqe3UgKKeoCLdI+ZE1GkLuYOyvAO8CDSIeCzKairB5upyWzoxbRq24KJS57xYC2pLfX6g1Z4WZ7Wv0xAyS0u83W4LRcMhsqkltlatkQOZSdCwBWfFKuflelA+6vOEGQVJkxRyD+U2v+y10HrGIpdJkEslp/3fb4yfjxYrNRxXBi3yAuV6D5mSlU5CyIL3J7q6zlwqSS6dJJtKDpXQzyO+6+3Rnj5BFTNOJ7kf4zyKOygBHwbNtBIx1rNLrGeshRcvCD9IevPhqlt7+hQl6PEktj+uI3rg7WRb9BmPRVnPJNnIWjMNWqZNwxa8/XDFeaka5HonYqGjCplFNextVpi24mytLi9UuzcJfCt9dV7pDJBKqPbz0bi2NYqQeZSI122hlYhxbzMz1bxvUTgv1Xj5ttRpoSeogPDZqOu/qZB7qPZwBVTq8OlGemyls48VR0jefKjw8/tK56xvGfFS2k2E3Ee7LphLJbl/J/tRBjCTolq3+fF1qTMoeoI6tjdi2KO/jybi3c2MscIRePm2zJuLK/2rE1T6Vhx2XcMIuY8nYjQc4sHdtbmswCwaAW3njcQcVMg8Kg/KWIkYX2znblU6MWmqdZvnL9+PJOYgQmZRJaeMlYjx4O6aaQ8nwKhihgdY5ggj4sSxkt7xbd2+sssQxfd+/vER8I26LpgjETfudJLEohFWlhN8KNfwDHMHyKHuW+pJL2XywN8AfvPZGqklk+RPg1g0Qmopznmp5n/1e5Sbfd7rd71c62NQt1mYSs10SVtx7m5m9K8eo91FGEQ3IfeBXSsRm+i9MobubOXaatUr9Kn8BLnWLPAvIPHrX5k0Y5asLCc5K1757eUDVAp4GrRskEUeAOn1jGVc6oyJRkLc3Wy7MnjYbdlOc8sCfwcSX2zniEYGyU4Mk8RKxihXmzRtAbCFyumfdS7XqdQekE5bceNS54jt9bY45VHQMp1CHgBsrZpC+DyRtuKsZyx/8h7K4NrQhcwDu/FY9NZf2Z9HNrJL+uRB53xdyH2A1VRi1vtsCCBtxfXg8yEdD+nqQhYA1leWBlmvYQZsrFj65J4+4Qu5g+dWzTXG+WV9ZUkvqu/r83whCwAZU0+de7Kpa4+5i+ZefSHzAJllI+S8k8u0xTB7/oc2Ia1EdNb7aehDLpXU3WvB/+AL+RAw7eOCkLaurbLgfwjjXR6xEkbERSHdagJX8Lxp2P8QMbdwLAzL7UaXB80i0yZiXRg6msA8aBZpWBxcV5KMXwemedAqO9GouWS1KAjXJdKKXHdAE3LZBDsLgetKpITllnu9B4Pd12qYI0RwnwVGyEVDuKr/vKX24k3BCLlACM+tAkTC7dIZIRcI0erN8hdcC+m47kArM8wGKbu3j6AJeVWzB1qhYTY4orehGde6AEjZ262CEvIYVH5imE+EcOmnTsu1NoxrnUek7O9WwbjWuccZwBrBCDnX9LLGWrOtJ63j6zbSMH80HdF1Xmfwc22RtbppI+cJ4cqeAehVS6+n0FYQMFHrvCAl2LbouUy95VpPoSXkU1BdhBhmj+2IngFOvenoVZ5jaAl5CtBwep8FhskjXNmzFAdwcdnWW/MRdAhpynSzZRCXClCqNv2PJ3gdKvlCHgNc1pp9V2KYDFJC0xZ9c8ZytYHd8pyH/od2IatGyFlhOy6u7B9wav3v+MM9Ae0FgR+AXr3lGyaE47jXV/57cVW39bTjMVo/dbqQxwAXZSPkNBFC6sMf9uRte9+uh/qELuQRKIt0hMkpp4EQsmf1RqfDGr+jo78dXchT4KlwJWelKgO4a8MIDCOicCU/nV36k/4IBW10Fs0fA5wVqyqCMmJOhGFEBHh3caVHqgcE9OEa9OROCch8fidLKhkjHosMPQSuoTuOcLGdwe+Puqrb/Pi66E8+RXuUTieoV6QkUGg6glw6ietKQuEQ4ZARc1SatjvQRWIf4Ur+8/OF7xlLwB/p0qNy0PXIQ+DSb1wlKlF1hjiLDO1ICY2mGCjF0HnxtqSX6/bpMQxTkEXWgQRQqDUd1jKq8wFXSlwpiYTDGOMcHOHKgSo2nbw6u6TcKtB8T48OBaF75/RZ4N/AZ3fWUqxnltp+EItF9KeBDAH4V/eHcaU+5+Uar1uj9XRtF3W69RxYB/4LfF1r2KykEm23qAvXWGcvhKui0pvcmXhRqfPz+bWIJ6h2sW+VplcXkM+B30nJg3rTIZdu75/OP+NCQCgUMoKibiltOjezQlAivmrPFwvAm0F+2+/wZ/HG/Pgka7HZZfikEBCNhIlEbqeFuq7EEXLoYEani4jPBv19v7voinhjJL8rVvUSURsSsIVLo+nQtN1bU0gQrqRhCxr28BGpzqgiQv9xP0CFvCGgUK42SFvxnj0rSylxhKvyT0Ifndv1rc92BELIkU/aV2eXvCtW/ckXqDbx2bDrGbSb5GPgvpTkS1eNXwQ/QUjUGeuL6sffoTGrKqU6edT7ZNbvSonjSGwhcIQc6LphP4Qr+endJaWrhv/VCWqMj9ObrG+Yf51FCbqbjEf5/E72xilI2LNS9d5usf60L5CPK9XJILz3QQ5mOBwiRPB2/LJjr+34J8i4qTcdfjq71O+E+wGV8Bdvus5hlcjiiRmLRtjZzOjdhBgG4KJS5/X7il6x+Z6AHpGH5SYmlcUTMxIO8fmdrBFzAIQrvWrNtSstoazwaBzrv2mDkkUb7Xx7I236Qe9Budrg1dmlboUnqC46T8e1jZuOCVFHXbu8D+TL1Sa247K8FDdXSTSajuDF2zJnpZre1n4HfM0I7WEQ4zjq+yH4s4RULBrhs4203pnPrUS4kvNSVU8rYIxD1QcxLvPJoyx0FyBjJbiztkw8evsGgTkv13h3caW70RJq0JXDSW53XEf6DfAXvMJBwxa8L6v7L+OxSN+cc9ERruSsWOXVeYXSVUN3o9+j2sLjSe/DJBq0HbyRYP0vcqkk6ytLH11023QE70s1Lir1zuc1nnjH4HRa+zLJyKSAyo++9L9IxqPk0kkyVnxh3W7TEZSrTS4u63pCD1AG/sGUBfSZRoi5gxL0W+B6mNJkPEoqGSOZiLIUj86ttQpXUm86VGpNytVmp3ig6qOHdNz5PW2mnSvsea+v0ET1iUUjxL1+Y2cV+bquvH4+v+M5RB3/uYtDJhSFDsssk76C98rjjQQ064PRh6eooOWIORHP8BHyfxlDiQfPYphKAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI1LTExLTE3VDA4OjQzOjM1KzAwOjAwUpUqsgAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNS0xMS0xN1QwODo0MzozNSswMDowMCPIkg4AAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjUtMTEtMTdUMDg6NDM6MzUrMDA6MDB03bPRAAAAAElFTkSuQmCC';
+const W = 1920, H = 380, CX = 960;
+
+const VARIANTS = [
+	{ name: '1. Gentle', note: 'A wide, soft arc, about 150 degrees round. Ticks outside the bar every 1 ink, longer every 4. Dice upright.',
+		cfg: { rx: 440, ry: 160, cy: 372, sweep: 150, thick: 22, marks: 'ticks', diceOff: 88, diceSweep: 140, tilt: 0 } },
+	{ name: '2. Wide and shallow', note: 'The arc\'s centre sits below the screen, so only its flatter top shows: closest to a gentle hand fan. Dots for markers. Dice lean with the curve.',
+		cfg: { rx: 600, ry: 270, cy: 470, sweep: 100, thick: 20, marks: 'dots', diceOff: 82, diceSweep: 98, tilt: .7 } },
+	{ name: '3. Horseshoe', note: 'Deeper and thicker, nearly 180 degrees, ink ticks drawn inside the bar and numbers at 3, 6, 9 and 12 on the inside. Dice lean halfway.',
+		cfg: { rx: 360, ry: 190, cy: 372, sweep: 170, thick: 30, marks: 'numbers', ticksIn: 1, diceOff: 92, diceSweep: 160, tilt: .5 } },
+	{ name: '4. Hairline', note: 'The most subtle: a thin line of ink with small notches and numbers every 4. The dice carry the shape more than the bar does.',
+		cfg: { rx: 470, ry: 165, cy: 380, sweep: 146, thick: 12, marks: 'notches', diceOff: 78, diceSweep: 136, tilt: 0 } },
+];
+const PLAY = { name: '5. Playground', note: 'Starts from variation 1. Drag the sliders; the numbers below are in 1920 x 1080 GUI pixels, with the stage\'s bottom edge at y 380.', cfg: { ...VARIANTS[0].cfg, ticksIn: 0 }, play: true };
+
+const DICE = [
+	{ c: '#5b9be0', p: 1, name: 'Cutlass', txt: 'Deal its roll.' },
+	{ c: '#c9443a', p: 1, name: 'Ember', txt: 'Deal its roll. Burn 1.' },
+	{ c: '#2b3566', p: 3, name: 'Inkblot', txt: 'Gain ink equal to its roll.' },
+	{ c: '#c9443a', p: 4, ring: '#c9c4e6', name: 'Broadside', txt: 'Deal its roll to all enemies.' },
+	{ c: '#5b9be0', p: 3, name: 'Cutlass', txt: 'Deal its roll.' },
+	{ c: '#ece4cf', p: 1, dark: true, name: 'Buckler', txt: 'Block its roll.' },
+];
+const PIPS = { 1: [[50,62]], 3: [[37,52],[50,63],[63,74]], 4: [[41,55],[59,55],[41,72],[59,72]] };
+function dieSvg(d) {
+	const pc = d.dark ? '#1c1a24' : '#fff';
+	const pips = PIPS[d.p].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${pc}" stroke="#1c1a24" stroke-width="${d.dark ? 0 : 2}"/>`).join('');
+	const ring = d.ring ? `<polygon points="50,2 98,92 2,92" fill="none" stroke="${d.ring}" stroke-width="6" stroke-linejoin="round"/>` : '';
+	return `<svg width="96" height="92" viewBox="0 0 100 96">${ring}<polygon points="50,8 92,88 8,88" fill="${d.c}" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linejoin="round"/><polygon points="50,8 92,88 50,88" fill="rgba(0,0,0,.12)"/>${pips}</svg>`;
+}
+
+// ---- ellipse helpers: t is the ellipse's own angle, t0 the left end, t1 the right ----
+const rad = d => d*Math.PI/180;
+const ends = sweep => [rad(90 + sweep/2), rad(90 - sweep/2)];
+const pt = (c, rx, ry, t) => ({ x: CX + rx*Math.cos(t), y: c.cy - ry*Math.sin(t) });
+function normal(rx, ry, t) { const nx = Math.cos(t)/rx, ny = -Math.sin(t)/ry, l = Math.hypot(nx, ny); return { x: nx/l, y: ny/l }; }
+function table(rx, ry, t0, t1) {
+	const N = 400, ts = [t0], ss = [0];
+	for (let i = 1; i <= N; i++) { const a = t0 + (t1 - t0)*(i - .5)/N; const sp = Math.hypot(rx*Math.sin(a), ry*Math.cos(a)); ts.push(t0 + (t1 - t0)*i/N); ss.push(ss[i-1] + sp*Math.abs(t1 - t0)/N); }
+	return { ts, ss, total: ss[N], at(f) { const s = f*this.total; let i = 1; while (i < N && ss[i] < s) i++; const k = (s - ss[i-1])/(ss[i] - ss[i-1] || 1); return ts[i-1] + (ts[i] - ts[i-1])*k; } };
+}
+
+function stageHtml(v) {
+	return `<section id="${v.play ? 'play' : ''}"><h2>${v.name}</h2><p class="lede">${v.note}</p>
+		<div class="wrap"><div class="stage">
+			<div class="sand"></div>
+			<canvas class="arc" width="${W}" height="${H}"></canvas>
+			<svg class="marks" width="${W}" height="${H}"></svg>
+			<div class="dicewrap"></div>
+			<div class="bag" title="Draw bag" style="left:44px;top:196px;width:97px"><img src="${BAG_DRAW}" alt=""><span class="badge">5</span><span class="lbl" style="left:104px;top:56px">DRAW</span></div>
+			<div class="bag" title="Discard bag" style="left:176px;top:282px;width:68px"><img src="${BAG_DISC}" alt=""><span class="badge" style="min-width:28px;height:28px;line-height:28px;font-size:17px">0</span><span class="lbl" style="left:74px;top:30px;font-size:18px">DISCARD</span></div>
+			<div class="bottle" title="Ink view"></div>
+			<div class="plays" style="left:1630px;top:190px;width:250px">4 plays left<div class="dots"><i></i><i></i><i></i><i></i></div></div>
+			<div class="endturn" style="left:1630px;top:268px;width:250px;height:80px">End turn</div>
+		</div></div>
+		${v.play ? `<div class="controls"></div><div class="cfg"></div>` : ''}
+	</section>`;
+}
+
+// ---- shader: an elliptical ink bar (mode 0) or the bottle's tall window (mode 1) ----
+const VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }';
+const FRAG = `
+precision highp float;
+uniform vec2 res; uniform float time, fill, slosh, glow, mode, thick, ticksIn;
+uniform vec4 ell; uniform vec2 ang; uniform vec3 emptyCol, ringCol;
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.7); a*=.5; } return s; }
+float inkTex(vec2 x){
+	vec2 p = x/55.;
+	vec2 q = vec2(fbm(p+time*.08), fbm(p+vec2(5.2,1.3)-time*.10));
+	return smoothstep(.25,.8, fbm(p*1.4 + 2.6*q + vec2(0., time*.06)));
+}
+float spd(float t){ float s=sin(t), c=cos(t); return sqrt(ell.z*ell.z*s*s + ell.w*ell.w*c*c); }
+float arcS(float t){ float h=(ang.x - t)/24.; float s=0.; for(int i=0;i<24;i++){ s += spd(ang.x - (float(i)+.5)*h); } return s*h; }
+float sdBox(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+void main(){
+	vec2 x = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+	float sd, filled, tick = 0., hl = 0.;
+	vec2 tc;
+	if (mode < .5) {
+		vec2 d = x - ell.xy; vec2 q = vec2(d.x, -d.y)/ell.zw;
+		float f = max(length(q), 1e-4);
+		float t = atan(q.y, q.x); if (t < -1.5708) t += 6.2832;
+		float u = (f - 1.)/(length(q/ell.zw)/f);   // signed distance across the bar
+		float total = arcS(ang.y);
+		float s = arcS(clamp(t, ang.y, ang.x)), along;
+		if (t > ang.x) { along = (t - ang.x)*spd(ang.x); s = -along; }
+		else if (t < ang.y) { along = (ang.y - t)*spd(ang.y); s = total + along; }
+		else along = -min(s, total - s);
+		float r = thick*.5;
+		sd = length(max(vec2(abs(u), along + r), 0.)) + min(max(abs(u), along + r), 0.) - r;
+		float edge = fill*total + slosh*7.*sin(u*.35 + time*7.);
+		filled = smoothstep(1., -1., s - edge);
+		float pitch = total/12.;
+		float dd = abs(fract(s/pitch + .5) - .5)*pitch;
+		tick = ticksIn*smoothstep(1.3, .3, dd)*step(pitch*.5, s)*step(s, total - pitch*.5);
+		hl = smoothstep(6., 0., abs(s - edge))*step(.001, fill)*step(fill, .999);
+		tc = vec2(s - time*14.*slosh, u*1.6);
+	} else {
+		sd = sdBox(x - res*.5, res*.5 - 1.5, 12.);
+		float edge = res.y*(1.-fill) + slosh*5.*sin(x.x*.12 + time*6.) + 1.*sin(x.x*.07 + time*1.4);
+		filled = smoothstep(-1., 1., x.y - edge);
+		hl = smoothstep(4., 0., abs(x.y - edge))*step(.001, fill);
+		tc = x + vec2(0., time*10.*slosh);
+	}
+	vec3 ink = mix(vec3(.13,.15,.38), vec3(.24,.27,.62), inkTex(tc));
+	ink *= .78 + .22*smoothstep(-8., -1., sd);
+	ink += glow*vec3(.06,.08,.18) + hl*vec3(.12,.14,.28);
+	vec3 empty = emptyCol*(.80 + .20*smoothstep(-7., -1., sd));
+	vec3 col = mix(empty, ink, filled);
+	col = mix(col, ringCol, tick*.6);
+	col = mix(col, ringCol, smoothstep(2.2, .6, abs(sd + .6)));
+	float a = smoothstep(1., -.5, sd - 1.2);
+	gl_FragColor = vec4(col*a, a);
+}`;
+
+function makeGL(cv) {
+	const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true });
+	if (!gl) return null;
+	const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+	const pr = gl.createProgram();
+	gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+	gl.linkProgram(pr); gl.useProgram(pr);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+	const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+	gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+	const U = {}; ['res','time','fill','slosh','glow','mode','thick','ticksIn','ell','ang','emptyCol','ringCol'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+	gl.uniform2f(U.res, cv.width, cv.height);
+	return { gl, U, cv };
+}
+
+// ---- lay out one stage from its numbers ----
+function layout(st, c) {
+	const [t0, t1] = ends(c.sweep);
+	// marks
+	const tb = table(c.rx, c.ry, t0, t1);
+	let m = '';
+	for (let i = 1; i < 12; i++) {
+		const t = tb.at(i/12), p = pt(c, c.rx, c.ry, t), n = normal(c.rx, c.ry, t);
+		const big = i % 4 === 0;
+		if (c.marks === 'ticks') {
+			const a = c.thick/2 + 3, b = a + (big ? 16 : 8);
+			m += `<line x1="${p.x + n.x*a}" y1="${p.y + n.y*a}" x2="${p.x + n.x*b}" y2="${p.y + n.y*b}" stroke="#cdb994" stroke-width="${big ? 4 : 2.5}" stroke-linecap="round"/>`;
+		} else if (c.marks === 'dots') {
+			const a = c.thick/2 + 9;
+			m += `<circle cx="${p.x + n.x*a}" cy="${p.y + n.y*a}" r="${big ? 5 : 3}" fill="#cdb994"/>`;
+		} else if (c.marks === 'numbers' && i % 3 === 0) {
+			const a = -(c.thick/2 + 18);
+			m += `<text x="${p.x + n.x*a}" y="${p.y + n.y*a + 7}" text-anchor="middle" font-family="Aleo" font-weight="700" font-size="20" fill="#cdb994">${i}</text>`;
+		} else if (c.marks === 'notches') {
+			const a = c.thick/2 + 2, b = -(c.thick/2 + 2);
+			m += `<line x1="${p.x + n.x*a}" y1="${p.y + n.y*a}" x2="${p.x + n.x*b}" y2="${p.y + n.y*b}" stroke="#cdb994" stroke-width="2.5"/>`;
+			if (big) { const q = -(c.thick/2 + 16); m += `<text x="${p.x + n.x*q}" y="${p.y + n.y*q + 6}" text-anchor="middle" font-family="Aleo" font-weight="700" font-size="17" fill="#cdb994">${i}</text>`; }
+		}
+	}
+	if (c.marks === 'numbers') { const p = pt(c, c.rx, c.ry, t1), n = normal(c.rx, c.ry, t1), a = -(c.thick/2 + 18); m += `<text x="${p.x + n.x*a - 6}" y="${p.y + n.y*a + 7}" text-anchor="middle" font-family="Aleo" font-weight="700" font-size="20" fill="#cdb994">12</text>`; }
+	st.querySelector('svg.marks').innerHTML = m;
+	// dice on the outer arc, evenly by length
+	const ox = c.rx + c.diceOff, oy = c.ry + c.diceOff;
+	const [d0, d1] = ends(c.diceSweep), dt = table(ox, oy, d0, d1);
+	st.querySelector('.dicewrap').innerHTML = DICE.map((d, i) => {
+		const t = dt.at((i + .5)/DICE.length), p = pt(c, ox, oy, t), n = normal(ox, oy, t);
+		const rot = Math.atan2(n.x, -n.y)*180/Math.PI*c.tilt;
+		return `<div class="die" style="left:${p.x}px;top:${p.y}px"><svg width="96" height="92" style="transform:rotate(${rot}deg)">${dieSvg(d).slice(dieSvg(d).indexOf('>') + 1, -6)}</svg><div class="tip"><b>${d.name}</b>${d.txt}</div><div class="cost">⟳ 2 ink</div></div>`;
+	}).join('').replace(/<svg width="96" height="92" style="([^"]*)">/g, '<svg width="96" height="92" viewBox="0 0 100 96" style="$1">');
+	// the bottle, sized to sit inside the bar
+	const inner = Math.min(c.ry - c.thick/2 - 14, 150);
+	const s = Math.max(.6, Math.min(1.15, inner/150));
+	const b = st.querySelector('.bottle');
+	b.style.cssText = `left:${CX - 60}px;top:${H - 172}px;width:120px;height:168px;transform:scale(${s})`;
+	return { t0, t1 };
+}
+
+function bottleHtml() {
+	return `<div class="halo" style="left:14px;top:52px;width:92px;height:112px"></div>
+		<svg width="120" height="168" viewBox="0 0 120 168"><path d="M44 18 L76 18 L76 40 Q 76 50, 90 58 Q 106 68, 106 86 L 106 152 Q 106 164, 94 164 L 26 164 Q 14 164, 14 152 L 14 86 Q 14 68, 30 58 Q 44 50, 44 40 Z" fill="#3f332e" stroke="#d8c8a8" stroke-width="5"/><rect x="40" y="14" width="40" height="9" rx="4" fill="#d8c8a8"/></svg>
+		<canvas width="80" height="94" style="left:20px;top:64px"></canvas>
+		<svg width="120" height="168" viewBox="0 0 120 168" style="pointer-events:none"><path d="M26 86 Q 26 74, 36 68" stroke="rgba(255,255,255,.35)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 100 L 24 140" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/></svg>
+		<div class="label" style="left:34px;top:100px;width:52px;height:40px"><span class="n">6</span></div>
+		<div class="cork" style="left:44px;top:-6px;width:32px;height:28px"></div>`;
+}
+
+const main = document.getElementById('main');
+const rows = [];
+[...VARIANTS, PLAY].forEach(v => {
+	main.insertAdjacentHTML('beforeend', stageHtml(v));
+	const sec = main.lastElementChild, st = sec.querySelector('.stage');
+	st.querySelector('.bottle').innerHTML = bottleHtml();
+	st.querySelector('.bottle').addEventListener('click', toggleInk);
+	const arc = makeGL(st.querySelector('canvas.arc'));
+	const bot = makeGL(st.querySelector('.bottle canvas'));
+	const row = { v, st, arc, bot, cfg: { ticksIn: 0, ...v.cfg } };
+	row.ang = layout(st, row.cfg);
+	rows.push(row);
+	if (v.play) buildControls(sec, row);
+});
+
+function buildControls(sec, row) {
+	const defs = [['rx', 250, 700, 5], ['ry', 100, 320, 5], ['cy', 340, 560, 5], ['sweep', 60, 180, 1], ['thick', 8, 40, 1], ['diceOff', 50, 140, 1], ['diceSweep', 60, 180, 1], ['tilt', 0, 1, .05]];
+	const box = sec.querySelector('.controls');
+	box.innerHTML = defs.map(([k, a, b, s]) => `<label>${k}<input type="range" min="${a}" max="${b}" step="${s}" value="${row.cfg[k]}" data-k="${k}"><output>${row.cfg[k]}</output></label>`).join('')
+		+ `<label>marks<select data-k="marks">${['ticks','dots','numbers','notches','none'].map(o => `<option ${o === row.cfg.marks ? 'selected' : ''}>${o}</option>`).join('')}</select><span></span></label>`
+		+ `<label>ticks in bar<input type="checkbox" data-k="ticksIn" ${row.cfg.ticksIn ? 'checked' : ''}><span></span></label>`;
+	const show = () => { sec.querySelector('.cfg').textContent = `centre (${CX}, ${row.cfg.cy}) in the stage; bar rx ${row.cfg.rx}, ry ${row.cfg.ry}, sweep ${row.cfg.sweep}°, thickness ${row.cfg.thick}; dice ellipse rx ${row.cfg.rx + row.cfg.diceOff}, ry ${row.cfg.ry + row.cfg.diceOff}, sweep ${row.cfg.diceSweep}°, lean ${row.cfg.tilt}; marks ${row.cfg.marks}`; };
+	box.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
+		const k = el.dataset.k;
+		row.cfg[k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.tagName === 'SELECT' ? el.value : +el.value;
+		if (el.nextElementSibling && el.nextElementSibling.tagName === 'OUTPUT') el.nextElementSibling.textContent = el.value;
+		row.ang = layout(row.st, row.cfg); show();
+	}));
+	show();
+}
+
+function fit() { document.querySelectorAll('.wrap').forEach(w => { const s = w.clientWidth/W; w.firstElementChild.style.transform = `scale(${s})`; w.style.height = H*s + 'px'; }); }
+addEventListener('resize', fit); fit();
+
+const state = { target: 6, fill: 6, v: 0, slosh: 0, sv: 0, glow: 0 };
+function setTarget(n) {
+	state.target = Math.max(0, Math.min(12, n));
+	document.getElementById('count').textContent = `ink ${state.target} / 12`;
+	document.querySelectorAll('.n').forEach(e => e.textContent = state.target);
+}
+document.getElementById('spend1').onclick = () => { setTarget(state.target - 1); state.sv += .5; };
+document.getElementById('spend3').onclick = () => { setTarget(state.target - 3); state.sv += .8; };
+document.getElementById('gain1').onclick = () => { setTarget(state.target + 1); state.sv += .5; };
+document.getElementById('gain4').onclick = () => { setTarget(state.target + 4); state.sv += .9; };
+function toggleInk() { document.body.classList.toggle('inkview'); document.getElementById('tog').classList.toggle('on', document.body.classList.contains('inkview')); }
+document.getElementById('tog').onclick = toggleInk;
+addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); toggleInk(); } });
+setTarget(6);
+
+let last = performance.now();
+function frame(now) {
+	const dt = Math.min(.05, (now - last)/1000); last = now;
+	for (let n = 0, k = Math.max(1, Math.round(60*dt)); n < k; n++) {
+		state.v += (state.target - state.fill)*.05 - state.v*.45; state.fill += state.v;
+		if (Math.abs(state.target - state.fill) < .02 && Math.abs(state.v) < .01) { state.fill = state.target; state.v = 0; }
+		state.sv += -state.slosh*.08 - state.sv*.06 - state.v*.12;
+		state.slosh = Math.max(-1.5, Math.min(1.5, state.slosh + state.sv));
+		state.glow += ((document.body.classList.contains('inkview') ? 1 : 0) - state.glow)*.08;
+	}
+	const t = now/1000;
+	for (const r of rows) {
+		for (const g of [r.arc, r.bot]) {
+			if (!g) continue;
+			const { gl, U } = g;
+			gl.viewport(0, 0, g.cv.width, g.cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+			gl.uniform1f(U.time, t); gl.uniform1f(U.fill, state.fill/12);
+			gl.uniform1f(U.slosh, Math.min(1, Math.abs(state.slosh))); gl.uniform1f(U.glow, state.glow);
+			if (g === r.arc) {
+				gl.uniform1f(U.mode, 0); gl.uniform1f(U.thick, r.cfg.thick); gl.uniform1f(U.ticksIn, r.cfg.ticksIn || 0);
+				gl.uniform4f(U.ell, CX, r.cfg.cy, r.cfg.rx, r.cfg.ry); gl.uniform2f(U.ang, r.ang.t0, r.ang.t1);
+				gl.uniform3f(U.emptyCol, .62, .52, .37); gl.uniform3f(U.ringCol, .24, .16, .10);
+			} else {
+				gl.uniform1f(U.mode, 1);
+				gl.uniform3f(U.emptyCol, .22, .18, .17); gl.uniform3f(U.ringCol, .22, .18, .17);
+			}
+			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+		}
+	}
+	requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

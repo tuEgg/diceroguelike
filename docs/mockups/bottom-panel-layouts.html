@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom Panel Layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+	--page: #1b1512; --text: #eadfc8; --muted: #a89a82; --line: #3d312a;
+	--panel: #2e231d; --panel2: #261d18; --sand: #a9774f; --sand2: #8c5f3d;
+	--parch: #eadab2; --parch2: #d8c495; --parch3: #c4ad7e; --rim: #6e4f33;
+	--ink: #2a2f7a; --inkhi: #6f7be0; --red: #c9443a; --gold: #e7bf4f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 Aleo, Georgia, serif; }
+header { position: sticky; top: 0; z-index: 10; background: rgba(27,21,18,.96); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+header .row { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+h1 { font-size: 20px; margin: 0 12px 0 0; }
+button { font: 600 14px Aleo, Georgia, serif; background: var(--parch); color: #2a1f19; border: 2px solid var(--rim); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover { background: #f3e6c6; }
+button.on { background: var(--ink); color: #fff; border-color: #11143a; }
+.count { color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; padding: 8px 16px 64px; }
+section.opt { margin: 28px 0 40px; }
+section.opt h2 { font-size: 22px; margin: 0 0 2px; }
+section.opt .lede { color: var(--muted); margin: 0 0 12px; max-width: 900px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; margin-top: 12px; }
+.notes h3 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 2px 0; }
+.pick { border: 1px solid var(--gold); border-radius: 8px; padding: 14px 18px; background: #2a2116; }
+.pick h2 { margin-top: 0; }
+
+/* ---- the stage: a 1920 x 340 slice of the game, scaled to fit ---- */
+.wrap { width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); }
+.stage { position: relative; width: 1920px; height: 340px; transform-origin: 0 0; background: var(--panel); overflow: hidden; font-family: Aleo, Georgia, serif; color: #f2e8d4; }
+.stage .sand { position: absolute; left: 0; right: 0; top: 0; height: 30px; background: linear-gradient(#b5815a, var(--sand2)); border-bottom: 3px solid #4a372c; }
+.stage .sand::after { content: ""; position: absolute; inset: 0; background: rgba(40,50,140,.55); opacity: 0; transition: opacity .3s; }
+body.inkview .stage .sand::after { opacity: 1; }
+.abs { position: absolute; }
+canvas.ink { position: absolute; display: block; }
+
+/* bags */
+.bag { position: absolute; cursor: pointer; display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 4px; }
+.bag:hover { background: rgba(255,255,255,.07); }
+.bag svg { display: block; }
+.bag .badge { position: absolute; min-width: 30px; height: 30px; border-radius: 15px; background: #1a1310; border: 2px solid #f2e8d4; color: #fff; font: 700 18px/26px Aleo, serif; text-align: center; padding: 0 6px; }
+.bag .lbl { font: 600 17px Aleo, serif; letter-spacing: .08em; text-transform: uppercase; color: #d9ccb2; }
+
+/* dice */
+.die { position: absolute; width: 120px; height: 120px; margin-left: -60px; cursor: pointer; }
+.die svg { position: absolute; left: 12px; top: 14px; transition: transform .15s; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
+.die:hover svg { transform: translateY(-8px); }
+.die .tip { position: absolute; bottom: 118px; left: 50%; transform: translateX(-50%); width: 250px; background: var(--parch); color: #2a1f19; border: 3px solid var(--rim); border-radius: 8px; padding: 8px 12px; font: 18px/1.3 Aleo, serif; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+.die .tip b { display: block; font-size: 20px; }
+.die:hover .tip { opacity: 1; }
+.die .cost { position: absolute; left: 50%; top: 112px; transform: translateX(-50%) scale(.8); background: var(--ink); color: #fff; border: 2px solid #9aa3ee; border-radius: 14px; padding: 0 10px; font: 700 18px/26px Aleo, serif; white-space: nowrap; opacity: 0; transition: .2s; }
+body.inkview .die .cost { opacity: 1; transform: translateX(-50%) scale(1); }
+
+/* end turn + plays */
+.endturn { position: absolute; display: flex; align-items: center; justify-content: center; background: var(--parch); color: #2a1f19; border: 4px solid var(--rim); box-shadow: inset 0 0 0 3px var(--parch), inset 0 0 0 5px var(--rim), 0 6px 0 rgba(0,0,0,.35); border-radius: 8px; font: 700 40px Aleo, serif; cursor: pointer; }
+.endturn:hover { background: #f6ead0; }
+.plays { position: absolute; text-align: center; font: 600 20px Aleo, serif; color: #eadfc8; }
+.plays .dots { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+.plays .dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); box-shadow: inset 0 -3px 0 #b48a26; }
+.inknum { position: absolute; font: 700 26px Aleo, serif; color: #f2e8d4; }
+.inknum small { font-size: 17px; color: #b9ab90; font-weight: 400; }
+.keycap { display: inline-block; font: 700 13px/18px Aleo, serif; padding: 0 6px; border: 2px solid currentColor; border-radius: 4px; opacity: .8; }
+
+/* option A: margin rail */
+.A .rail { position: absolute; left: 0; right: 0; top: 252px; bottom: 0; background: linear-gradient(var(--parch2), var(--parch3)); border-top: 4px solid var(--rim); }
+.A .well { position: absolute; left: 600px; top: 238px; width: 92px; height: 92px; border-radius: 50%; background: var(--parch); border: 4px solid var(--rim); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+.A .well:hover { background: #f6ead0; }
+body.inkview .A .well { background: var(--ink); border-color: #11143a; box-shadow: 0 0 0 6px rgba(111,123,224,.45), 0 5px 0 rgba(0,0,0,.25); }
+body.inkview .A .well svg { color: #e9ecff; }
+.A .welllbl { position: absolute; left: 600px; width: 92px; top: 196px; text-align: center; font: 600 16px Aleo, serif; color: #d9ccb2; }
+.A .bag .lbl, .A .bag { color: #3a2a1e; }
+.A .bag .lbl { color: #4b3726; }
+.A .inknum { color: #2a1f19; } .A .inknum small { color: #6b5640; }
+
+/* option B: ink bottle */
+.B .bottle { position: absolute; left: 1420px; top: 44px; width: 140px; height: 290px; cursor: pointer; }
+.B .bottle svg.glass { position: absolute; inset: 0; }
+.B .cork { position: absolute; left: 50px; top: 0; width: 40px; height: 34px; border-radius: 6px 6px 3px 3px; background: #9b6b42; border: 3px solid #4f3420; transition: transform .25s; }
+body.inkview .B .cork { transform: translate(34px, -6px) rotate(35deg); }
+body.inkview .B .bottle .halo { opacity: 1; }
+.B .halo { position: absolute; left: 6px; top: 80px; width: 128px; height: 210px; border-radius: 30px; box-shadow: 0 0 30px 10px rgba(111,123,224,.5); opacity: 0; transition: .25s; }
+.B .ticks { position: absolute; left: 1575px; top: 128px; height: 186px; font: 600 15px Aleo, serif; color: #b9ab90; }
+.B .ticks span { position: absolute; left: 0; transform: translateY(-50%); white-space: nowrap; }
+.B .ticks span::before { content: ""; display: inline-block; width: 10px; height: 2px; background: currentColor; vertical-align: middle; margin-right: 5px; }
+.B .bottlelbl { position: absolute; left: 1395px; width: 190px; top: 8px; text-align: center; font: 600 15px Aleo, serif; color: #b9ab90; }
+
+/* option C: tabbed tray */
+.C .tray { position: absolute; left: 370px; top: 82px; width: 1180px; bottom: -20px; background: linear-gradient(var(--parch), var(--parch2)); border: 4px solid var(--rim); border-radius: 18px; transition: background .3s, border-color .3s; }
+body.inkview .C .tray { background: linear-gradient(#262b5e, #1a1e46); border-color: #10133a; }
+.C .tabs { position: absolute; left: 400px; top: 40px; display: flex; }
+.C .tabs div { padding: 4px 26px 6px; font: 700 22px Aleo, serif; border: 4px solid var(--rim); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--parch3); color: #5a4430; margin-right: -4px; cursor: pointer; height: 46px; }
+.C .tabs div.act { background: var(--parch); color: #2a1f19; position: relative; z-index: 2; height: 50px; }
+body.inkview .C .tabs div.dice { background: var(--parch3); color: #5a4430; height: 46px; }
+body.inkview .C .tabs div.inkt { background: #262b5e; color: #fff; border-color: #10133a; height: 50px; z-index: 2; position: relative; }
+.C .tabs .inkt .keycap { margin-left: 8px; }
+.C .inknum { color: #2a1f19; transition: color .3s; } .C .inknum small { color: #6b5640; }
+body.inkview .C .inknum { color: #fff; } body.inkview .C .inknum small { color: #b8bff0; }
+
+/* option D: ink dial */
+.D .pot { position: absolute; left: 270px; top: 214px; width: 120px; height: 110px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.D .pot svg { transition: filter .25s; }
+body.inkview .D .pot svg { filter: drop-shadow(0 0 14px rgba(140,150,255,.9)); }
+.D .potnum { position: absolute; left: 270px; width: 120px; top: 262px; text-align: center; font: 700 30px Aleo, serif; color: #fff; pointer-events: none; }
+.D .dialbg { position: absolute; left: 160px; top: 128px; width: 340px; height: 192px; }
+.D .potlbl { position: absolute; left: 240px; width: 180px; top: 84px; text-align: center; font: 600 15px Aleo, serif; color: #b9ab90; }
+</style>
+</head>
+<body>
+<header><div class="row">
+	<h1>Bottom panel layouts</h1>
+	<button id="spend1">Spend 1</button>
+	<button id="spend3">Spend 3</button>
+	<button id="gain1">Gain 1</button>
+	<button id="gain4">Gain 4</button>
+	<button id="tog">Ink view <span class="keycap">Tab</span></button>
+	<span class="count" id="count">ink 6 / 12</span>
+	<span class="count">Hover a die for its note. The inkwell, bottle, tab or pot also toggles ink view.</span>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute">
+	<defs>
+		<symbol id="pouch" viewBox="0 0 100 100">
+			<path d="M30 30 C 8 46, 6 88, 30 94 L 70 94 C 94 88, 92 46, 70 30 Z" fill="currentColor" stroke="#2a1a10" stroke-width="4"/>
+			<path d="M33 30 C 30 20, 36 12, 50 12 C 64 12, 70 20, 67 30 Z" fill="currentColor" stroke="#2a1a10" stroke-width="4"/>
+			<rect x="28" y="27" width="44" height="8" rx="4" fill="#d6a24c" stroke="#2a1a10" stroke-width="3"/>
+			<path d="M38 52 C 42 60, 40 74, 36 82" stroke="rgba(0,0,0,.25)" stroke-width="4" fill="none"/>
+		</symbol>
+		<symbol id="inkwell" viewBox="0 0 100 100">
+			<path d="M64 6 C 84 14, 86 34, 70 52 L 58 46 C 66 34, 68 20, 64 6 Z" fill="#f2ead8" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+			<path d="M70 52 L 56 64" stroke="currentColor" stroke-width="4"/>
+			<rect x="34" y="40" width="24" height="12" rx="3" fill="currentColor"/>
+			<path d="M20 56 Q 20 50, 30 50 L 62 50 Q 72 50, 72 56 L 76 86 Q 76 94, 66 94 L 26 94 Q 16 94, 16 86 Z" fill="currentColor"/>
+			<rect x="22" y="70" width="48" height="6" rx="3" fill="#8f97e6"/>
+		</symbol>
+	</defs>
+</svg>
+
+<main>
+	<section class="opt" id="optA">
+		<h2>A. Margin rail</h2>
+		<p class="lede">Everything that isn't a die drops into one parchment strip along the bottom edge, like the margin of a log page. The dice get the whole band above it. The ink becomes one continuous channel with pip ticks, so the liquid edge travels along it rather than jumping between boxes.</p>
+		<div class="wrap"><div class="stage A"></div></div>
+		<div class="notes">
+			<div><h3>Good</h3><ul><li>Dice have the most clear room of any option: no tray under them.</li><li>One horizontal line to read: bags, ink, end turn.</li><li>The inkwell is a round button with its key on it, and goes ink-blue when ink view is on.</li></ul></div>
+			<div><h3>Watch</h3><ul><li>A continuous channel makes exact counts a little harder than separate pips; the number beside it carries that.</li><li>End turn shares a strip with everything else, so it needs its size and border to stay the loudest thing there.</li></ul></div>
+		</div>
+	</section>
+
+	<section class="opt" id="optB">
+		<h2>B. Ink bottle</h2>
+		<p class="lede">The ink stands up in a bottle between the dice and End turn. A vertical level is the most natural read for a liquid: it fills from the bottom, settles flat, and sloshes when it moves. Clicking the bottle pulls the cork for ink view.</p>
+		<div class="wrap"><div class="stage B"></div></div>
+		<div class="notes">
+			<div><h3>Good</h3><ul><li>Reads as a substance at a glance: gaining is filling the bottle, spending is draining it.</li><li>Compact: about 150 px wide, so the dice keep a wide row.</li><li>Uncorking is a clear on/off state for ink view, and it's the thing you'd expect to click.</li></ul></div>
+			<div><h3>Watch</h3><ul><li>12 levels over ~180 px is 15 px each: fine with ticks and the number, but small steps (1 ink) are a short move.</li><li>Your shader moves from 12 pip windows to one tall window: the current shader's fill edge becomes horizontal.</li></ul></div>
+		</div>
+	</section>
+
+	<section class="opt" id="optC">
+		<h2>C. Tabbed tray</h2>
+		<p class="lede">The dice sit on a tray with two tabs on top, Dice and Ink. Ink view is the tray turning over to the ink side: the paper goes ink-dark and each die shows what ink can do to it. Small pips run along the tray's bottom edge.</p>
+		<div class="wrap"><div class="stage C"></div></div>
+		<div class="notes">
+			<div><h3>Good</h3><ul><li>The clearest toggle: a tab is a familiar "switch view" control and the whole tray changes with it.</li><li>Keeps separate pips if you like the exact count they give.</li></ul></div>
+			<div><h3>Watch</h3><ul><li>The tray frames the dice, which is tidy but uses height; it's the most "UI" of the four.</li><li>Ink pips are smaller and less of a feature than in the other options.</li></ul></div>
+		</div>
+	</section>
+
+	<section class="opt" id="optD">
+		<h2>D. Ink dial</h2>
+		<p class="lede">The inkwell sits left of the dice with the ink flowing round a half-circle above it, like a gauge. The pot is the toggle. The draw bag stays far left; the discard bag moves to the right, next to End turn, so the piles bookend the hand.</p>
+		<div class="wrap"><div class="stage D"></div></div>
+		<div class="notes">
+			<div><h3>Good</h3><ul><li>A strong, single focal object for ink: icon, amount and toggle in one place.</li><li>Draw on the left, discard on the right matches the flow of dice through a turn.</li></ul></div>
+			<div><h3>Watch</h3><ul><li>Liquid flowing round an arc is less natural than a level; it reads more as a gauge than a pool.</li><li>The heaviest to build: a new arc mask in the shader.</li></ul></div>
+		</div>
+	</section>
+
+	<section class="pick">
+		<h2>Applies whichever you pick</h2>
+		<div class="notes">
+			<div><h3>Bags</h3><ul><li>About 70 px pouches instead of ~130 px, with the count as a badge on the pouch.</li><li>Labels in small caps under or beside, 17 px, so they stop competing with End turn.</li><li>A hover highlight shows they're clickable without needing to be big.</li></ul></div>
+			<div><h3>Dice</h3><ul><li>A fixed pitch of 160-170 px between dice, and nothing drawn within 60 px above them, so a die's note has a clear place to appear.</li><li>In ink view, each die shows its ink action and cost under it.</li></ul></div>
+			<div><h3>End turn</h3><ul><li>Smaller than now (about 260 x 80) but still the only big framed button on the panel.</li><li>Plays left sits directly above it, as now.</li></ul></div>
+			<div><h3>My pick</h3><ul><li><b>B</b> for the ink, because a level that rises and falls is what makes ink feel like a liquid.</li><li>If the toggle still isn't clear in play, borrow C's ink-dark tray for the on state.</li></ul></div>
+		</div>
+	</section>
+</main>
+
+<script>
+const DICE = [
+	{ c: '#5b9be0', p: 1, name: 'Cutlass', txt: 'Deal its roll.', cost: '⟳ 2' },
+	{ c: '#c9443a', p: 1, name: 'Ember', txt: 'Deal its roll. Burn 1.', cost: '⟳ 2' },
+	{ c: '#2b3566', p: 3, name: 'Inkblot', txt: 'Gain ink equal to its roll.', cost: '⟳ 2' },
+	{ c: '#c9443a', p: 4, ring: '#c9c4e6', name: 'Broadside', txt: 'Deal its roll to all enemies.', cost: '⟳ 2' },
+	{ c: '#5b9be0', p: 3, name: 'Cutlass', txt: 'Deal its roll.', cost: '⟳ 2' },
+	{ c: '#ece4cf', p: 1, dark: true, name: 'Buckler', txt: 'Block its roll.', cost: '⟳ 2' },
+];
+const PIPS = { 1: [[50,62]], 3: [[37,52],[50,63],[63,74]], 4: [[41,55],[59,55],[41,72],[59,72]] };
+function dieSvg(d) {
+	const pipCol = d.dark ? '#1c1a24' : '#fff';
+	const pips = PIPS[d.p].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${pipCol}" stroke="#1c1a24" stroke-width="${d.dark ? 0 : 2}"/>`).join('');
+	const ring = d.ring ? `<polygon points="50,2 98,92 2,92" fill="none" stroke="${d.ring}" stroke-width="6" stroke-linejoin="round"/>` : '';
+	return `<svg width="96" height="92" viewBox="0 0 100 96">${ring}<polygon points="50,8 92,88 8,88" fill="${d.c}" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linejoin="round"/><polygon points="50,8 92,88 50,88" fill="rgba(0,0,0,.12)"/>${pips}</svg>`;
+}
+function dice(cx, y, pitch) {
+	return DICE.map((d, i) => `<div class="die" style="left:${cx + (i - 2.5) * pitch}px;top:${y}px">${dieSvg(d)}<div class="tip"><b>${d.name}</b>${d.txt}</div><div class="cost">${d.cost} ink</div></div>`).join('');
+}
+function bag(x, y, size, count, label, col, lblPos) {
+	const lbl = `<span class="lbl">${label}</span>`;
+	const icon = `<span style="position:relative;display:block;width:${size}px;height:${size}px;color:${col}"><svg width="${size}" height="${size}"><use href="#pouch"/></svg><span class="badge" style="left:-8px;bottom:-4px">${count}</span></span>`;
+	const dir = lblPos === 'below' ? 'flex-direction:column;gap:2px' : '';
+	return `<div class="bag" title="${label} bag" style="left:${x}px;top:${y}px;${dir}">${icon}${lbl}</div>`;
+}
+function plays(x, y, w) {
+	return `<div class="plays" style="left:${x}px;top:${y}px;width:${w}px">4 plays left<div class="dots"><i></i><i></i><i></i><i></i></div></div>`;
+}
+const endturn = (x, y, w, h) => `<div class="endturn" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">End turn</div>`;
+const inkCanvas = (x, y, w, h, o) => `<canvas class="ink" width="${w}" height="${h}" style="left:${x}px;top:${y}px" data-mode="${o.mode}" data-segs="12" data-gap="${o.gap || 0}" data-rad="${o.rad || 0}" data-empty="${o.empty}" data-ringc="${o.ring}" ${o.arc ? `data-arc="${o.arc}"` : ''}></canvas>`;
+const num = (x, y) => `<div class="inknum" style="left:${x}px;top:${y}px"><span class="n">6</span><small> / 12</small></div>`;
+
+document.querySelector('.stage.A').innerHTML = `<div class="sand"></div>
+	${dice(960, 74, 168)}
+	<div class="rail"></div>
+	${bag(28, 262, 66, 6, 'Draw', '#8a5a34')}
+	${bag(214, 262, 66, 0, 'Discard', '#5e4330')}
+	<div class="welllbl"><span class="keycap">Tab</span></div>
+	<div class="well toggle-ink" title="Ink view"><svg width="58" height="58" style="color:#2a2f7a"><use href="#inkwell"/></svg></div>
+	${inkCanvas(712, 276, 560, 40, { mode: 0, rad: 14, empty: '.62,.52,.37', ring: '.33,.23,.15' })}
+	${num(1290, 278)}
+	${plays(1620, 172, 250)}
+	${endturn(1620, 258, 260, 74)}`;
+
+document.querySelector('.stage.B').innerHTML = `<div class="sand"></div>
+	${bag(40, 70, 70, 6, 'Draw', '#8a5a34')}
+	${bag(40, 200, 70, 0, 'Discard', '#5e4330')}
+	${dice(860, 118, 168)}
+	<div class="bottlelbl"><span class="n" style="font-size:30px;color:#f2e8d4;font-weight:700">6</span> ink &nbsp;<span class="keycap">Tab</span></div>
+	<div class="bottle toggle-ink" title="Ink view">
+		<div class="halo"></div>
+		<svg class="glass" viewBox="0 0 140 290" width="140" height="290">
+			<path d="M52 30 L88 30 L88 62 Q 88 74, 104 84 Q 124 96, 124 120 L 124 270 Q 124 286, 108 286 L 32 286 Q 16 286, 16 270 L 16 120 Q 16 96, 36 84 Q 52 74, 52 62 Z" fill="#4a3d38" stroke="#d8c8a8" stroke-width="5"/>
+			<rect x="48" y="26" width="44" height="10" rx="4" fill="#d8c8a8"/>
+		</svg>
+		${inkCanvas(26, 96, 88, 182, { mode: 1, rad: 14, empty: '.22,.18,.17', ring: '.22,.18,.17' })}
+		<svg class="glass" viewBox="0 0 140 290" width="140" height="290" style="pointer-events:none"><path d="M30 120 Q 30 104, 42 96" stroke="rgba(255,255,255,.35)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 140 L 28 250" stroke="rgba(255,255,255,.18)" stroke-width="6" stroke-linecap="round"/></svg>
+		<div class="cork"></div>
+	</div>
+	<div class="ticks">${[12, 8, 4, 0].map(v => `<span style="top:${(1 - v / 12) * 182 + 12}px">${v}</span>`).join('')}</div>
+	${plays(1640, 96, 250)}
+	${endturn(1640, 176, 250, 80)}`;
+
+document.querySelector('.stage.C').innerHTML = `<div class="sand"></div>
+	${bag(60, 120, 70, 6, 'Draw', '#8a5a34', 'below')}
+	${bag(200, 120, 70, 0, 'Discard', '#5e4330', 'below')}
+	<div class="tray"></div>
+	<div class="tabs"><div class="dice act toggle-ink">Dice</div><div class="inkt toggle-ink">Ink<span class="keycap">Tab</span></div></div>
+	${dice(960, 104, 168)}
+	${inkCanvas(700, 280, 520, 26, { mode: 0, gap: 7, rad: 7, empty: '.70,.60,.43', ring: '.33,.23,.15' })}
+	${num(1240, 272)}
+	${plays(1610, 96, 260)}
+	${endturn(1610, 176, 260, 80)}`;
+
+document.querySelector('.stage.D').innerHTML = `<div class="sand"></div>
+	${bag(40, 150, 72, 6, 'Draw', '#8a5a34', 'below')}
+	<div class="potlbl"><span class="keycap">Tab</span></div>
+	${inkCanvas(160, 116, 340, 200, { mode: 2, gap: 5, empty: '.20,.16,.14', ring: '.55,.45,.33', arc: '170,190,108,150' })}
+	<div class="pot toggle-ink" title="Ink view"><svg width="110" height="110" style="color:#2a2f7a"><use href="#inkwell"/></svg></div>
+	<div class="potnum"><span class="n">6</span></div>
+	${dice(930, 112, 156)}
+	${bag(1450, 150, 72, 0, 'Discard', '#5e4330', 'below')}
+	${plays(1610, 96, 260)}
+	${endturn(1610, 176, 260, 80)}`;
+
+// scale each stage to its column
+function fit() { document.querySelectorAll('.wrap').forEach(w => { const s = w.clientWidth / 1920; const st = w.firstElementChild; st.style.transform = `scale(${s})`; w.style.height = 340 * s + 'px'; }); }
+addEventListener('resize', fit); fit();
+
+// ---- the ink shader (option A warped ink, lighter cut), one mask per layout ----
+const VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }';
+const FRAG = `
+precision highp float;
+uniform vec2 res; uniform float time, fill, slosh, segs, gap, rad, mode, glow;
+uniform vec3 emptyCol, ringCol; uniform vec4 arc;
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.7); a*=.5; } return s; }
+float sdBox(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+float inkTex(vec2 x){
+	float t = time;
+	vec2 p = x/55.;
+	vec2 q = vec2(fbm(p+t*.08), fbm(p+vec2(5.2,1.3)-t*.10));
+	float h = fbm(p*1.4 + 2.6*q + vec2(0., t*.06));
+	return smoothstep(.25,.8,h);
+}
+void main(){
+	vec2 x = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+	float sd = 1e3, filled = 0., tick = 0.;
+	if (mode < .5) {
+		// horizontal: one channel with ticks (gap 0) or separate pips
+		float pitch = (res.x + gap)/segs, pw = pitch - gap;
+		float edge;
+		if (gap < .5) {
+			sd = sdBox(x - res*.5, res*.5 - 1.5, rad);
+			edge = fill*res.x;
+			float d = abs(fract(x.x/pitch + .5) - .5)*pitch;
+			tick = smoothstep(1.4, .4, d) * step(pitch*.5, x.x) * step(x.x, res.x - pitch*.5);
+		} else {
+			float idx = clamp(floor(x.x/pitch), 0., segs-1.);
+			vec2 loc = vec2(x.x - (idx*pitch + pw*.5), x.y - res.y*.5);
+			sd = sdBox(loc, vec2(pw*.5 - 1.5, res.y*.5 - 1.5), rad);
+			float f = fill*segs;
+			edge = floor(f)*pitch + fract(f)*pw;
+		}
+		edge += slosh*7.*sin(x.y*.3 + time*7.);
+		filled = smoothstep(1., -1., x.x - edge);
+	} else if (mode < 1.5) {
+		// vertical: fills from the bottom with a flat, settling surface
+		sd = sdBox(x - res*.5, res*.5 - 1.5, rad);
+		float edge = res.y*(1.-fill) + slosh*6.*sin(x.x*.09 + time*6.) + 1.2*sin(x.x*.06 + time*1.4);
+		filled = smoothstep(-1., 1., x.y - edge);
+		float pitch = res.y/segs;
+		float d = abs(fract((res.y - x.y)/pitch + .5) - .5)*pitch;
+		tick = smoothstep(1.3, .3, d) * step(x.x, 14.) * step(pitch*.5, x.y) * step(x.y, res.y - pitch*.5);
+	} else {
+		// arc: a half ring flowing left to right over the pot
+		vec2 d = x - arc.xy; d.y = -d.y;
+		float r = length(d), th = atan(d.y, d.x);
+		float rm = (arc.z + arc.w)*.5;
+		float p = 1. - th/3.14159265;
+		float segLen = 3.14159265*rm/segs;
+		float s = fract(p*segs)*segLen;
+		float radial = max(arc.z - r, r - arc.w);
+		float along = max(gap*.5 - s, s - (segLen - gap*.5));
+		sd = max(radial, along);
+		if (d.y < 0.) sd = max(sd, -d.y);
+		float f = fill*segs;
+		float edgeP = (floor(f) + fract(f)*(1. - gap/segLen) + gap*.5/segLen)/segs;
+		if (fract(f) < .001) edgeP = floor(f)/segs;
+		float dist = (p - edgeP)*3.14159265*rm + slosh*6.*sin(r*.25 + time*7.);
+		filled = smoothstep(1., -1., dist);
+	}
+	vec3 ink = mix(vec3(.13,.15,.38), vec3(.24,.27,.62), inkTex(x + vec2(0., time*8.*slosh)));
+	ink *= .78 + .22*smoothstep(-10., -1., sd);
+	ink += glow*vec3(.06,.08,.18);
+	vec3 empty = emptyCol*(.82 + .18*smoothstep(-8., -1., sd));
+	vec3 col = mix(empty, ink, filled);
+	col = mix(col, ringCol, tick*.55);
+	float ring = smoothstep(2., .5, abs(sd + .5));
+	col = mix(col, ringCol, ring);
+	float a = smoothstep(1., -.5, sd - 1.);
+	gl_FragColor = vec4(col*a, a);
+}`;
+
+const rows = [];
+document.querySelectorAll('canvas.ink').forEach(cv => {
+	const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true });
+	if (!gl) return;
+	const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+	const pr = gl.createProgram();
+	gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+	gl.linkProgram(pr); gl.useProgram(pr);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+	const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+	const u = n => gl.getUniformLocation(pr, n);
+	const v3 = s => s.split(',').map(Number);
+	gl.uniform1f(u('segs'), +cv.dataset.segs); gl.uniform1f(u('gap'), +cv.dataset.gap); gl.uniform1f(u('rad'), +cv.dataset.rad);
+	gl.uniform1f(u('mode'), +cv.dataset.mode);
+	gl.uniform3fv(u('emptyCol'), v3(cv.dataset.empty)); gl.uniform3fv(u('ringCol'), v3(cv.dataset.ringc));
+	gl.uniform4fv(u('arc'), cv.dataset.arc ? v3(cv.dataset.arc) : [0,0,0,0]);
+	gl.uniform2f(u('res'), cv.width, cv.height);
+	gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+	rows.push({ gl, u: { time: u('time'), fill: u('fill'), slosh: u('slosh'), glow: u('glow') }, cv });
+});
+
+const state = { target: 6, fill: 6, v: 0, slosh: 0, sv: 0, glow: 0 };
+function setTarget(n) {
+	state.target = Math.max(0, Math.min(12, n));
+	document.getElementById('count').textContent = `ink ${state.target} / 12`;
+	document.querySelectorAll('.n').forEach(e => e.textContent = state.target);
+}
+const kick = a => { state.sv += a; };
+document.getElementById('spend1').onclick = () => { setTarget(state.target - 1); kick(.5); };
+document.getElementById('spend3').onclick = () => { setTarget(state.target - 3); kick(.8); };
+document.getElementById('gain1').onclick = () => { setTarget(state.target + 1); kick(.5); };
+document.getElementById('gain4').onclick = () => { setTarget(state.target + 4); kick(.9); };
+function toggleInk() {
+	document.body.classList.toggle('inkview');
+	const on = document.body.classList.contains('inkview');
+	document.getElementById('tog').classList.toggle('on', on);
+	document.querySelectorAll('.C .tabs div').forEach(t => t.classList.remove('act'));
+	document.querySelector(on ? '.C .tabs .inkt' : '.C .tabs .dice').classList.add('act');
+}
+document.getElementById('tog').onclick = toggleInk;
+document.querySelectorAll('.toggle-ink').forEach(e => e.addEventListener('click', toggleInk));
+addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); toggleInk(); } });
+setTarget(6);
+
+let last = performance.now();
+function frame(now) {
+	const dt = Math.min(.05, (now - last)/1000); last = now;
+	const k = Math.max(1, Math.round(60*dt));
+	for (let n = 0; n < k; n++) {
+		state.v += (state.target - state.fill)*.05 - state.v*.45; state.fill += state.v;
+		if (Math.abs(state.target - state.fill) < .02 && Math.abs(state.v) < .01) { state.fill = state.target; state.v = 0; }
+		state.sv += -state.slosh*.08 - state.sv*.06 - state.v*.12;
+		state.slosh = Math.max(-1.5, Math.min(1.5, state.slosh + state.sv));
+		state.glow += ((document.body.classList.contains('inkview') ? 1 : 0) - state.glow)*.08;
+	}
+	const t = now/1000;
+	for (const r of rows) {
+		const { gl } = r;
+		gl.viewport(0, 0, r.cv.width, r.cv.height);
+		gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+		gl.uniform1f(r.u.time, t); gl.uniform1f(r.u.fill, state.fill/12);
+		gl.uniform1f(r.u.slosh, Math.min(1, Math.abs(state.slosh))); gl.uniform1f(r.u.glow, state.glow);
+		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+	}
+	requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
