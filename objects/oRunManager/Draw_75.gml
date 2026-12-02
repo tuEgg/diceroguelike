@@ -253,7 +253,7 @@ var bag_x = global.gui.bag_x;
 var bag_y = global.gui.bag_y;
 var bag_w = global.gui.bag_w;
 var bag_h = global.gui.bag_h;
-bag_hover = mouse_hovering(bag_x, bag_y, bag_w, bag_h, false);
+bag_hover = mouse_hovering(bag_x, bag_y, bag_w, bag_h, false, noone, soClick4, true, new_run_offering ? UI_LAYER.POPUP : UI_LAYER.BASE); // under the quartermaster's offer the bag still opens
 
 // Draw draw bag (discard bag in oCombat)
 if (bag_hover || show_bag_contents) {

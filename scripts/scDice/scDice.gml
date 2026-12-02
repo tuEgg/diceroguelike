@@ -47,18 +47,15 @@ function deal_single_die( _can_discard_this_turn = true) {
 	var die_struct = undefined;
 	var index = 0;
 		
-	// Favourites only jump the queue on the first turn of a fight (and always at the workbench)
-	var _first_turn = (room == rmCombat && instance_exists(oCombat)) ? (oCombat.turn_count <= 1) : true;
-	
-	// Check for favourites and deal them first
+	// Favourites are dealt first, every deal: at the start of a fight and after a reshuffle too (Jared, 2026-12-02). Several
+	// come in the order you got them: the lowest uid (dice are numbered as they're made) first
+	var _fav_uid = infinity;
 	for (var d = 0; d < ds_list_size(global.dice_bag); d++) {
-		// only check for favourites on first turn
-		if (_first_turn) {
-			var fave = die_has_keyword(global.dice_bag[| d], "Favourite");
-			if (fave) {
-				die_struct = clone_die(global.dice_bag[| d], "");
-				index = d;
-			}
+		var _fd = global.dice_bag[| d];
+		if (die_has_keyword(_fd, "Favourite") && _fd.uid < _fav_uid) {
+			_fav_uid = _fd.uid;
+			die_struct = clone_die(_fd, "");
+			index = d;
 		}
 	}
 	
@@ -476,7 +473,7 @@ function generate_dice_bag() {
 	// Squall die
 	global.die_squall = make_die_struct(
 	    1, 6, "None", "None", "", "Squall die",
-	    "If it rolls 5 or higher, draw a die.",
+	    "If it rolls {pip:5} or higher, draw a die.",
 		"common",
 		50,
 	    [
@@ -497,7 +494,7 @@ function generate_dice_bag() {
 	// Reed snap die
 	global.die_reed_snap = make_die_struct(
 	    1, 4, "BLK", "BLK", "", "Reed snap die",
-	    "If it rolls 4 or higher, gain 2 block.",
+	    "If it rolls {pip:4} or higher, gain 2 block.",
 		"common",
 		30,
 	    [
@@ -908,7 +905,7 @@ function generate_dice_bag() {
 	
 	global.die_offhand = make_die_struct(
 	    1, 6, "ATK", "ATK", "", "Offhand die",
-	    "If it rolls {min}, gain 1 Might.",
+	    "If it rolls {pip:min}, gain 1 Might.",
 		"common",
 		30,
 	    [
@@ -927,7 +924,7 @@ function generate_dice_bag() {
 	
 	global.die_balanced = make_die_struct(
 	    1, 6, "BLK", "BLK", "", "Balanced die",
-	    "If it rolls {max}, gain 1 Balance.",
+	    "If it rolls {pip:max}, gain 1 Balance.",
 		"common",
 		30,
 	    [
@@ -1093,7 +1090,7 @@ function generate_dice_bag() {
 	// Tidecaller: a high heal also raises your guard
 	global.die_tidecaller = make_die_struct(
 	    1, 6, "BLK", "BLK", "", "Tidecaller die",
-	    "Overboard. If it rolls 5 or higher, also heal 3.",
+	    "Overboard. If it rolls {pip:5} or higher, also heal 3.",
 		"uncommon",
 		50,
 	    [
@@ -1134,7 +1131,7 @@ function generate_dice_bag() {
 
 	global.die_grapnel = make_die_struct(
 	    1, 6, "ATK", "ATK", "", "Grapnel die",
-	    "If it rolls one below its max, it counts as its max +2.",
+	    "If it rolls {pip:max-1}, +3.",
 		"uncommon",
 		50,
 	    [
@@ -1185,7 +1182,7 @@ function generate_dice_bag() {
 	// --- Infinite might
 	global.die_grit = make_die_struct(
 	    1, 4, "ATK", "ATK", "", "Grit die",
-	    "If it rolls {max}, gain 1 Might.",
+	    "If it rolls {pip:max}, gain 1 Might.",
 		"common",
 		40,
 	    [
@@ -1221,7 +1218,7 @@ function generate_dice_bag() {
 
 	global.die_riptide = make_die_struct(
 	    1, 4, "ATK", "ATK", "", "Riptide die",
-	    "If it rolls {min}, it counts as double its max.",
+	    "If it rolls {pip:min}, it counts as double its max.",
 		"rare",
 		80,
 	    [
@@ -1331,7 +1328,7 @@ function generate_dice_bag() {
 	// --- Alignment extremes: a push you can repeat
 	global.die_mercy = make_die_struct(
 	    1, 4, "BLK", "BLK", "", "Mercy die",
-	    "If it rolls {max}, +1 alignment.",
+	    "If it rolls {pip:max}, +1 alignment.",
 		"common",
 		30,
 	    [
@@ -1350,7 +1347,7 @@ function generate_dice_bag() {
 
 	global.die_cutthroat = make_die_struct(
 	    1, 4, "ATK", "ATK", "", "Cutthroat die",
-	    "If it rolls {min}, -1 alignment.",
+	    "If it rolls {pip:min}, -1 alignment.",
 		"common",
 		30,
 	    [
@@ -1392,22 +1389,36 @@ function generate_dice_bag() {
 	);
 	ds_list_add(global.master_dice_list, clone_die(global.die_chain_shot, ""));
 
-	// Ballast: a heavy die that never rolls low
+	// Ballast: it holds the first slot steady (Jared, 2026-12-02: "never below 4" on a d8 was just a strong die)
 	global.die_ballast = make_die_struct(
 	    1, 8, "BLK", "BLK", "", "Ballast die",
-	    "Never rolls below 4.",
+	    "+2 in the first slot.",
 		"uncommon",
 		55,
 	    [
 	        {
 	            trigger: "on_roll_die",
 	            modify: function(_context) {
-					_context.min_roll = max(_context.min_roll, 4);
+					if (_context.slot_num == 0) _context._d_amount += 2;
 	            }
 	        }
 	    ]
 	);
 	ds_list_add(global.master_dice_list, clone_die(global.die_ballast, ""));
+
+	// The Twofold d4s, one per action (Jared, 2026-12-02): they fit any slot that has a type and also do their own action
+	// there (process_action twice in oCombat Step; the types never join the slot's, slot_recompute_types)
+	var _twofold = [
+		{ type: "ATK", name: "Riposte die", text: "Twofold. Deals damage." },
+		{ type: "BLK", name: "Parry die", text: "Twofold. Gains block." },
+		{ type: "HEAL", name: "Poultice die", text: "Twofold. Heals." },
+		{ type: "INTEL", name: "Spyglass die", text: "Twofold. Provides ink." },
+	];
+	for (var _tf = 0; _tf < array_length(_twofold); _tf++) {
+		var _tfd = make_die_struct(1, 4, _twofold[_tf].type, _twofold[_tf].type, "", _twofold[_tf].name, _twofold[_tf].text, "uncommon", 60);
+		_tfd.keywords = ["Twofold"];
+		ds_list_add(global.master_dice_list, clone_die(_tfd, ""));
+	}
 	
 	// Add to bag - STARTING DICE SET HERE
 	repeat(3)		{ ds_list_add(global.dice_bag, clone_die(global.dice_d4_atk, "")); }
@@ -2228,16 +2239,35 @@ function die_add_keyword(_die, _keyword) {
 }
 
 
-/// @func die_description(_die)
+/// @func die_description(_die, [_rich])
 /// @desc The text to show for a die. Descriptions can hold its numbers as tokens, filled in from the die
 ///       as it is now, so the text stays right after an upgrade: {min} and {max} (its lowest and highest
 ///       roll), {min2} and {max2} (double them) and {half} (half its highest roll).
-function die_description(_die) {
+///       Face tokens (F370, Jared 2026-12-02): {pip:max}, {pip:min}, {pip:max-1} follow the die's size, {pip:5} is fixed.
+///       Plain, they are the number. _rich (cards and the die's tip, which draw through colorcode_text) leaves a "{p5x}"
+///       word the text drawer turns into a small die face with that many pips; the letter (x max, i min, o one below
+///       the max) is what hovering it explains (pip_code_tip).
+function die_description(_die, _rich = false) {
 	var _text = _die.description;
 	if (string_pos("{", _text) == 0) return _text;
 	
 	var _max = _die.dice_value;
 	var _min = min(1 + _die.min_roll_bonus, _max);
+	if (string_pos("{pip:", _text) > 0) {
+		var _pips = [["{pip:max-1}", max(_min, _max - 1), "o"], ["{pip:max}", _max, "x"], ["{pip:min}", _min, "i"]];
+		for (var p = 0; p < array_length(_pips); p++) {
+			_text = string_replace_all(_text, _pips[p][0], _rich ? "{p" + string(_pips[p][1]) + _pips[p][2] + "}" : string(_pips[p][1]));
+		}
+		// a fixed face: {pip:5}
+		var _at = string_pos("{pip:", _text);
+		while (_at > 0) {
+			var _end = string_pos_ext("}", _text, _at);
+			if (_end == 0) break;
+			var _n = string_copy(_text, _at + 5, _end - _at - 5);
+			_text = string_copy(_text, 1, _at - 1) + (_rich ? "{p" + _n + "}" : _n) + string_delete(_text, 1, _end);
+			_at = string_pos("{pip:", _text);
+		}
+	}
 	_text = string_replace_all(_text, "{min2}", string(_min * 2));
 	_text = string_replace_all(_text, "{max2}", string(_max * 2));
 	_text = string_replace_all(_text, "{half}", string(floor(_max / 2)));

@@ -49,7 +49,7 @@ global.keywords = {
 
     "Favourite": {
         colour: c_lime,
-        desc: "Always appears in your starting hand.",
+        desc: "Is always dealt first from your bag.",
 		index: 1,
 		icon_on: []
     },
@@ -86,6 +86,13 @@ global.keywords = {
         colour: c_dkgray,
         desc: "Stays in its slot one extra turn and acts again.",
 		index: 7,
+		icon_on: ["hand", "slot"]
+    },
+
+    "Twofold": {
+        colour: make_color_rgb(200, 120, 60),
+        desc: "Fits any slot. Also does its own action, whatever the slot does.",
+		index: 11, // drawn in code (draw_keyword_icon)
 		icon_on: ["hand", "slot"]
     },
 

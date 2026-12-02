@@ -10,6 +10,7 @@ global.cursor_hidden = false;
 global.cursor_hover_time = 0;
 global.cursor_tilt = 0;
 global.shake_on = true; // Settings > Gameplay > Screen shake (screen_shake)
+global.enemy_numbers_index = 0; // Settings > Gameplay > Enemy numbers: 0 Dice ("2d6+2"), 1 Range ("4-14"). Revealed, a move shows each hit
 global.combat_speed_index = 1; // Settings > Gameplay > Combat speed: Slow, Normal, Fast, Fastest (F13)
 
 global.resolution_options = [
@@ -135,6 +136,14 @@ categories = [
                 get_value: function() { return global.combat_speed_index; },
                 set_value: function(_val) { global.combat_speed_index = _val; },
 				options: ["Slow", "Normal", "Fast", "Fastest"],
+				show_options: false
+            },
+            {
+                name: "Enemy numbers",
+                type: "dropdown",
+                get_value: function() { return global.enemy_numbers_index; },
+                set_value: function(_val) { global.enemy_numbers_index = _val; },
+				options: ["Dice", "Range"],
 				show_options: false
             },
             {

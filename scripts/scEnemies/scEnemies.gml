@@ -503,8 +503,36 @@ function intent_status_text(_move) {
 function intent_number_text(_enemy, _intel_level) {
 	if (intel_is_blotted()) return "?";
 	if (!intent_has_numbers(_enemy.intent.move)) return _enemy.intent.text;
-	if (_intel_level >= INTEL_LEGIBLE) return string(intent_exact_value(_enemy));
-	return intent_range_text(_enemy);
+	var _dice_mode = !variable_global_exists("enemy_numbers_index") || global.enemy_numbers_index == 0;
+	// revealed: each hit and its value ("7 + 4"), buffs in; a halved intent shows its total
+	if (_intel_level >= INTEL_LEGIBLE) return (_dice_mode && !intent_is_halved(_enemy)) ? intent_hits_text(_enemy) : string(intent_exact_value(_enemy));
+	return _dice_mode ? intent_dice_text(_enemy) : intent_range_text(_enemy);
+}
+
+/// @func intent_dice_text(_enemy)
+/// @desc The unrevealed number as dice, "2d6+2" (Settings > Gameplay > Enemy numbers: Dice; Range shows "4-14"). A halved
+///       intent keeps the range, which can show the halving.
+function intent_dice_text(_enemy) {
+	var _move = _enemy.intent.move;
+	if (intent_is_halved(_enemy) || _move.dice_amount <= 0) return intent_range_text(_enemy);
+	var _b = _move.bonus_amount;
+	return string(_move.dice_amount) + "d" + string(_move.dice_value) + ((_b > 0) ? "+" + string(_b) : ((_b < 0) ? string(_b) : ""));
+}
+
+/// @func intent_hits_text(_enemy)
+/// @desc The revealed number as its hits, one per die, each with the enemy's own buffs (Might, Balance) in and the move's
+///       bonus on the first: "7 + 4". One die is just its value.
+function intent_hits_text(_enemy) {
+	var _move = _enemy.intent.move;
+	var _type = string_split(_move.action_type, "/")[0];
+	if (_type == "MIMIC") _type = oCombat.player_last_action_type;
+	var _text = "";
+	for (var i = 0; i < array_length(_enemy.intent.rolls); i++) {
+		var _ctx = { _d_amount: _enemy.intent.rolls[i], action_type: _type, owner: _enemy, target: _enemy };
+		trigger_debuff_list(_enemy.debuffs, "on_roll_die", _ctx);
+		_text += ((i > 0) ? " + " : "") + string(_ctx._d_amount + ((i == 0) ? _move.bonus_amount : 0));
+	}
+	return (_text == "") ? string(intent_exact_value(_enemy)) : _text;
 }
 
 

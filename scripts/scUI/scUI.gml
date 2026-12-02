@@ -24,6 +24,7 @@ function ui_init() {
 		felt:       make_color_rgb(24, 18, 13),   // the tray under your hand
 		bonus_ink:  make_color_rgb(44, 110, 74),  // a bonus written on paper
 	};
+	global.pip_tips_ok = false; // true while a card's text is drawn: a face token in it can be hovered (F370)
 	global.ui_on_paper = false; // true while text is drawn on paper (ui_paper_text): colour-coded words use dark inks
 	// the action pigments: a brightness ladder (attack darkest, then heal, block, insight lightest)
 	global.color_attack = make_color_rgb(179, 58, 34);
@@ -385,7 +386,9 @@ function ui_text_on_paper(_col) {
 /// @desc Text on paper: ink, colour-coded words in their dark inks, a faint paper halo. Uses the current font/align.
 function ui_paper_text(_text, _x, _y, _width = -1, _alpha = 1) {
 	global.ui_on_paper = true;
+	global.pip_tips_ok = true; // a face in the text can be hovered for what it means (F370)
 	draw_outline_text(_text, global.ui_col.paper_hi, global.ui_col.ink, 1, _x, _y, 1, _alpha, 0, _width);
+	global.pip_tips_ok = false;
 	global.ui_on_paper = false;
 }
 

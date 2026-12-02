@@ -373,6 +373,8 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 					var word = words[w];
 					if (word == "") { _glue = false; continue; } // a space (at either end of the chunk, or doubled)
 					var pw = string_width(word) * _scale;
+					var _pip = pip_token_parse(word); // a face token ("{p5x}"): drawn as a small die face (F370)
+					if (_pip != undefined) pw = pip_word_width() * _scale;
 					var _n_on = array_length(_lines[_li]);
 					var _add = (_n_on > 0 && !_glue) ? _space_w : 0;
 					// doesn't fit: a new line (never for the first word on a line)
@@ -380,7 +382,7 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 						array_push(_lines, []); array_push(_line_w, 0); _li++;
 						_add = 0;
 					}
-					array_push(_lines[_li], { t: word, c: col, w: pw, gap: _add });
+					array_push(_lines[_li], { t: word, c: col, w: pw, gap: _add, pip: _pip });
 					_line_w[_li] += _add + pw;
 					_glue = (w == wc - 1); // a chunk's last word touches the next chunk unless a space follows
 				}
@@ -401,6 +403,17 @@ function draw_outline_text(_string, _outline_col, _fill_col, _outline_width, _x,
 			for (var w = 0; w < array_length(_words); w++) {
 				var _wd = _words[w];
 				_lx += _wd.gap;
+				if (_wd.pip != undefined) {
+					// a face with that many pips; on cards, hovering it explains the ones that follow the die's size
+					var _ph = string_height("M") * _scale;
+					draw_pip_face(_lx, _ly + _ph * 0.08, _ph * 0.86, _wd.pip.n, _wd.c, _outline_col, _alpha);
+					if (global.pip_tips_ok && _wd.pip.code != "" && mouse_hovering(_lx, _ly, _wd.w, _ph, false)) {
+						var _tip = pip_code_tip(_wd.pip.code, _wd.pip.n);
+						queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _tip.name, _tip.desc);
+					}
+					_lx += _wd.w;
+					continue;
+				}
 				// outline, then the word in its colour
 				draw_set_alpha(_alpha * 0.6);
 				draw_set_color(_outline_col);
@@ -739,6 +752,15 @@ function die_glossary(_die) {
 			array_push(_out, { name: _k, desc: global.keywords[$ _k].desc, key: _k });
 		}
 	}
+	// a face in its text that follows its size ("5" on a Grapnel die) is explained in a box of its own (F370)
+	var _raw = die_description(_die, true), _pa = string_pos("{p", _raw);
+	while (_pa > 0) {
+		var _pe = string_pos_ext("}", _raw, _pa);
+		if (_pe == 0) break;
+		var _pt = pip_token_parse(string_copy(_raw, _pa, _pe - _pa + 1));
+		if (_pt != undefined && _pt.code != "") { var _ptip = pip_code_tip(_pt.code, _pt.n); array_push(_out, { name: string(_pt.n) + ": " + string_lower(_ptip.name), desc: _ptip.desc, key: "" }); }
+		_pa = string_pos_ext("{p", _raw, _pe);
+	}
 	var _more = glossary_terms(die_description(_die));
 	for (var m = 0; m < array_length(_more); m++) {
 		var _have = false;
@@ -898,7 +920,7 @@ function draw_die_tip(_tt) {
 	var _sx = _x1 + _pad + _name_w + 8;
 	draw_outline_text(_tt.sub, c_black, make_color_rgb(185, 169, 136), 1, _sx, _y1 + _pad + 3, 1, 1, 0);
 	if (_mini_w > 0) draw_dist_mini(_d, _sx + _sub_w + 10, _y1 + _pad + _name_h - 3, 16);
-	draw_outline_text(colorcode_text(_desc, _d.action_type), c_black, c_white, 1, _x1 + _pad, _y1 + _pad + _name_h + 4, 1, 1, 0, _max_w);
+	draw_outline_text(colorcode_text(die_description(_d, true), _d.action_type), c_black, c_white, 1, _x1 + _pad, _y1 + _pad + _name_h + 4, 1, 1, 0, _max_w);
 	var _ty = _y1 + _pad + _name_h + 4 + _desc_h;
 	if (_extra != "") draw_outline_text(_extra, c_black, make_color_rgb(185, 169, 136), 1, _x1 + _pad, _ty + 6, 1, 1, 0, _max_w);
 	if (variable_struct_exists(_tt, "cost") && _tt.cost > 0) tooltip_cost_badge(_bx2, _y1, _tt.cost, _tt.cost_kind);
@@ -980,9 +1002,67 @@ function strip_color_tags(_s) {
 		var _c = string_char_at(_s, i);
 		if (_c == "[") _in = true;
 		else if (_c == "]") _in = false;
-		else if (!_in) _out += _c;
+		else if (!_in) {
+			// a face token "{p5x}" measures as its digit
+			if (_c == "{" && string_char_at(_s, i + 1) == "p") {
+				var _e = string_pos_ext("}", _s, i);
+				var _tok = (_e > 0) ? pip_token_parse(string_copy(_s, i, _e - i + 1)) : undefined;
+				if (_tok != undefined) { _out += string(_tok.n); i = _e; continue; }
+			}
+			_out += _c;
+		}
 	}
 	return _out;
+}
+
+/// @func pip_token_parse(_word)
+/// @desc A "{p5x}" word from die_description(_die, true): { n, code }, or undefined if it isn't one.
+function pip_token_parse(_w) {
+	var _len = string_length(_w);
+	if (_len < 4 || string_char_at(_w, 1) != "{" || string_char_at(_w, 2) != "p" || string_char_at(_w, _len) != "}") return undefined;
+	var _body = string_copy(_w, 3, _len - 3);
+	var _digits = string_digits(_body), _code = string_letters(_body);
+	if (_digits == "" || string_length(_digits) + string_length(_code) != string_length(_body)) return undefined;
+	return { n: real(_digits), code: _code };
+}
+
+/// @func pip_word_width()
+/// @desc How wide a face token is in the current font, at scale 1 (a little wider than a digit).
+function pip_word_width() {
+	return string_width("0") * 1.35;
+}
+
+/// @func pip_code_tip(_code, _n)
+/// @desc What hovering a face token says: x its max, i its min, o one below its max.
+function pip_code_tip(_code, _n) {
+	switch (_code) {
+		case "x": return { name: "Its max", desc: "The top face of this die, " + string(_n) + "." };
+		case "i": return { name: "Its min", desc: "The lowest face of this die, " + string(_n) + "." };
+		case "o": return { name: "One below its max", desc: "Here, " + string(_n) + "." };
+	}
+	return { name: string(_n), desc: "" };
+}
+
+/// @func draw_pip_face(_x, _y, _s, _n, _col, _edge, _alpha)
+/// @desc A small die face, _s px square at its top left, with _n pips (a digit past 9).
+function draw_pip_face(_x, _y, _s, _n, _col, _edge, _alpha) {
+	var _w = pip_word_width() * (_s / max(1, string_height("M") * 0.86)); // (the text layout reserved this width)
+	_w = max(_s, min(_w, _s * 1.4));
+	var _cx = _x + _w / 2, _cy = _y + _s / 2;
+	draw_set_alpha(_alpha);
+	draw_set_color(_col);
+	for (var k = 0; k < 2; k++) draw_roundrect_ext(_cx - _s / 2 + k, _cy - _s / 2 + k, _cx + _s / 2 - k, _cy + _s / 2 - k, _s * 0.3, _s * 0.3, true);
+	var _lay = die_pip_layout(_n);
+	if (array_length(_lay) == 0) {
+		draw_set_halign(fa_center);
+		draw_set_valign(fa_middle);
+		draw_text(_cx, _cy, string(_n));
+		draw_set_halign(fa_left);
+		draw_set_valign(fa_top);
+	} else {
+		for (var i = 0; i < array_length(_lay); i++) draw_circle(_cx + _lay[i][0] * _s * 0.25, _cy + _lay[i][1] * _s * 0.25, max(1.4, _s * 0.085), false);
+	}
+	draw_set_alpha(1);
 }
 
 /// @func tooltip_paras_measure(_paras, _wrap_w, _line_sep, _para_gap)
@@ -2775,7 +2855,7 @@ function draw_header_band(_x1, _y1, _x2, _h, _r, _cols, _darken = 0.5) {
 /// @func keyword_from_index(_index)
 /// @desc The dice keyword with this sKeywordIcons index, or "" (Might and Balance are buffs: they keep their sprite).
 function keyword_from_index(_index) {
-	var _names = ["Stowaway", "Favourite", "Coin", "Multitype", "Followthrough", "Exclusive", "Loose", "Sticky", "", "", "Overboard"]; // 8, 9: Might and Balance keep their sprites
+	var _names = ["Stowaway", "Favourite", "Coin", "Multitype", "Followthrough", "Exclusive", "Loose", "Sticky", "", "", "Overboard", "Twofold"]; // 8, 9: Might and Balance keep their sprites
 	return (_index >= 0 && _index < array_length(_names)) ? _names[_index] : "";
 }
 
@@ -2818,6 +2898,12 @@ function draw_keyword_icon(_key, _x, _y, _scale = 1, _alpha = 1) {
 		case "Exclusive": // a pennant on a pole: it claims the slot
 			draw_line_width(_x - 4.5 * _s, _y - 8 * _s, _x - 4.5 * _s, _y + 8 * _s, _w);
 			draw_triangle(_x - 4 * _s, _y - 8 * _s, _x + 7 * _s, _y - 4.5 * _s, _x - 4 * _s, _y - 1 * _s, false);
+			break;
+		case "Twofold": // two overlapping rings: one die, two actions
+			draw_circle(_x - 3 * _s, _y, 5.5 * _s, true);
+			draw_circle(_x + 3 * _s, _y, 5.5 * _s, true);
+			draw_circle(_x - 3 * _s, _y, 4.7 * _s, true);
+			draw_circle(_x + 3 * _s, _y, 4.7 * _s, true);
 			break;
 		case "Overboard": // a wave curling over: gone over the side
 			draw_arc_thick_deg(_x - 1 * _s, _y + 1 * _s, 3 * _s, 6.5 * _s, 0, 200, 14);
@@ -3051,7 +3137,7 @@ function draw_bag_card(_d, _cx, _cy, _w, _h, _alpha, _hover, _selected, _style =
 	draw_text_transformed(_cx, _y1 + _lay.name_y, _d.name, _ns, _ns, 0);
 	draw_set_font(font_tip());
 	draw_set_halign(fa_center); // centred under the name (coloured text follows halign since B82)
-	ui_paper_text(colorcode_text(die_description(_d), _d.action_type), _cx, _y1 + _lay.text_y, _lay.text_w, _alpha);
+	ui_paper_text(colorcode_text(die_description(_d, true), _d.action_type), _cx, _y1 + _lay.text_y, _lay.text_w, _alpha);
 	draw_set_halign(fa_left);
 
 
@@ -3260,32 +3346,9 @@ function offering_draw() {
 		if (_hover && mouse_check_button_pressed(mb_left)) oRunManager.offer_selected = r;
 	}
 
-	// the foot of the page: your bag (and what joins it), and the button
+	// the foot of the page: the button. The bag strip is gone (Jared, 2026-12-02): the bag icon opens the real bag over this page
 	var _fy = _py + _ph - 66;
-	draw_set_font(ftDefault);
-	draw_set_halign(fa_left);
-	draw_set_valign(fa_middle);
-	draw_set_color(global.ui_col.paper_hi);
-	var _bx = _px + 50;
-	draw_text(_bx, _fy, "Your bag:");
-	_ink = global.ui_col.rule; // the bag strip's dice are outlined light, on the dark window
-	// one die every 40px: a d4's triangle is about 33px across here, so they never touch. Hover one to see what it is.
-	_bx += string_width("Your bag:") + 34; // the first die's centre
-	for (var d = 0; d < ds_list_size(global.dice_bag); d++) {
-		offering_bag_icon(global.dice_bag[| d], _bx, _fy, _ink);
-		_bx += 40;
-	}
 	var _sel = oRunManager.offer_selected;
-	if (_sel >= 0) {
-		// "+ the chosen die", with clear space either side of the plus
-		draw_set_font(ftBig);
-		draw_set_halign(fa_center);
-		draw_set_color(make_color_rgb(40, 130, 60));
-		draw_text(_bx + 2, _fy - 2, "+");
-		draw_set_font(ftDefault);
-		draw_set_halign(fa_left);
-		offering_bag_icon(oRunManager.offering[_sel].dice, _bx + 40, _fy, _ink);
-	}
 
 	var _label = (_sel >= 0) ? "Take the " + oRunManager.offering[_sel].dice.name : "Choose a die";
 	var _btn = ui_button(_px + _pw - 200, _fy, 300, 64, oRunManager.offer_btn_scale, _label, global.ui_primary, _sel >= 0, "Choose a die first.", UI_LAYER.POPUP, 1, ftDefault);
@@ -3360,7 +3423,7 @@ function offering_card_draw(_off, _cx, _top, _w, _h, _hover, _chosen) {
 	draw_text_ext(_cx, _y1 + _lay.name_y, _d.name, -1, _w - 36);
 	draw_set_font(font_tip());
 	draw_set_halign(fa_center); // centred under the name (coloured text follows halign since B82)
-	ui_paper_text(colorcode_text(die_description(_d), _d.action_type), _cx, _y1 + _lay.text_y, _lay.text_w);
+	ui_paper_text(colorcode_text(die_description(_d, true), _d.action_type), _cx, _y1 + _lay.text_y, _lay.text_w);
 	draw_set_halign(fa_left);
 	if (mouse_hovering(_cx, _dy, 90, 90, true, noone, noone, true, UI_LAYER.POPUP)) queue_die_tip(_d, _cx, _dy - 46, die_stats_line(_d, _out));
 

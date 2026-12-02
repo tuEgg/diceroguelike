@@ -1340,10 +1340,9 @@ if (show_rewards) {
 	var next_hover = mouse_hovering(next_x, next_y, sprite_get_width(sButtonSmall), sprite_get_height(sButtonSmall), true, noone, soClick4, true, UI_LAYER.POPUP);
 	
 	// Next no longer waits (Jared, 2026-12-01: Back lets you flick between pages, so a late click costs nothing)
-	var _next_ready = true;
 	var next_btn_col = c_lime;
 	if (rewards_stage == ds_list_size(reward_list)) next_btn_col = c_red;
-	if (instance_number(oDiceParticle) > 0 || !_next_ready) next_btn_col = c_dkgray;
+	// (no longer greyed while a die flies to the bag: Next works at once, Jared 2026-12-02)
 	
 	draw_sprite_ext(
 		sButtonSmall,
@@ -1380,7 +1379,7 @@ if (show_rewards) {
 	}
 
 	// Update animation
-	reward_next_hover = lerp(reward_next_hover, next_hover && _next_ready && !instance_exists(oDiceParticle) ? 1.2 : 1.0, 0.2);
+	reward_next_hover = lerp(reward_next_hover, next_hover ? 1.2 : 1.0, 0.2);
 	
 	// a die or keepsake taken: the page moves on by itself once it has flown to the bag (playtest, Jared 2026-11-22)
 	var _stage_kind = reward_list[| rewards_stage - 1];
@@ -1388,7 +1387,7 @@ if (show_rewards) {
 	var _taken_here = (_stage_kind == "dice" && rewards_dice_taken) || (_stage_kind == "keepsakes" && rewards_keepsake_taken) || (_stage_kind == "consumables" && rewards_consumables_second_taken);
 	reward_auto_t = (_taken_here && instance_number(oDiceParticle) == 0 && rewards_stage == rewards_max_stage) ? reward_auto_t + 1 : 0; // not on a page you went back to
 	var _auto_next = reward_auto_t > game_get_speed(gamespeed_fps) * 0.5;
-	if (((next_hover && _next_ready && mouse_check_button_pressed(mb_left)) || _auto_next) && instance_number(oDiceParticle) == 0) {
+	if ((next_hover && mouse_check_button_pressed(mb_left)) || (_auto_next && instance_number(oDiceParticle) == 0)) {
 		reward_auto_t = 0;
 		if (rewards_stage < ds_list_size(reward_list)) {
 			if (reward_list[| rewards_stage-1 ] == "dice") {

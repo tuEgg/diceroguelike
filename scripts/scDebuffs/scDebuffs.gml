@@ -254,7 +254,7 @@ function define_buffs_and_debuffs() {
 		name: "Shiny Scales",
 	    duration: 1,  // lasts 1 full turn
 		amount: 1,
-	    desc: "Adds a Coin to its attack each time it takes damage.",
+	    desc: "Gains 1 Might at the end of its turn if it was hit.",
 	    icon_index: 6,
 		debuff: false,
 		color: c_aqua,
@@ -268,7 +268,7 @@ function define_buffs_and_debuffs() {
 					if (_ctx.owner != _ctx.target) return;
 					
 					if (_ctx.owner.taken_damage_this_turn) {
-						_ctx.owner.data.moves[| 1].dice_amount += 1; 
+						enemy_give_might(_ctx.owner, 1); // permanent, stacks (Jared, 2026-12-02)
 					}
 					
 					// Reset damage taken flag this turn
@@ -455,7 +455,7 @@ function define_buffs_and_debuffs() {
 		name: "Conch Shell",
 	    duration: 1,
 		amount: 20,
-	    desc: "Blocks 2 damage from each hit. Breaks after it loses 20 health, and stuns it.",
+	    desc: "Blocks 2 damage from each hit. Breaks after it loses 20 health, stunning it for a turn and giving it +1 Might and Balance.",
 	    icon_index: 15,
 		debuff: false,
 		color: make_colour_rgb(60, 180, 240),
@@ -477,15 +477,12 @@ function define_buffs_and_debuffs() {
 					// only health actually lost counts towards the 20
 					_ctx.debuff.amount -= _ctx.amount;
 					if (_ctx.debuff.amount <= 0) {
-						if (_ctx.target.turn_done) {
-							// it already acted this turn: a stun now would leave a stale Stunned move in its pool (it only clears when the
-							// enemy next acts), so the shell stays on, no longer blocking, and the stun lands at the start of its next turn
-							_ctx.debuff.state.broken = true;
-						} else {
-							apply_buff(_ctx.target, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
-							var _at = ds_list_find_index(_ctx.target.debuffs, _ctx.debuff);
-							if (_at != -1) ds_list_delete(_ctx.target.debuffs, _at);
-						}
+						// the player always gets a free turn (Jared, 2026-12-02): the stun covers the move at the end of its next turn.
+						// It already acted this turn: a stun now would leave a stale Stunned move in its pool (it only clears when the
+						// enemy next acts), so the shell stays on, no longer blocking, and the stun lands at the start of its next turn.
+						// It hasn't acted yet: it is stunned now too, and again at the start of the next turn (two moves lost)
+						_ctx.debuff.state.broken = true;
+						if (!_ctx.target.turn_done) apply_buff(_ctx.target, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
 					}
 				}
 	        },
@@ -496,6 +493,9 @@ function define_buffs_and_debuffs() {
 					if (!variable_struct_exists(_ctx.debuff.state, "broken") || !_ctx.debuff.state.broken) return;
 					enemy_buff_remove(_ctx.owner, _ctx.debuff);
 					apply_buff(_ctx.owner, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
+					// the broken shell leaves it angrier: +1 Might and +1 Balance for the rest of the fight
+					apply_buff(_ctx.owner, oRunManager.buff_might, 1, 1, false, { source: _ctx.owner, index: -1 }, true);
+					apply_buff(_ctx.owner, oRunManager.buff_balance, 1, 1, false, { source: _ctx.owner, index: -1 }, true);
 				}
 	        }
 	    ]

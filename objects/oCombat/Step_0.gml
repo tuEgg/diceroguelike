@@ -11,6 +11,11 @@ if (pending_reward_die != undefined) {
 // the pause menu freezes the fight (F35); it is still drawn behind the menu
 if (instance_exists(oRunManager) && oRunManager.paused) exit;
 
+// the ink bar's liquid (F373): a spring after your ink, underdamped, so gaining or spending sloshes it
+if (ink_bar_x < -999) ink_bar_x = max(0, player_intel);
+ink_bar_v += (max(0, player_intel) - ink_bar_x) * 0.04 - ink_bar_v * 0.09;
+ink_bar_x += ink_bar_v;
+
 // Settings > Gameplay > Combat speed, also when changed mid-fight (F13)
 action_delay = action_delay_base * combat_delay_scale();
 dice_delay = dice_delay_base * combat_delay_scale();
@@ -248,6 +253,14 @@ switch (state) {
 					
 							combat_seed_next();
 						    process_action(_target, die.dice_amount, die.dice_value, slot.bonus_amount, _source, undefined, current_action, action_index, die, dice_index);
+							// a Twofold die also does its own action when the slot's is another (a d4 attack in a Block slot blocks and attacks)
+							if (die.action_type != current_action && (die.action_type == "ATK" || die.action_type == "BLK" || die.action_type == "HEAL" || die.action_type == "INTEL") && die_has_keyword(die, "Twofold")) {
+								if (die.action_type != "ATK" || enemies_left_this_combat > 0) {
+									var _target2 = (die.action_type == "ATK") ? room_enemies[| enemy_target_index] : _source;
+									combat_seed_next();
+									process_action(_target2, die.dice_amount, die.dice_value, slot.bonus_amount, _source, undefined, die.action_type, action_index, die, dice_index);
+								}
+							}
 							
 							player_last_action_type = current_action;
 							

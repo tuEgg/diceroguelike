@@ -642,6 +642,8 @@ function slot_placement_check(_die_struct, _slot, _slot_i) {
 	for (var n = 0; n < array_length(_die_types); n++) {
 		if (string_pos(_die_types[n], _slot.possible_type)) _matches = true;
 	}
+	// a Twofold die fits any slot that has a type: its own action happens as well as the slot's (Jared, 2026-12-02)
+	if (!_die_neutral && !_slot_empty && !_slot_all && die_has_keyword(_die_struct, "Twofold")) _matches = true;
 
 	// an Exclusive die always takes the whole slot: whatever is in it is ejected, as its keyword says. (A slot built by
 	// sacrificing neutral dice has no type yet but does hold dice, so "claim" alone left them in.)
@@ -804,9 +806,31 @@ function is_mouse_over_discard_button() {
 /// @desc Where the inkwell (your insight) sits in a fight: just before the action queue (UI rework; it used to float
 ///       over your head), so it reads as something you use. The ink view and the tips read it too.
 function combat_inkwell_pos() {
-	// just before the action queue, at its middle: the ink is something you use on your turn, not a buff you carry
-	if (instance_exists(oCombat) && variable_instance_exists(oCombat, "aq_left")) return { x: oCombat.aq_left - 78 * global.ui_scale, y: oCombat.aq_mid_y + 8 };
-	return { x: global.player_x + 140, y: global.player_y + 22 };
+	// left of the ink bar along the bottom of the screen, which sits left of End Turn (Jared, 2026-12-02)
+	var _b = combat_ink_bar_rect();
+	return { x: _b.left - 74, y: _b.cy - 4 };
+}
+
+/// @func combat_ink_bar_rect()
+/// @desc Where the ink bar sits (F373): one row of INSIGHT_MAX pips along the bottom of the screen, its right end 40 px
+///       left of End Turn. { left, right, cy, pitch, gap, per, max, r }: a pip every pitch, an extra gap after each group
+///       of ink_cost_rewrite() (one intent rewrite), r the pip's radius.
+function combat_ink_bar_rect() {
+	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+	var _max = max(1, INSIGHT_MAX), _per = max(1, ink_cost_rewrite());
+	var _pitch = min(38, 760 / _max), _gap = (_per < _max) ? 12 : 0;
+	var _w = _max * _pitch + (ceil(_max / _per) - 1) * _gap;
+	var _right = ((instance_exists(oCombat) && variable_instance_exists(oCombat, "end_turn_draw")) ? oCombat.end_turn_draw.x1 : _gw - 44 - 300) - 44;
+	return { left: _right - _w, right: _right, cy: _gh - 62, pitch: _pitch, gap: _gap, per: _per, max: _max, r: _pitch * 0.4 };
+}
+
+/// @func ink_bar_x_at(_bar, _v)
+/// @desc The x on the bar where an ink value _v (0 to max, fractions too) reaches: along the pips, across the gaps.
+function ink_bar_x_at(_bar, _v) {
+	var _i = clamp(floor(_v), 0, _bar.max - 1);
+	var _frac = clamp(_v - _i, 0, 1);
+	if (_v >= _bar.max) { _i = _bar.max - 1; _frac = 1; }
+	return _bar.left + _i * _bar.pitch + (_i div _bar.per) * _bar.gap + _frac * _bar.pitch;
 }
 
 /// @func combat_shuffle_effect(_n)
@@ -1611,6 +1635,7 @@ function eject_dice_in_slot(_slot, _slot_pos, _all) {
 	
 	for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
 		var die = _slot.dice_list[| d];
+		if (die_has_keyword(die, "Twofold") && _slot.possible_type != "" && _slot.possible_type != "None") continue; // it acts beside the slot's type, never changes it
 				
 		// only add new unique types
 		var parts = string_split(die.possible_type, " ");
@@ -2803,10 +2828,15 @@ function slot_recompute_types(_slot) {
 	var _def = variable_struct_exists(_slot, "defined_type") ? _slot.defined_type : "None";
 	var _types = [];
 	if (_def != "None" && _def != "") _types = string_split(_def, " ");
-	for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
-		var _parts = string_split(_slot.dice_list[| d].possible_type, " ");
-		for (var p = 0; p < array_length(_parts); p++) {
-			if (_parts[p] != "None" && _parts[p] != "" && !array_contains(_types, _parts[p])) array_push(_types, _parts[p]);
+	// a Twofold die never adds its type to a slot that has one (it does its own action on the side); alone it does
+	for (var _pass = 0; _pass < 2; _pass++) {
+		if (_pass == 1 && array_length(_types) > 0) break;
+		for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
+			if (die_has_keyword(_slot.dice_list[| d], "Twofold") != (_pass == 1)) continue;
+			var _parts = string_split(_slot.dice_list[| d].possible_type, " ");
+			for (var p = 0; p < array_length(_parts); p++) {
+				if (_parts[p] != "None" && _parts[p] != "" && !array_contains(_types, _parts[p])) array_push(_types, _parts[p]);
+			}
 		}
 	}
 	if (array_length(_types) == 0) {
@@ -3732,28 +3762,75 @@ function ink_button(_cx, _cy, _w, _h, _label, _cost, _ok) {
 }
 
 /// @func draw_ink_pips(_x, _y, _amount, _preview)
-/// @desc Your ink as pips centred under _x, _y (Jared, 2026-11-22): rows of ink_cost_rewrite() (6, or 4 with Captain's Logbook), up to INSIGHT_MAX; filled ones in ink
-///       with a pale rim, empty ones a faint ring. The last _preview filled pips flicker (what a hovered action spends).
-///       Below 0 (Blotted) it shows the number in red instead.
+/// @desc Your ink as one liquid bar seen through a row of pips along the bottom of the screen (Jared, 2026-12-02; _x and _y
+///       are no longer used, the bar has its own place: combat_ink_bar_rect). The pips are solid windows in a plate; behind
+///       them a single bar of ink fills left to right and sloshes (oCombat Step springs ink_bar_x after your ink, so it
+///       overshoots and rocks when you gain or spend), each window clipped to its circle line by line. The last _preview
+///       filled ones flicker (what a hovered action spends). Below 0 (Blotted) it shows the number in red instead.
 function draw_ink_pips(_x, _y, _amount, _preview = 0) {
+	var _b = combat_ink_bar_rect();
+	var _tl = _b.left - 16, _tr = _b.right + 16, _ty = _b.cy - _b.r - 12, _by = _b.cy + _b.r + 12;
+	// the plate the windows are cut in
+	draw_set_alpha(0.9);
+	draw_set_color(make_color_rgb(14, 17, 26));
+	draw_roundrect_ext(_tl, _ty, _tr, _by, 24, 24, false);
+	draw_set_alpha(0.7);
+	draw_set_color(make_color_rgb(70, 76, 100));
+	draw_roundrect_ext(_tl, _ty, _tr, _by, 24, 24, true);
+	draw_set_alpha(1);
 	if (_amount < 0) {
-		ui_numeral(string(_amount), _x, _y + 4, 26, global.text_attack, 1, fa_center);
+		ui_numeral(string(_amount), (_tl + _tr) / 2, _b.cy + 4, 30, global.text_attack, 1, fa_center);
 		return;
 	}
-	var _per = max(1, ink_cost_rewrite()), _gap = 15, _r = 5.5; // a row is one intent rewrite (6 ink, 4 with Captain's Logbook), so rows = ceil(max / cost)
+	var _val = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x") ? clamp(oCombat.ink_bar_x, 0, _b.max) : _amount;
+	var _vel = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_v") ? abs(oCombat.ink_bar_v) : 0;
+	var _edge = ink_bar_x_at(_b, _val);
+	var _amp = 1.6 + min(11, _vel * 10); // a calm ripple, swelling while the ink moves
+	var _t = current_time;
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
-	for (var i = 0; i < INSIGHT_MAX; i++) {
-		var _row = i div _per, _col = i mod _per;
-		var _px = _x - (_per - 1) * _gap / 2 + _col * _gap, _py = _y + _row * _gap;
-		var _full = (i < _amount);
-		var _spend = _full && (i >= _amount - _preview);
-		draw_set_alpha(_full ? (_spend ? _blink : 1) : 0.45);
-		draw_set_color(global.text_intel);
-		draw_circle(_px, _py, _r + 1.5, !_full);
-		if (_full) {
-			draw_set_color(global.color_intel);
-			draw_circle(_px, _py, _r, false);
+	var _xa = (_preview > 0) ? ink_bar_x_at(_b, max(0, _amount - _preview)) : 1000000; // from here on, the ink a hovered action would spend
+	var _ink = global.color_intel;
+	var _spend_col = merge_colour(_ink, c_white, 0.65);
+	var _surf = merge_colour(_ink, c_white, 0.45);
+	var _r = _b.r;
+	for (var i = 0; i < _b.max; i++) {
+		var _px = _b.left + i * _b.pitch + (i div _b.per) * _b.gap + _b.pitch / 2, _py = _b.cy;
+		// the window: a dark glass disc in a ring
+		draw_set_color(c_black);
+		draw_circle(_px, _py, _r + 3, false);
+		draw_set_color(make_color_rgb(22, 26, 40));
+		draw_circle(_px, _py, _r, false);
+		// the ink behind it, a line at a time, only inside the circle; its edge is a moving wave
+		var _any = (_edge > _px - _r);
+		if (_any) {
+			for (var dy = -_r + 0.5; dy < _r; dy += 2) {
+				var _hw = sqrt(max(0, _r * _r - dy * dy));
+				var _xl = _px - _hw, _xr = _px + _hw, _y = _py + dy;
+				var _e = _edge + _amp * sin(_y * 0.21 + _t * 0.007) + _amp * 0.55 * sin(_y * 0.47 - _t * 0.011);
+				if (_e <= _xl) continue;
+				var _xe = min(_xr, _e);
+				var _xs = min(_xe, _xa);
+				draw_set_color(_ink);
+				if (_xs > _xl) draw_rectangle(_xl, _y, _xs, _y + 2, false);
+				if (_xe > _xs) {
+					draw_set_color(merge_colour(_ink, _spend_col, _blink));
+					draw_rectangle(max(_xl, _xs), _y, _xe, _y + 2, false);
+				}
+				if (_e < _xr) { // the liquid's surface, a pale line
+					draw_set_color(_surf);
+					draw_rectangle(max(_xl, _xe - 2), _y, _xe, _y + 2, false);
+				}
+			}
 		}
+		// the ring, and a shine on the glass
+		draw_set_color(global.text_intel);
+		draw_set_alpha((_val >= i + 1) ? 0.9 : 0.5);
+		draw_circle(_px, _py, _r + 2, true);
+		draw_circle(_px, _py, _r + 1, true);
+		draw_set_alpha(0.22);
+		draw_set_color(c_white);
+		draw_ellipse(_px - _r * 0.6, _py - _r * 0.72, _px - _r * 0.05, _py - _r * 0.3, false);
+		draw_set_alpha(1);
 	}
 	draw_set_alpha(1);
 	draw_set_color(c_white);

@@ -419,6 +419,7 @@ function save_settings() {
 		muted: global.muted,
 		fullscreen: window_get_fullscreen(),
 		combat_speed_index: global.combat_speed_index,
+		enemy_numbers_index: global.enemy_numbers_index,
 		custom_cursor: global.custom_cursor,
 		dice_glyphs: global.action_icons, // renamed again (from action_glyphs) when they went off by default, so old saved "on" values don't carry over
 		shake_on: global.shake_on,
@@ -443,6 +444,7 @@ function load_settings() {
 	global.vol_ui = _save.vol_ui;
 	global.muted = _save.muted;
 	if (variable_struct_exists(_save, "combat_speed_index")) global.combat_speed_index = _save.combat_speed_index;
+	if (variable_struct_exists(_save, "enemy_numbers_index")) global.enemy_numbers_index = _save.enemy_numbers_index;
 	if (variable_struct_exists(_save, "custom_cursor")) global.custom_cursor = _save.custom_cursor;
 	if (variable_struct_exists(_save, "dice_glyphs")) global.action_icons = _save.dice_glyphs;
 	if (variable_struct_exists(_save, "shake_on")) global.shake_on = _save.shake_on;
@@ -466,6 +468,7 @@ function check_settings() {
 		|| (global.muted != _save.muted)
 		|| (window_get_fullscreen() != _save.fullscreen)
 		|| (variable_struct_exists(_save, "combat_speed_index") ? global.combat_speed_index != _save.combat_speed_index : global.combat_speed_index != 1)
+		|| (variable_struct_exists(_save, "enemy_numbers_index") ? global.enemy_numbers_index != _save.enemy_numbers_index : global.enemy_numbers_index != 0)
 		|| (variable_struct_exists(_save, "custom_cursor") ? global.custom_cursor != _save.custom_cursor : !global.custom_cursor)
 		|| (variable_struct_exists(_save, "dice_glyphs") ? global.action_icons != _save.dice_glyphs : global.action_icons)
 		|| (variable_struct_exists(_save, "shake_on") ? global.shake_on != _save.shake_on : !global.shake_on) {
