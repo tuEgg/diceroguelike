@@ -861,7 +861,7 @@ function draw_die_tip(_tt) {
 	var _core = die_core_item(_d);
 	var _core_w = is_struct(_core) ? 12 + 26 + 6 + string_width(_core.name) : 0;
 	var _dist_h = (_d.distribution != "" && room != rmWorkbench) ? 68 : 0; // the paper distribution above the tip, overlapping its top a little (none at the workbench: the dice show theirs there)
-	var _desc = die_description(_d);
+	var _desc = strip_color_tags(die_description(_d, true)); // measured with a face as wide as it draws (two digits), so the box is wide enough
 	var _line = font_get_size(font_tip()) * 1.5;
 	var _desc_w = min(_max_w, string_width(_desc));
 	var _desc_h = string_height_ext(_desc, _line, _max_w);
@@ -3121,7 +3121,7 @@ function bag_card_layout(_d, _w) {
 	var _text_y = _name_y + _name_h + 8;
 	draw_set_font(font_tip()); // the effect in the tooltip font (2026-11-24)
 	var _line = font_get_size(font_tip()) * 1.5; // the line height coloured text wraps at (draw_outline_text)
-	var _desc_h = max(string_height_ext(die_description(_d), _line, _text_w), 3 * _line); // room for three lines, more if it needs
+	var _desc_h = max(string_height_ext(strip_color_tags(die_description(_d, true)), _line, _text_w), 3 * _line); // room for three lines, more if it needs
 	var _info_bottom = _text_y + _desc_h + 14;
 	var _bars_h = (5 + 30 + 5 + 22) + 20; // draw_dice_distribution at scale 1 on paper, and a gap: every die shows how it rolls
 	return { die_y: _die_y, name_y: _name_y, text_x: _text_x, text_w: _text_w, text_y: _text_y, bars_bottom: _info_bottom + _bars_h, h: _info_bottom + _bars_h };
@@ -3416,7 +3416,7 @@ function offering_card_layout(_off, _w) {
 	var _text_y = _name_y + _name_h + 10;
 	var _core_w = _w - 80 - 18;           // beside the core icon
 	draw_set_font(font_tip());
-	var _desc_h = string_height_ext(die_description(_off.dice), font_get_size(font_tip()) * 1.5, _text_w);
+	var _desc_h = string_height_ext(strip_color_tags(die_description(_off.dice, true)), font_get_size(font_tip()) * 1.5, _text_w);
 	draw_set_font(font_tip());
 	var _line = font_get_size(font_tip()) * 1.5; // as the words are drawn (draw_outline_text's coloured text)
 	var _core_desc_h = string_height_ext(_off.core.description, _line, _core_w);
