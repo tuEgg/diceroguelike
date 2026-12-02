@@ -1042,16 +1042,16 @@ if (state != CombatState.PLAYER_DEAD) {
 	// the inkwell (F400): your ink, just before the queue; clicking it opens the ink view
 	var _fk = combat_ink_pot();
 	var intel_hover = !show_rewards && mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false); // no hover under the rewards
-	intel_scale = intel_hover ? lerp(intel_scale, 1.04, 0.2) : lerp(intel_scale, 1.0, 0.2);
+	ink_quill_lift = lerp(ink_quill_lift, intel_hover ? 1 : 0, 0.25); // hovered, the quill rises out of the pot, ready to pick up
 	// the start-of-turn pulse (ink_pulse, oCombat Step): it swells and glows, so you know your ink can do something
-	var _ink_s = intel_scale, _ink_glow = 0;
+	var _ink_s = 1, _ink_glow = 0;
 	if (ink_pulse > 0) {
 		var _beat = 0.5 + 0.5 * sin(current_time / 140);
 		var _fade = min(1, ink_pulse / 20);
 		_ink_s *= 1 + 0.05 * _beat * _fade;
 		_ink_glow = _beat * _fade;
 	}
-	draw_ink_pot(_ink_s, 0, _ink_glow);
+	draw_ink_pot(_ink_s, 0, _ink_glow, ink_quill_lift, !insight_view); // no quill while the ink view is open: it is your cursor
 	if (intel_hover) {
 		var _tip_was_active = global.tooltip_active;
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");

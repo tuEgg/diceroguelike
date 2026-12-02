@@ -588,7 +588,7 @@ if (ds_list_size(feed_queue) > 0) {
 enemy_layout_update();
 
 // Move player based on starting position
-global.player_xstart = 355 * global.ui_scale - ((ds_list_size(action_queue)-1) * global.ui_scale * 30);
+global.player_xstart = 295 * global.ui_scale - ((ds_list_size(action_queue)-1) * global.ui_scale * 30); // 60 px further left than it was, room round the inkwell (F400)
 
 global.player_x = lerp(global.player_x, global.player_xstart, 0.2);
 

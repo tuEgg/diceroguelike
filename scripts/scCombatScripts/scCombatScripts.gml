@@ -1763,7 +1763,7 @@ function define_combat_ui_sizes() {
 
 	global.enemy_x = (1600 * global.ui_scale) + (enemies_left_this_combat * (100 * global.ui_scale));
 	global.enemy_y = 638 * global.ui_scale; // raised (UI rework), and again (2026-11-21) so health bars clear the tray's edge
-	global.player_x = 355 * global.ui_scale - (25 * global.ui_scale);
+	global.player_x = 295 * global.ui_scale - (25 * global.ui_scale); // 60 px further left, room round the inkwell (F400)
 	global.player_xstart = global.player_x;
 	global.player_y = global.enemy_y;
 
@@ -3715,7 +3715,7 @@ function combat_insight_view_draw() {
 		ink_costs_draw();
 
 		// your ink in its inkwell; what a hovered action would spend flickers
-		draw_ink_pot(1, ink_preview, 0); // exactly over its sketch on the page (no hover swell, so no second quill), no glow
+		draw_ink_pot(1, ink_preview, 0, 0, false); // exactly over its sketch on the page, no glow, no quill: the quill is your cursor
 
 		// drawing on the page: a left click on nothing starts a stroke (Jared, 2026-11-22)
 		ink_doodle_step(quill_over || _ink_hov || _seal_hov || ink_preview > 0);
@@ -3813,25 +3813,26 @@ function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
 	for (var i = 0; i < _n; i++) draw_line_width(_pts[i][0], _pts[i][1], _pts[(i + 1) mod _n][0], _pts[(i + 1) mod _n][1], _lw);
 }
 
-/// @func draw_ink_pot(_scale, _preview, _glow)
+/// @func draw_ink_pot(_scale, _preview, _glow, _lift, _quill)
 /// @desc Your ink in the inkwell (F400): draw_inkwell's pot shape, bigger, in clear glass with no dark outline, so the only
 ///       blue is the ink (Jared, 2026-12-03). The quill behind it, then the glass (body and neck, a pale rim) and the ink
-///       through shInkLiquid, then your ink as a number under it ("6/12"). The level follows oCombat's ink_bar_x (it eases
-///       after your ink and lands exactly on it); ink_slosh tips and ripples the surface while it moves. _preview: ink a
-///       hovered action would spend, which flickers at the top of the ink. _glow 0..1: the start-of-turn pulse's halo.
-///       The ink view draws it in the same place, so the page's sketch of it sits exactly under it. Below 0 (Blotted):
-///       draw_inkwell's spilt pot and a red number.
-function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0) {
+///       through shInkLiquid, then your ink as a number over the bottom of the pot ("6/12", with a black stroke). The level
+///       follows oCombat's ink_bar_x (it eases after your ink and lands exactly on it); ink_slosh tips and ripples the
+///       surface while it moves. _preview: ink a hovered action would spend, which flickers at the top of the ink.
+///       _glow 0..1: the start-of-turn pulse's halo. _lift 0..1: the quill rises out of the pot and stands up straighter
+///       (hovered, ready to pick up). _quill false: no quill (the ink view, where the quill is your cursor). Below 0
+///       (Blotted): draw_inkwell's spilt pot and a red number.
+function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0, _lift = 0, _quill = true) {
 	var _p = combat_ink_pot();
 	var _x = _p.cx, _y = _p.cy, _s = _p.s * _scale;
 	var _amount = instance_exists(oCombat) ? oCombat.player_intel : 0;
 	var _have = instance_exists(oCombat) && variable_instance_exists(oCombat, "ink_bar_x");
 	var _level = _have ? clamp(oCombat.ink_bar_x, 0, INSIGHT_MAX) : clamp(_amount, 0, INSIGHT_MAX);
 	var _slosh = _have ? oCombat.ink_slosh : 0;
-	var _ny = _y + 24 * _s + 22; // the number, under the pot
+	var _ny = _y + 22 * _s + 4; // the number, over the bottom of the pot
 	if (_amount < 0) {
 		draw_inkwell(_x, _y, _s, 0, true);
-		ui_numeral(string(_amount), _x, _ny, 30 * _scale, global.text_attack, 1, fa_center);
+		ink_pot_numeral(string(_amount), _x, _ny, 30 * _scale, global.text_attack, fa_center);
 		return;
 	}
 	// the start-of-turn pulse's halo
@@ -3841,8 +3842,8 @@ function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0) {
 		draw_circle(_x, _y + 4 * _s, 34 * _s + 8 * _glow, false);
 		draw_set_alpha(1);
 	}
-	// the quill, behind the glass
-	if (_amount > 0) draw_quill(_x + 2 * _s, _y - 2 * _s, 44 * _s, 62);
+	// the quill, behind the glass: hovered, it rises out of the pot and leans less (62 degrees to 82)
+	if (_quill && _amount > 0) draw_quill(_x + 2 * _s, _y - (2 + 14 * _lift) * _s, 44 * _s, 62 + 20 * _lift);
 	// the glass and the ink in it
 	var _sh = shInkLiquid;
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
@@ -3861,7 +3862,7 @@ function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0) {
 	draw_set_color(c_white);
 	draw_rectangle(_x - 28 * _s, _y - 23 * _s, _x + 28 * _s, _y + 27 * _s, false);
 	shader_reset();
-	// the number, under the pot: your ink, then the most you can hold, smaller
+	// the number: your ink, then the most you can hold, smaller
 	var _txt = string(_amount), _max_txt = "/" + string(INSIGHT_MAX);
 	var _bsz = 30 * _scale, _ssz = 18 * _scale;
 	var _big = ui_numeral_font(_bsz), _small = ui_numeral_font(_ssz);
@@ -3870,11 +3871,17 @@ function draw_ink_pot(_scale = 1, _preview = 0, _glow = 0) {
 	draw_set_font(_small.font);
 	var _smw = string_width(_max_txt) * _small.scale;
 	var _x0 = _x - (_bw + _smw) / 2;
-	ui_numeral(_txt, _x0 + 2, _ny + 2, _bsz, c_black, 0.45, fa_left);
-	ui_numeral(_txt, _x0, _ny, _bsz, c_white, 1, fa_left);
-	ui_numeral(_max_txt, _x0 + _bw + 2 + 1, _ny + 6 * _scale + 1, _ssz, c_black, 0.45, fa_left);
-	ui_numeral(_max_txt, _x0 + _bw + 2, _ny + 6 * _scale, _ssz, make_color_rgb(226, 220, 238), 1, fa_left);
+	ink_pot_numeral(_txt, _x0, _ny, _bsz, c_white, fa_left);
+	ink_pot_numeral(_max_txt, _x0 + _bw + 2, _ny + 6 * _scale, _ssz, make_color_rgb(226, 220, 238), fa_left);
 	draw_set_color(c_white);
+}
+
+/// @func ink_pot_numeral(_text, _x, _y, _size, _col, _halign)
+/// @desc A numeral with a black stroke round it (eight offset copies under it), so it reads over glass, ink and sand.
+function ink_pot_numeral(_text, _x, _y, _size, _col, _halign) {
+	var _w = max(2, _size / 14);
+	for (var k = 0; k < 8; k++) ui_numeral(_text, _x + lengthdir_x(_w, k * 45), _y + lengthdir_y(_w, k * 45), _size, c_black, 1, _halign);
+	ui_numeral(_text, _x, _y, _size, _col, 1, _halign);
 }
 
 /// @func float_text(_x, _y, _text, _col)
