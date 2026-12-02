@@ -3340,6 +3340,7 @@ function offering_draw() {
 
 	// the cards are as tall as the tallest one needs (offering_card_layout); the page fits round them
 	var _cw = 400, _gap = 40;
+	var _cs_on = instance_exists(oCutsceneManager) && oCutsceneManager.cutscene_state != CUTSCENE_STATE.FINISHED; // no hovering (tips, sounds) while the cutscene plays
 	var _n = array_length(oRunManager.offering);
 	var _ch = 0;
 	for (var r = 0; r < _n; r++) _ch = max(_ch, offering_card_layout(oRunManager.offering[r], _cw).h);
@@ -3367,7 +3368,7 @@ function offering_draw() {
 	for (var r = 0; r < _n; r++) {
 		var _off = oRunManager.offering[r];
 		var _cx = _cx0 + r * (_cw + _gap);
-		var _hover = mouse_hovering(_cx - _cw / 2, _ctop, _cw, _ch, false, soPaper5, soClick4, true, UI_LAYER.POPUP); // the slots' paper (Jared, 2026-11-23)
+		var _hover = mouse_hovering(_cx - _cw / 2, _ctop, _cw, _ch, false, soPaper5, soClick4, !_cs_on, UI_LAYER.POPUP); // the slots' paper (Jared, 2026-11-23)
 		var _chosen = (oRunManager.offer_selected == r);
 		_off.lift = lerp(_off.lift, _chosen ? 12 : (_hover ? 6 : 0), 0.25);
 		offering_card_draw(_off, _cx, _ctop - _off.lift, _cw, _ch, _hover, _chosen);

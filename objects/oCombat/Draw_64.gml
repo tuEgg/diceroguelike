@@ -890,7 +890,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 
 	var bar_scale = enemy.bar_scale;
 	
-	var e_bar_w = sprite_get_width(sHealthBar) * bar_scale;
+	var e_bar_w = sprite_get_width(sHealthBar) * bar_scale * ((enemy.max_hp < 10) ? 0.7 : 1); // a single-digit health bar is 30% shorter (by its most, so it doesn't change as it drops)
 	var e_bar_h = sprite_get_height(sHealthBar) * bar_scale;
 	var e_bar_x = enemy.pos_x - e_bar_w/2; // mirror enemy bar
 	var e_bar_y = enemy.pos_y + 80;

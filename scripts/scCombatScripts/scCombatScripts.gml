@@ -2438,7 +2438,7 @@ function tutorial_map_rect(_target) {
 			case "pages":
 				var _n = ds_list_size(pages_shown);
 				if (_n == 0) return undefined;
-				var _pw = sprite_get_width(sMapParchment), _ph = sprite_get_height(sMapParchment);
+				var _pw = DRAFT_CARD_W + 28, _ph = DRAFT_CARD_H + 28; // the drafting cards (code-drawn, DRAFT_CARD_W x H) with room round them (it used the old page sprite size, too narrow)
 				var _x1 = 99999, _x2 = -99999, _y1 = 99999, _y2 = -99999;
 				for (var p = 0; p < _n; p++) {
 					_x1 = min(_x1, page_pos[p].x - _pw / 2); _x2 = max(_x2, page_pos[p].x + _pw / 2);

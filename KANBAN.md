@@ -35,6 +35,7 @@
 | 61: Jared's feedback 7 (2026-11-28): shell, permanent Might and Balance, alignment dice, no chapter scaling, drill grip | F337-F341 | `dev` | **Not yet play-tested.** Turtle Shell is a white 20 that breaks; Might and Balance always last the fight (provisional rebalance, to discuss); the alignment dice only move it on their extreme face; chapter scaling is gone and Act 2 numbers are hard-coded; the drill is held at its handle. |
 | 62: v0.4 enemy pass: new mechanics, Act 1 Bosun, Act 2 and Act 3 casts, Pirate King, Mist/Tide/Bargain, boss preview, debug tools | F342-F350 | `dev` | **Not yet play-tested; nothing has been compiled.** Conch shell reworked (one layer), the Bosun and Brawler, 8 new Act 2 enemies and retrofits, 18 Act 3 regulars, 3 Act 3 elites and a three-bar Pirate King. Chapter 3 is Act 3 only. Use F1 > Fight and F1 > Chapter to test everything. |
 | 75: The inkwell (2026-12-03) | F400 | `feature/ink-flask` | **Not yet compiled or play-tested.** The ink tray and pips are replaced by a big inkwell with the liquid ink, under your health bar; the bags are smaller, bottom left. |
+| 75: Quartermaster hover, tutorial page box, small health bars (2026-12-03) | F400-F402 | `dev` | **Not yet compiled or play-tested.** |
 | 74: Die tip rework, hotkeys into the new slot, flat buttons (2026-12-03) | F395-F398 | `dev` | **Not yet compiled or play-tested.** |
 | 73: Pip spacing, Warrior die pips, parchment ink tray, no side wobble (2026-12-03) | F370, F394 | `dev` | **Not yet compiled or play-tested.** |
 | 72: Ink pips as a liquid shader, option A (2026-12-03) | F394 | `dev` | **Not yet compiled or play-tested; a new shader asset, GameMaker needs reopening.** |
@@ -76,6 +77,11 @@
 - F400 Clicking the inkwell opens the ink view (as the tray did); in the view the quill is lifted out, the pot glows, and clicking it again closes the view. Hover a reroll or reveal: the ink it would spend flickers at the top of the ink. The start-of-turn pulse swells and glows the pot.
 - F400 The draw bag is smaller (85%), bottom left; the discard bag smaller (60%), below and right of it. Both still open their lists, dealt dice come out of the draw bag, spent dice fly to the discard bag, and dragging a die over the discard bag still lights it. Outside fights the bag is where it was.
 - F400 Hovering the inkwell shows one tip, "Use your ink", with no mouse "Use" hint and no second Ink box under it. The hand is back at its old height. Check the inkwell clears the hand's left end with a big hand (8+ dice), and that the tutorial's ink step points at it. The shader is the same asset (shInkLiquid) rewritten, so no reopening is needed; a white or black box in the pot means it failed to compile (send me the message).
+
+**Batch 75 test list (2026-12-03)**
+- F400 While the opening cutscene plays, the quartermaster's cards don't react to the mouse: no lift, no paper sound, no tooltip. They work as soon as it ends.
+- F401 The tutorial's yellow box round the offered pages (map_draft) uses the drafting cards' real size (500 x 330 plus 28 px of room); it used the old page sprite's, which is narrower.
+- F402 An enemy whose most health is under 10 has a health bar 30% shorter (the shield and the buff row follow it). It goes by its most, so the bar doesn't change size as it takes damage. Suggestion if you like it: do the same in steps, 10 to 19 at 15% shorter.
 
 **Batch 74 test list (2026-12-03)**
 - F395 A die's tip (hover a die in hand, slot or card): the title row has no "rolled 4" and no yellow mini bars; a die with a core shows the core's icon and name (gold) at the right of the title. The "1: its min" and "4: its max" boxes under the tip are gone (hovering a face on a card still explains it). The core box under the tip has a bigger picture (50 px, was about 25), and so do keyword boxes that show a core.
