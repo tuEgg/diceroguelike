@@ -430,6 +430,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - F360 Seaweed and Embers are grey and dissolve when played (the play is spent, the die never sits in the slot). Check the hand count after playing one.
 - F361 Chapter 2 and 3: the first stop of every page is a combat (elite pity can still override in about 1 draft in 10, and chapter 2 and 3 may now have too few shops and events: say if the mix feels off). The boss preview shows after the quartermaster's offer; a reload at the chapter break shows both again.
 - F362 F1 > O on the map shows world_state, boss_preview, book_open_scale, pages_alpha, chapter_end_alpha, new_run_offering, ui_layer: for the chapter-start soft-lock.
+- F420 (art, 2026-12-03) Jared is hiring a human artist for the enemy art. `docs/art/enemy-character-briefs.md` turns the Midjourney prompts into character briefs for her (all 67 frames, in frame order: who, must-read-as, costume, pose ideas, families that must match). Pirate King phases 2 and 3 (frames 67, 68) are not briefed yet. Keep it in step with `enemy-prompts.md` when an enemy changes.
 - F363 (art) Midjourney prompts for every enemy are in docs/art/enemy-prompts.md (67, in art order; the heading number is the sEnemies frame), rules in docs/art/midjourney-prompt-rules.md.
 
 - F139 Giant Conch (parked by Jared, 2026-11-19; the summon intent icon is done): its echo attack uses the normal attack icon, no separate normal attack, less damage reduction (discuss numbers).
