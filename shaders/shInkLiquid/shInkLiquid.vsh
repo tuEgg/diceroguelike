@@ -1,5 +1,5 @@
-// The ink flask's bowl (F395): passes the vertex's own position through, so the fragment shader works in the GUI's pixel
-// space (draw_ink_flask draws one rectangle over the bowl).
+// The inkwell's glass (F400): passes the vertex's own position through, so the fragment shader works in the GUI's pixel
+// space (draw_ink_pot draws one rectangle over the glass).
 attribute vec3 in_Position;
 attribute vec4 in_Colour;
 attribute vec2 in_TextureCoord;

@@ -1039,8 +1039,8 @@ if (state != CombatState.PLAYER_DEAD) {
 
 	// (the old ring gauge: the inkwell's ink level shows it now)
 
-	// the ink flask (F395): your ink, bottom left; clicking it opens the ink view
-	var _fk = combat_ink_flask();
+	// the inkwell (F400): your ink, under your health bar; clicking it opens the ink view
+	var _fk = combat_ink_pot();
 	var intel_hover = !show_rewards && mouse_hovering(_fk.x1, _fk.y1, _fk.x2 - _fk.x1, _fk.y2 - _fk.y1, false); // no hover under the rewards
 	intel_scale = intel_hover ? lerp(intel_scale, 1.04, 0.2) : lerp(intel_scale, 1.0, 0.2);
 	// the start-of-turn pulse (ink_pulse, oCombat Step): it swells and glows, so you know your ink can do something
@@ -1051,13 +1051,13 @@ if (state != CombatState.PLAYER_DEAD) {
 		_ink_s *= 1 + 0.05 * _beat * _fade;
 		_ink_glow = _beat * _fade;
 	}
-	draw_ink_flask(_ink_s, false, 0, _ink_glow);
+	draw_ink_pot(_ink_s, false, 0, _ink_glow);
 	if (intel_hover) {
 		var _tip_was_active = global.tooltip_active;
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");
 		else queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Use your ink", "Spend ink to rewrite enemy intents, see their exact numbers, or reroll and redraw dice. Unspent ink carries over, up to " + string(INSIGHT_MAX) + ".");
-		if (!_tip_was_active) global.tooltip_keywords = []; // the flask's tip is about ink: no second "Ink" box under it
-		// a toggle: the flask opens the log any time on your turn
+		if (!_tip_was_active) global.tooltip_keywords = []; // the inkwell's tip is about ink: no second "Ink" box under it
+		// a toggle: the inkwell opens the log any time on your turn
 		if (mouse_check_button_pressed(mb_left) && !intel_is_blotted() && state == CombatState.PLAYER_INPUT && !show_rewards && global.ui_layer == UI_LAYER.BASE) combat_insight_view_set(true);
 	}
 
