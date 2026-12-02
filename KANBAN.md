@@ -66,6 +66,7 @@
 
 **Batch 68 test list (playtest feedback 12, 2026-12-02)**
 - F373 The ink tray follows your mockup: a plate rising from the bottom edge, centred, the inkwell at its left and 12 pill windows (20 with the Logbook, narrower). Each window is full or empty; the fill eases in without overshooting and the pips never flicker at idle, even at the start of a fight. The slosh is a tilt in the pip that is filling and a faint shimmer in full ones, nothing that changes the count. Clicking anywhere on the tray (or the inkwell) opens and closes the ink view. The hand sits 35 px higher: check the dice clear the tray and still snap back from the edge of the hand area.
+- F373 (tray look) The plate is the top half of a rectangle running to the bottom of the screen with true quarter-circle top corners (`draw_ink_tray`, drawn before the inkwell so the pot sits on it). The pips are rounded rectangles with an exact corner radius (`ink_rr_fill`); the static shine is gone, the moving shimmer stays.
 - F370 The pip faces in dice text are 25% bigger with a gap after them (and less crowding before the next word).
 
 **Batch 67 test list (playtest feedback 11, 2026-12-02)**

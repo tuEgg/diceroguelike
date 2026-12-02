@@ -3558,6 +3558,7 @@ function combat_insight_view_draw() {
 		var _ex = combat_inkwell_pos().x, _ey = combat_inkwell_pos().y;
 		var _tray = combat_ink_bar_rect();
 		var _ink_hov = mouse_hovering(_ex, _ey, 70, 70, true, noone, noone, true, UI_LAYER.POPUP) || mouse_hovering(_tray.px1, _tray.py1, _tray.px2 - _tray.px1, _tray.py2 - _tray.py1, false, noone, noone, true, UI_LAYER.POPUP); // the whole tray closes it too
+		draw_ink_tray();
 		draw_inkwell(_ex, _ey, _ink_hov ? 1.25 : 1.15, player_intel / INSIGHT_MAX, false);
 		if (_ink_hov) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Put your ink away", "Back to your dice.");
 		var _ink_click = _ink_hov && mouse_check_button_pressed(mb_left);
@@ -3764,22 +3765,76 @@ function ink_button(_cx, _cy, _w, _h, _label, _cost, _ok) {
 	return { hover: _hov, click: _click };
 }
 
+/// @func ink_rr_halfw(_w, _h, _rc, _dy)
+/// @desc Half the width of a rounded rectangle (w by h, corner radius rc, exactly) at _dy from its middle.
+function ink_rr_halfw(_w, _h, _rc, _dy) {
+	var _edge = _h / 2 - _rc, _ad = abs(_dy);
+	if (_ad <= _edge) return _w / 2;
+	return _w / 2 - _rc + sqrt(max(0, _rc * _rc - (_ad - _edge) * (_ad - _edge)));
+}
+
+/// @func ink_rr_fill(_cx, _cy, _w, _h, _rc)
+/// @desc A filled rounded rectangle with exact corner radius, in the current colour and alpha.
+function ink_rr_fill(_cx, _cy, _w, _h, _rc) {
+	for (var dy = -_h / 2; dy < _h / 2; dy += 1) {
+		var _hw = ink_rr_halfw(_w, _h, _rc, dy + 0.5);
+		draw_rectangle(_cx - _hw, _cy + dy, _cx + _hw, _cy + dy + 1, false);
+	}
+}
+
+/// @func ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw)
+/// @desc A rounded rectangle's outline, corners true quarter circles, in the current colour and alpha.
+function ink_rr_outline(_cx, _cy, _w, _h, _rc, _lw) {
+	var _pts = [];
+	// each corner's centre and where its quarter circle starts (angles 0 right, 90 up, as lengthdir): right-bottom, right-top, left-top, left-bottom
+	var _corners = [[1, 1, 270], [1, -1, 0], [-1, -1, 90], [-1, 1, 180]];
+	for (var c = 0; c < 4; c++) {
+		var _ccx = _cx + _corners[c][0] * (_w / 2 - _rc), _ccy = _cy + _corners[c][1] * (_h / 2 - _rc);
+		for (var k = 0; k <= 6; k++) {
+			var _ang = _corners[c][2] + k * 15;
+			array_push(_pts, [_ccx + lengthdir_x(_rc, _ang), _ccy + lengthdir_y(_rc, _ang)]);
+		}
+	}
+	var _n = array_length(_pts);
+	for (var i = 0; i < _n; i++) draw_line_width(_pts[i][0], _pts[i][1], _pts[(i + 1) mod _n][0], _pts[(i + 1) mod _n][1], _lw);
+}
+
+/// @func draw_ink_tray()
+/// @desc The plate behind the ink pips and the inkwell (draw it first; Jared's mockup, 2026-12-02): the top half of a
+///       rectangle that runs to the bottom of the screen, its top corners true quarter circles, centred.
+function draw_ink_tray() {
+	var _b = combat_ink_bar_rect();
+	var _x1 = _b.px1, _x2 = _b.px2, _y1 = _b.py1, _y2 = _b.py2, _R = 44;
+	draw_set_alpha(0.96);
+	draw_set_color(make_color_rgb(18, 22, 34));
+	draw_rectangle(_x1, _y1 + _R, _x2, _y2, false);
+	draw_rectangle(_x1 + _R, _y1, _x2 - _R, _y1 + _R, false);
+	draw_circle(_x1 + _R, _y1 + _R, _R, false);
+	draw_circle(_x2 - _R, _y1 + _R, _R, false);
+	// the rim: the sides, the top and the two arcs
+	draw_set_alpha(0.6);
+	draw_set_color(make_color_rgb(70, 76, 100));
+	draw_line_width(_x1, _y1 + _R, _x1, _y2, 2);
+	draw_line_width(_x2, _y1 + _R, _x2, _y2, 2);
+	draw_line_width(_x1 + _R, _y1, _x2 - _R, _y1, 2);
+	for (var k = 0; k < 12; k++) {
+		var _a0 = 90 + k * 7.5, _a1 = 90 + (k + 1) * 7.5;
+		// top left: 90 to 180 degrees round (x1 + R, y1 + R); top right: 0 to 90 round (x2 - R, y1 + R)
+		draw_line_width(_x1 + _R + lengthdir_x(_R, _a0), _y1 + _R + lengthdir_y(_R, _a0), _x1 + _R + lengthdir_x(_R, _a1), _y1 + _R + lengthdir_y(_R, _a1), 2);
+		draw_line_width(_x2 - _R + lengthdir_x(_R, _a0 - 90), _y1 + _R + lengthdir_y(_R, _a0 - 90), _x2 - _R + lengthdir_x(_R, _a1 - 90), _y1 + _R + lengthdir_y(_R, _a1 - 90), 2);
+	}
+	draw_set_alpha(1);
+	draw_set_color(c_white);
+}
+
 /// @func draw_ink_pips(_x, _y, _amount, _preview)
-/// @desc Your ink as a tray along the bottom of the screen (Jared's mockup, 2026-12-02; _x and _y are no longer used, the tray
-///       has its own place: combat_ink_bar_rect). Each pip is a pill-shaped window; the ink behind it fills left to right, a
-///       window at a time, so it always reads as exactly your ink (oCombat's ink_bar_x eases after it without overshooting and
-///       snaps when it arrives). The slosh is only decoration: a tilt in the filling pip's edge and a shimmer in the full ones
+/// @desc Your ink as a row of rounded-rectangle windows on the tray (draw_ink_tray first; Jared's mockup, 2026-12-02; _x and
+///       _y are no longer used, the row has its own place: combat_ink_bar_rect). Each window fills left to right, a window at a
+///       time, so it always reads as exactly your ink (oCombat's ink_bar_x eases after it without overshooting and snaps
+///       when it arrives). The slosh is only decoration: a tilt in the filling pip's edge and a shimmer in the liquid
 ///       (ink_slosh). The last _preview filled pips flicker (what a hovered action spends). Below 0 (Blotted): a red number.
 function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	var _b = combat_ink_bar_rect();
-	// the tray: rises from the bottom edge, round at the top
-	draw_set_alpha(0.95);
-	draw_set_color(make_color_rgb(18, 22, 34));
-	draw_roundrect_ext(_b.px1, _b.py1, _b.px2, _b.py2, 90, 90, false);
-	draw_set_alpha(0.6);
-	draw_set_color(make_color_rgb(70, 76, 100));
-	draw_roundrect_ext(_b.px1, _b.py1, _b.px2, _b.py2, 90, 90, true);
-	draw_set_alpha(1);
 	if (_amount < 0) {
 		ui_numeral(string(_amount), (_b.left + _b.right) / 2, _b.cy + 2, 30, global.text_attack, 1, fa_center);
 		return;
@@ -3791,22 +3846,23 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 	var _blink = 0.35 + 0.65 * (0.5 + 0.5 * sin(current_time / 90));
 	var _ink = global.color_intel;
 	var _surf = merge_colour(_ink, c_white, 0.5);
-	var _rp = _b.h / 2, _bw = _b.w;
+	var _bw = _b.w, _bh = _b.h, _rc = 9;
 	for (var i = 0; i < _b.max; i++) {
 		var _px = _b.left + i * _b.pitch + (i div _b.per) * _b.gap + _b.pitch / 2, _py = _b.cy;
 		var _f = clamp(_val - i, 0, 1);
 		if (_f < 0.03) _f = 0; else if (_f > 0.97) _f = 1; // a pip is empty or full unless the ink is on its way
 		var _spend = (i < _amount) && (i >= _amount - _preview);
 		// the window: dark glass in a ring
+		draw_set_alpha(1);
 		draw_set_color(c_black);
-		draw_roundrect_ext(_px - _bw / 2 - 3, _py - _rp - 3, _px + _bw / 2 + 3, _py + _rp + 3, _b.h + 6, _b.h + 6, false);
+		ink_rr_fill(_px, _py, _bw + 6, _bh + 6, _rc + 3);
 		draw_set_color(make_color_rgb(24, 28, 44));
-		draw_roundrect_ext(_px - _bw / 2, _py - _rp, _px + _bw / 2, _py + _rp, _b.h, _b.h, false);
+		ink_rr_fill(_px, _py, _bw, _bh, _rc);
 		if (_f > 0) {
 			var _col = _spend ? merge_colour(_ink, c_white, 0.65 * _blink) : _ink;
 			var _amp = (_f < 1) ? (1.5 + min(5, abs(_slosh) * 6)) * 4 * _f * (1 - _f) : 0; // the edge only waves while it moves
-			for (var dy = -_rp + 0.5; dy < _rp; dy += 2) {
-				var _hw = (_bw / 2 - _rp) + sqrt(max(0, _rp * _rp - dy * dy));
+			for (var dy = -_bh / 2; dy < _bh / 2; dy += 2) {
+				var _hw = ink_rr_halfw(_bw, _bh, _rc, dy + 1);
 				var _xl = _px - _hw, _xr = _px + _hw;
 				var _xe = _xr;
 				if (_f < 1) _xe = min(_xr, _xl + _f * (_xr - _xl) + _amp * sin((_py + dy) * 0.3 + _t * 0.007) + (_slosh * dy * 0.6));
@@ -3821,14 +3877,10 @@ function draw_ink_pips(_x, _y, _amount, _preview = 0) {
 				}
 			}
 		}
-		// the ring, and a shine on the glass
+		// the ring
 		draw_set_color(global.text_intel);
 		draw_set_alpha((_f >= 1) ? 0.9 : 0.5);
-		draw_roundrect_ext(_px - _bw / 2 - 1, _py - _rp - 1, _px + _bw / 2 + 1, _py + _rp + 1, _b.h, _b.h, true);
-		draw_roundrect_ext(_px - _bw / 2, _py - _rp, _px + _bw / 2, _py + _rp, _b.h, _b.h, true);
-		draw_set_alpha(0.2);
-		draw_set_color(c_white);
-		draw_roundrect_ext(_px - _bw / 2 + 5, _py - _rp + 3, _px + _bw / 2 - 5, _py - _rp + 8, 4, 4, false);
+		ink_rr_outline(_px, _py, _bw + 1, _bh + 1, _rc + 0.5, 2);
 		draw_set_alpha(1);
 	}
 	draw_set_alpha(1);

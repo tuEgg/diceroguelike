@@ -1047,6 +1047,7 @@ if (state != CombatState.PLAYER_DEAD) {
 		draw_circle(_iw.x, _iw.y, 40 + 10 * _beat, false);
 		draw_set_alpha(1);
 	}
+	draw_ink_tray(); // the plate first, so the inkwell and pips sit on it
 	draw_inkwell(_iw.x, _iw.y, _ink_s, player_intel / INSIGHT_MAX, intel_is_blotted());
 	if (intel_hover) {
 		if (intel_is_blotted()) queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden and you can't use ink this turn.");
