@@ -860,7 +860,7 @@ function draw_die_tip(_tt) {
 	// its core, named at the right of the title with its icon (Jared, 2026-12-03: in place of the "rolled 4" and the yellow bars)
 	var _core = die_core_item(_d);
 	var _core_w = is_struct(_core) ? 12 + 26 + 6 + string_width(_core.name) : 0;
-	var _dist_h = (_d.distribution != "") ? 68 : 0; // the paper distribution under the tip, overlapping its bottom a little
+	var _dist_h = (_d.distribution != "" && room != rmWorkbench) ? 68 : 0; // the paper distribution above the tip, overlapping its top a little (none at the workbench: the dice show theirs there)
 	var _desc = die_description(_d);
 	var _line = font_get_size(font_tip()) * 1.5;
 	var _desc_w = min(_max_w, string_width(_desc));
@@ -906,6 +906,8 @@ function draw_die_tip(_tt) {
 	var _y2 = _bottom;
 	var _y1 = max(_top, _y2 - _h);
 	_y2 = _y1 + _h;
+	var _chip_base = _y1 + _dist_h; // the box itself starts below the paper chip
+	_y1 = _chip_base;
 
 	// the box, as draw_tooltip_box: dark ink, a cream rule, diamonds at the corners
 	var _bg = (oRunManager.error_timer == 0) ? make_color_rgb(26, 30, 40) : global.color_error;
@@ -961,12 +963,11 @@ function draw_die_tip(_tt) {
 
 	// the pointer down to the die, under the whole stack (or the tip, when the extras stand beside it)
 	var _py = _split ? _by2 : (_ky - _gap);
-	// the paper distribution under it all, overlapping the bottom of the last box a little (Jared, 2026-12-03)
+	// the paper distribution above the tip, overlapping its top edge a little (Jared, 2026-12-03)
 	if (_dist_h > 0) {
 		global.dist_alt_force = true; // Alt shows the chances here too
-		draw_dice_distribution(_d, _x1 + _bw / 2, _py + _dist_h - 6, true, 1, true, min(_bw - 40, 240), true);
+		draw_dice_distribution(_d, _x1 + _bw / 2, _chip_base - 1, true, 1, true, min(_bw - 40, 240), true);
 		global.dist_alt_force = false;
-		_py += _dist_h;
 	}
 	var _px = clamp(_tt.cx, _x1 + 16, _x1 + _bw - 16);
 	draw_set_alpha(0.85);

@@ -4204,6 +4204,14 @@ function combat_timeline_draw(_ink = false) {
 			var _parts = string_split(_en.intent.move.action_type, "/"); // a move that attacks and blocks shows both icons (Jared, 2026-11-28)
 			var _np = min(2, array_length(_parts));
 			var _w = 62 + 24 * (_np - 1) + ((_num != "") ? intent_text_width(_num) + 14 : 0) + (_movable ? 26 : 0); // room after the number (2026-12-03) and for the grip
+			// hovering this enemy's intent banner pulses its marker here, so the two read as one (Jared, 2026-12-03)
+			if (variable_instance_exists(id, "intent_pulse_enemy") && intent_pulse_enemy == _en && current_time < intent_pulse_until) {
+				var _pp = 0.5 + 0.5 * sin(current_time / 90);
+				draw_set_alpha(_a * (0.3 + 0.45 * _pp));
+				draw_set_color(c_white);
+				draw_roundrect_ext(_gx - _w / 2 - 8 - 4 * _pp, _my - 25 - 4 * _pp, _gx + _w / 2 + 8 + 4 * _pp, _my + 25 + 4 * _pp, 16, 16, false);
+				draw_set_alpha(_a);
+			}
 			if (_can) wet_ink_rect(_gx - _w / 2 - 3, _my - 20, _gx + _w / 2 + 3, _my + 20, 12); // the edge sloshes: it can be moved
 			draw_set_color(_col);
 			draw_roundrect_ext(_gx - _w / 2 - 3, _my - 17 - 3, _gx + _w / 2 + 3, _my + 17 + 3, 12, 12, false);

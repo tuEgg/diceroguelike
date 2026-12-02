@@ -824,6 +824,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 		// (the move's name used to appear above the intent on hover; it is the tooltip's title now)
 	
 		if (_intent_hover && !show_rewards) { // only over the move itself, not the whole enemy (Jared, 2026-12-03)
+			intent_pulse_enemy = enemy; intent_pulse_until = current_time + 120; // its marker on the timeline pulses
 			if (enemy.intent.move.action_type == "DEBUFF" || enemy.intent.move.action_type == "BUFF") && (reveal_intent_all || (reveal_intent_single && e == enemy_target_index)) {
 				queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(enemy.intent.move.move_name), intent_status_text(enemy.intent.move), undefined, 0, undefined);
 			} else {
@@ -831,7 +832,7 @@ for (var _oi = 0; _oi < array_length(_draw_order); _oi++) {
 					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Exiting", "This enemy will escape.", undefined, 0, undefined);
 				} else if (reveal_intent_all || (reveal_intent_single && e == enemy_target_index)) {
 					// plain words: what it will do and how much (the range when Faded, the exact number from Legible)
-					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), move_name, intent_hover_text(enemy, enemy_intent_revealed(enemy) ? INTEL_LEGIBLE : INTEL_FADED) + "\n" + enemy_point_text(enemy), undefined, 0, undefined);
+					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), move_name, intent_hover_text(enemy, enemy_intent_revealed(enemy) ? INTEL_LEGIBLE : INTEL_FADED), undefined, 0, undefined); // (the "after your slot" line belongs to the marker, not the banner)
 				} else {
 					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "Blotted", "Below 0 ink, enemy intents are hidden.", undefined, 0, undefined);
 				}
@@ -1384,9 +1385,9 @@ if (show_rewards) {
 	var _stage_kind = reward_list[| rewards_stage - 1];
 	// (the items page too, once every pick is made: on the last page that ends the rewards and the room, Jared 2026-11-24)
 	var _taken_here = (_stage_kind == "dice" && rewards_dice_taken) || (_stage_kind == "keepsakes" && rewards_keepsake_taken) || (_stage_kind == "consumables" && rewards_consumables_second_taken);
-	reward_auto_t = (_taken_here && instance_number(oDiceParticle) == 0 && rewards_stage == rewards_max_stage) ? reward_auto_t + 1 : 0; // not on a page you went back to
+	reward_auto_t = (_taken_here && rewards_stage == rewards_max_stage) ? reward_auto_t + 1 : 0; // not on a page you went back to
 	var _auto_next = reward_auto_t > game_get_speed(gamespeed_fps) * 0.5;
-	if ((next_hover && mouse_check_button_pressed(mb_left)) || (_auto_next && instance_number(oDiceParticle) == 0)) {
+	if ((next_hover && mouse_check_button_pressed(mb_left)) || _auto_next) {
 		reward_auto_t = 0;
 		if (rewards_stage < ds_list_size(reward_list)) {
 			if (reward_list[| rewards_stage-1 ] == "dice") {

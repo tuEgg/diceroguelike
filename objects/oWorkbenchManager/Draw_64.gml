@@ -88,7 +88,7 @@ for (var p = 0; p < 2; p++) {
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_color(_full ? global.ui_col.ink : make_color_rgb(130, 108, 84));
-	draw_text(_px1 + _apw / 2, _py1 + _aph / 2 + 5, _full ? "Action" : "Used");
+	draw_text(_px1 + _apw / 2, _py1 + _aph / 2, _full ? "Action" : "Used"); // centred on the bar
 }
 for (var i = 0; i < array_length(wb_tools); i++) {
 	var _t = wb_tools[i];

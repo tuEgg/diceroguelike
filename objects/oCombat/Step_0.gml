@@ -6,6 +6,7 @@ if (pending_reward_die != undefined) {
 	_p.target_x = _rd.tx;
 	_p.target_y = _rd.ty;
 	_p.die_struct = _rd.die;
+	_p.persistent = true; // it keeps flying to the bag if the rewards end and the room changes (Destroy adds it to the bag wherever it lands)
 }
 
 // the pause menu freezes the fight (F35); it is still drawn behind the menu

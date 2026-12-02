@@ -90,8 +90,8 @@ void main()
 	float shine = smoothstep(1.0, -1.0, sdBox(x - (c + vec2(-15.0 * u_s, 5.0 * u_s)), vec2(2.5, 7.0) * u_s, 2.5 * u_s));
 	col = mix(col, vec3(1.0), shine * 0.6);
 	a = max(a, shine * 0.35);
-	float rim = smoothstep(2.0, 0.4, abs(sd + 1.0));
+	float rim = smoothstep(3.4, 2.4, abs(sd + 2.2));   // about 2.5x as thick as it was (Jared, 2026-12-03)
 	col = mix(col, vec3(0.11, 0.08, 0.06), rim);
-	a = max(a, rim * 0.85);
+	a = max(a, rim * 0.95);
 	gl_FragColor = vec4(col, a);
 }

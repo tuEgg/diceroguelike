@@ -598,7 +598,7 @@ function buff_icon_draw(_x, _y, _inst, _list, _is_player, _sc = 1) {
 		draw_set_font(ftDefault);
 		draw_set_valign(fa_middle);
 		// small, tucked over the icon's bottom right corner; a "+"/"-" sign sits tight against its digits
-		var _ns = 0.72 * (0.45 + 0.55 * _sc);
+		var _ns = 0.84 * (0.45 + 0.55 * _sc); // a little bigger (Jared, 2026-12-03)
 		var _sign = string_char_at(_t.text, 1);
 		var _has_sign = (_sign == "+" || _sign == "-");
 		var _digits = _has_sign ? string_delete(_t.text, 1, 1) : _t.text;
@@ -662,5 +662,5 @@ function buff_tooltip_text(_inst, _list = undefined) {
 	if (array_length(_bits) == 0) return _desc;
 	var _line = _bits[0];
 	for (var i = 1; i < array_length(_bits); i++) _line += ", " + _bits[i];
-	return _desc + " [subtext]" + _line + ".";
+	return _desc + "\n[subtext]" + _line + "."; // the grey line on its own line (Jared, 2026-12-03)
 }

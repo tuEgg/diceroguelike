@@ -2555,6 +2555,27 @@ function spread_routes_draw(_spots) {
 ///       between the pages (where the left page's sea stop will be) and along its stops, then out past the strait to
 ///       the book's right edge. All faint, as untaken courses are (spread_routes_draw takes over after Embark).
 function draft_routes_draw() {
+	// spread 3 opens with a treasure: it and its course are on the chart as soon as the spread turns, before any page is
+	// taken (Jared, 2026-12-03); treasure_stop_draw takes over after Embark, at the same place
+	var _tre = (world_state == WORLD_STATE.DRAFTING && spreads_cleared == 2);
+	var _gh0 = display_get_gui_height();
+	var _tp = undefined;
+	if (_tre) {
+		var _n0 = ds_list_size(chosen_pages);
+		var _lp0 = (pages_drafted >= 1 && _n0 >= pages_drafted) ? chosen_pages[| _n0 - pages_drafted] : undefined;
+		var _fx = (is_struct(_lp0) && ds_list_size(_lp0.nodes) > 0) ? _lp0.nodes[| 0].x : display_get_gui_width() * 0.3; // where the left island's first stop will be
+		_tp = { x: lerp(book_left_x, _fx, 0.5), y: _gh0 / 2 - 90 };
+		route_draw(book_left_x, _gh0 / 2, _tp.x, _tp.y, 0.38);
+		if (!variable_instance_exists(id, "treasure_preview")) treasure_preview = clone_node_static(node_treasure);
+		treasure_preview.x = _tp.x;
+		treasure_preview.y = _tp.y;
+		map_node_icon_draw(treasure_preview, 1, 1);
+		draw_set_font(font_tip());
+		draw_set_halign(fa_center);
+		draw_set_valign(fa_top);
+		draw_outline_text("Treasure", global.ui_col.paper_hi, global.ui_col.ink, 2, _tp.x, _tp.y + 36, 1, 1, 0);
+		draw_set_halign(fa_left);
+	}
 	if (world_state != WORLD_STATE.DRAFTING || pages_drafted < 1) return;
 	var _n = ds_list_size(chosen_pages);
 	if (_n < pages_drafted) return;
@@ -2563,7 +2584,8 @@ function draft_routes_draw() {
 	if (page_is_boss(_l)) return;
 	var _L = _l.nodes, _ln = ds_list_size(_L);
 	if (_ln == 0) return;
-	route_draw(book_left_x, _gh / 2, _L[| 0].x, _L[| 0].y, _poss);
+	if (_tp != undefined) route_draw(_tp.x, _tp.y, _L[| 0].x, _L[| 0].y, _poss); // the treasure, then the island (its course in from the edge is drawn above)
+	else route_draw(book_left_x, _gh / 2, _L[| 0].x, _L[| 0].y, _poss);
 	for (var i = 0; i < _ln - 1; i++) route_draw(_L[| i].x, _L[| i].y, _L[| i + 1].x, _L[| i + 1].y, _poss);
 	if (pages_drafted < 2) return;
 	var _r = chosen_pages[| _n - 1];
