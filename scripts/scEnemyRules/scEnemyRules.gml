@@ -80,16 +80,11 @@ function enemy_pick_allowed_move_index(_enemy) {
 }
 
 /// @func enemy_flutter_steal(_enemy)
-/// @desc Elizabeak's Flutter: all your Might goes to Bill (to Elizabeak if Bill is down).
+/// @desc Elizabeak's Flutter: you lose 1 Might for the fight (it can go below 0) and Bill gains it (Elizabeak if Bill is
+///       down). Jared, 2026-12-03.
 function enemy_flutter_steal(_enemy) {
-	var _at = -1;
-	for (var i = 0; i < ds_list_size(global.player_debuffs); i++) {
-		if (global.player_debuffs[| i].template._id == "might") { _at = i; break; }
-	}
-	if (_at == -1) return;
-	var _n = global.player_debuffs[| _at].amount;
-	if (_n <= 0) return;
-	ds_list_delete(global.player_debuffs, _at);
+	var _n = 1;
+	apply_buff("player", oRunManager.buff_might, 1, -_n, false, { source: _enemy, index: -1 }, true);
 	var _to = _enemy;
 	for (var i = 0; i < ds_list_size(oCombat.room_enemies); i++) {
 		var _e = oCombat.room_enemies[| i];
@@ -330,13 +325,13 @@ function define_enemy_rules() {
 		]
 	};
 
-	// Elizabeak's Flutter: the carrier on your side; when her move lands, your Might goes to Bill
+	// Elizabeak's Flutter: the carrier on your side; when her move lands, 1 of your Might goes to Bill
 	debuff_flutter = {
 		_id: "flutter",
 		name: "Flutter",
 		duration: 1,
 		amount: 1,
-		desc: "Takes your Might and gives it to Bill.",
+		desc: "Takes 1 Might from you for the fight and gives it to Bill.",
 		icon_index: 3,
 		debuff: true,
 		color: make_colour_rgb(200, 120, 200),
@@ -394,5 +389,37 @@ function define_enemy_rules() {
 			}
 		]
 	};
-	array_push(global.status_glossary, passive_grudge, passive_puffer_spines, debuff_flutter, buff_barrier);
+	// Barnacle Titan (2026-12-03): the turn after Barnacle Bind (your short turn) his shell is cracked and every hit on him
+	// deals 2 more. state.cracked_turn is the turn it applies to.
+	passive_titan_crack = {
+		_id: "titan_crack",
+		name: "Cracked Shell",
+		duration: 1,
+		amount: 0,
+		desc: "After Barnacle Bind, takes 2 more from every hit next turn.",
+		icon_index: 8,
+		debuff: false,
+		color: make_colour_rgb(200, 170, 120),
+		stackable: false,
+		remove_next_turn: false,
+		removal_event: "on_round_end",
+		effects: [
+			{
+				trigger: "on_enemy_turn_end",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target) return;
+					if (_ctx.target.intent.move.move_name == "Barnacle Bind") _ctx.debuff.state.cracked_turn = oCombat.turn_count + 1;
+				}
+			},
+			{
+				trigger: "before_enemy_take_damage",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target || _ctx.amount <= 0) return;
+					if (!variable_struct_exists(_ctx.debuff.state, "cracked_turn") || _ctx.debuff.state.cracked_turn != oCombat.turn_count) return;
+					_ctx.amount += 2;
+				}
+			}
+		]
+	};
+	array_push(global.status_glossary, passive_grudge, passive_puffer_spines, debuff_flutter, buff_barrier, passive_titan_crack);
 }

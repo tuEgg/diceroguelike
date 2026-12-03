@@ -90,11 +90,11 @@ function define_enemies() {
 	// Elite that buffs others and summons minions to the fight.
 	var pirate_captain_moves = [
 	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Command", timing: "first", debuff: buff_might, weight: 20, use_trigger: "FIRST", target: "other", include_self: true, amount: 1, duration: -1 }, // Command: stacks for the rest of the fight, on an ally or himself
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Pistol Shot", weight: 40 }, // Take Cover
-	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 8, move_name: "Take Cover", weight: 40 }, // Pistol Shot
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Pistol Shot", weight: 50 },
+	    { dice_amount: 2, dice_value: 2, action_type: "BLK", bonus_amount: 4, move_name: "Take Cover", weight: 30 }, // was 3d2+8 at 40: it made the fight 10 turns (2026-12-03)
 	    { dice_amount: 1, dice_value: 1, action_type: "SUMMON", bonus_amount: 0, move_name: "Open Barrel", timing: "last", weight: 0, summon: "Barrel o' Fish", use_trigger: "HEALTH 50" } // Pistol Shot
 	];
-	var pirate_captain = enemy_create("Pirate Captain", 5, 1.2, 70, 45, 0, pirate_captain_moves, "weighted", true);
+	var pirate_captain = enemy_create("Pirate Captain", 5, 1.2, 60, 45, 0, pirate_captain_moves, "weighted", true);
 	ds_list_add(global.enemy_list, pirate_captain);
 
 	// Spends 2 turns charging, third turn dealing big damage, then runs away on the final turn
@@ -206,12 +206,16 @@ function define_enemies() {
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 17, 1, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), c_white, 1));
 
+	// A fixed cycle, shown two moves ahead (2026-12-03): Harden Shell blocks and hits, Crushing Slam, then Barnacle Bind
+	// (one fewer play next turn, but his shell is Cracked that turn: +2 from every hit, passive_titan_crack). Was 125 health,
+	// random moves, one attack in three.
 	var titan_moves = [
-	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Crushing Slam", timing: "last" }, // Crushing Slam
-	    { dice_amount: 2, dice_value: 6, action_type: "BLK", bonus_amount: 6, move_name: "Harden Shell", timing: "first" }, // Harden Shell
-	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1 } // Barnacle Bind
+	    { dice_amount: 2, dice_value: 6, action_type: "BLK/ATK", bonus_amount: 2, move_name: "Harden Shell", timing: "first" },
+	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Crushing Slam", timing: "last" },
+	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1 }
 	];
-	var titan = enemy_create("Barnacle Titan", 18, 1, 125, 151, 0, titan_moves, "pseudo_random");
+	var titan = enemy_create("Barnacle Titan", 18, 1, 90, 151, 0, titan_moves, "ordered", false, passive_titan_crack);
+	titan.show_next = 2;
 	ds_list_add(global.enemy_list, enemy_look(titan, c_white, 1));
 
 	// -------------------------------
