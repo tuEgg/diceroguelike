@@ -2299,12 +2299,9 @@ function balance_summary() {
 /// @desc The summary as text, for the clipboard.
 function balance_summary_text() {
 	var _s = balance_summary();
-	var _out = "Tides of Fortune " + GAME_VERSION + ", run " + oRunManager.balance_log.id + "
-";
-	for (var i = 0; i < array_length(_s.chapters); i++) _out += _s.chapters[i] + "
-";
-	for (var i = 0; i < array_length(_s.fights); i++) _out += _s.fights[i] + "
-";
+	var _out = "Tides of Fortune " + GAME_VERSION + ", run " + oRunManager.balance_log.id + "\n";
+	for (var i = 0; i < array_length(_s.chapters); i++) _out += _s.chapters[i] + "\n";
+	for (var i = 0; i < array_length(_s.fights); i++) _out += _s.fights[i] + "\n";
 	return _out;
 }
 
