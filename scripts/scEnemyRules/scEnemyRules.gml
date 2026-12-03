@@ -47,6 +47,13 @@ function enemy_stacks(_enemy, _id) {
 	return (_inst == undefined) ? 0 : _inst.amount;
 }
 
+/// @func enemy_stacks_set(_enemy, _id, _amount)
+/// @desc Set the stacks on an enemy's buff (it must already carry it, as a passive).
+function enemy_stacks_set(_enemy, _id, _amount) {
+	var _inst = enemy_buff_find(_enemy, _id);
+	if (_inst != undefined) _inst.amount = max(0, _amount);
+}
+
 /// @func enemy_move_allowed(_enemy, _move)
 /// @desc Can the picker give this move this turn? A move with `stacks_id` and `stacks_min` needs that many stacks of the
 ///       buff (the Pufferfish's Eject Spines); a `no_repeat` move is never used twice in a row (the Thug's Mock).
@@ -389,37 +396,31 @@ function define_enemy_rules() {
 			}
 		]
 	};
-	// Barnacle Titan (2026-12-03): the turn after Barnacle Bind (your short turn) his shell is cracked and every hit on him
-	// deals 2 more. state.cracked_turn is the turn it applies to.
-	passive_titan_crack = {
-		_id: "titan_crack",
-		name: "Cracked Shell",
+	// Barnacle Titan (Jared, 2026-12-03): Barnacles build over his cycle (stacks_add on his moves, oCombat Step). Each one
+	// is a die on his attacks and two on his Wall; Barnacle Bind sheds them all, and while he has none, hits deal 2 more.
+	passive_titan_barnacles = {
+		_id: "titan_barnacles",
+		name: "Barnacles",
 		duration: 1,
 		amount: 0,
-		desc: "After Barnacle Bind, takes 2 more from every hit next turn.",
+		desc: "Each Barnacle adds a die to his attacks and two to his Wall. With none, every hit on him deals 2 more.",
 		icon_index: 8,
 		debuff: false,
 		color: make_colour_rgb(200, 170, 120),
 		stackable: false,
 		remove_next_turn: false,
 		removal_event: "on_round_end",
+		show_amount: true,
+		amount_label: "Barnacles",
 		effects: [
-			{
-				trigger: "on_enemy_turn_end",
-				modify: function(_ctx) {
-					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target) return;
-					if (_ctx.target.intent.move.move_name == "Barnacle Bind") _ctx.debuff.state.cracked_turn = oCombat.turn_count + 1;
-				}
-			},
 			{
 				trigger: "before_enemy_take_damage",
 				modify: function(_ctx) {
 					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target || _ctx.amount <= 0) return;
-					if (!variable_struct_exists(_ctx.debuff.state, "cracked_turn") || _ctx.debuff.state.cracked_turn != oCombat.turn_count) return;
-					_ctx.amount += 2;
+					if (_ctx.debuff.amount <= 0) _ctx.amount += 2;
 				}
 			}
 		]
 	};
-	array_push(global.status_glossary, passive_grudge, passive_puffer_spines, debuff_flutter, buff_barrier, passive_titan_crack);
+	array_push(global.status_glossary, passive_grudge, passive_puffer_spines, debuff_flutter, buff_barrier, passive_titan_barnacles);
 }

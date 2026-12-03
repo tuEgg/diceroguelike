@@ -106,8 +106,11 @@ switch (state) {
 				}
 			}
 			
-			// a die for every stack (Eject Spines: 1d2 a Spine), counted now
-			if (variable_struct_exists(_intent_move, "dice_per_stack")) _intent_move.dice_amount = max(1, enemy_stacks(enemy, _intent_move.stacks_id));
+			// stacks the move clears or adds as it is picked (the Titan's Barnacles), then dice per stack, counted now
+			// (Eject Spines: 1d2 a Spine; the Titan's Barnacle Wall: 2d4 a Barnacle)
+			if (variable_struct_exists(_intent_move, "stacks_clear")) enemy_stacks_set(enemy, _intent_move.stacks_id, 0);
+			if (variable_struct_exists(_intent_move, "stacks_add")) enemy_stacks_set(enemy, _intent_move.stacks_id, enemy_stacks(enemy, _intent_move.stacks_id) + _intent_move.stacks_add);
+			if (variable_struct_exists(_intent_move, "dice_per_stack")) _intent_move.dice_amount = max(1, enemy_stacks(enemy, _intent_move.stacks_id) * _intent_move.dice_per_stack);
 			// sets the move and rolls its dice now, so intel can reveal the exact result
 			enemy_set_intent(enemy, _intent_move);
 			// and where in your queue it happens (the timeline, F193); each enemy keeps a letter and colour all fight

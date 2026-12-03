@@ -81,7 +81,7 @@ function define_enemies() {
 	// (Jared, 2026-12-03; passive_puffer_spines in scEnemyRules). It starts with 1.
 	var pufferfish_moves = [
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Puff Charge", weight: 50 },
-	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Eject Spines", timing: "last", weight: 50, stacks_id: "puffer_spines", stacks_min: 3, stacks_force: 5, dice_per_stack: true },
+	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Eject Spines", timing: "last", weight: 50, stacks_id: "puffer_spines", stacks_min: 3, stacks_force: 5, dice_per_stack: 1 },
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }
 	];
 	var pufferfish = enemy_create("Pufferfish", 4, 1, 38, 17, 0, pufferfish_moves, "weighted", false, passive_puffer_spines);
@@ -206,15 +206,17 @@ function define_enemies() {
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 17, 1, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), c_white, 1));
 
-	// A fixed cycle, shown two moves ahead (2026-12-03): Harden Shell blocks and hits, Crushing Slam, then Barnacle Bind
-	// (one fewer play next turn, but his shell is Cracked that turn: +2 from every hit, passive_titan_crack). Was 125 health,
-	// random moves, one attack in three.
+	// Barnacles (Jared, 2026-12-03): a five-turn cycle, shown two ahead. Bind sheds every Barnacle (bare: hits on him deal 2
+	// more), then three Barrages gain one each and roll a d4 per Barnacle, then the Wall blocks 2d4 a Barnacle.
+	// passive_titan_barnacles in scEnemyRules; stacks_clear / stacks_add / dice_per_stack in oCombat Step.
 	var titan_moves = [
-	    { dice_amount: 2, dice_value: 6, action_type: "BLK/ATK", bonus_amount: 2, move_name: "Harden Shell", timing: "first" },
-	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 6, move_name: "Crushing Slam", timing: "last" },
-	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1 }
+	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, stacks_id: "titan_barnacles", stacks_clear: true },
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
+	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
+	    { dice_amount: 6, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Barnacle Wall", timing: "first", stacks_id: "titan_barnacles", dice_per_stack: 2 },
 	];
-	var titan = enemy_create("Barnacle Titan", 18, 1, 90, 151, 0, titan_moves, "ordered", false, passive_titan_crack);
+	var titan = enemy_create("Barnacle Titan", 18, 1, 80, 151, 0, titan_moves, "ordered", false, passive_titan_barnacles);
 	titan.show_next = 2;
 	ds_list_add(global.enemy_list, enemy_look(titan, c_white, 1));
 
