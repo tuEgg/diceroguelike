@@ -73,3 +73,5 @@ builds/
 
 # raw Midjourney batches (16 big images per enemy); the picked original is kept in art/midjourney-originals
 art/inbox/
+
+tools/guide/out/

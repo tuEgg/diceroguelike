@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tides of Fortune: encounter guide</title>
+<style>
+	:root {
+		--bg: #f1e4c4; --card: #fbf3dd; --card2: #efe0b8; --ink: #2a1d12; --soft: #5b4632; --rule: #c9b48a;
+		--brass: #8a6a2e; --red: #b33a22; --blue: #3b6fb3; --green: #2f7a55; --gold: #b8901a; --slate: #1a1e28;
+		--good: #2f7a55; --bad: #b33a22;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme="light"]) {
+			--bg: #1b1713; --card: #262019; --card2: #2e261d; --ink: #efe3c8; --soft: #b8a888; --rule: #4a3d2c;
+			--brass: #d3a95a; --red: #e0705a; --blue: #7aa6e0; --green: #5fc08c; --gold: #e0be52; --good: #5fc08c; --bad: #e0705a;
+		}
+	}
+	:root[data-theme="dark"] {
+		--bg: #1b1713; --card: #262019; --card2: #2e261d; --ink: #efe3c8; --soft: #b8a888; --rule: #4a3d2c;
+		--brass: #d3a95a; --red: #e0705a; --blue: #7aa6e0; --green: #5fc08c; --gold: #e0be52; --good: #5fc08c; --bad: #e0705a;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+	h1, h2, h3 { font-weight: 700; margin: 0; }
+	h1 { font-size: 28px; }
+	h2 { font-size: 21px; margin: 34px 0 10px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+	h3 { font-size: 16px; }
+	a { color: var(--brass); }
+	.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 80px; }
+	.lead { color: var(--soft); max-width: 820px; margin: 6px 0 0; }
+	.small { font-size: 13px; color: var(--soft); }
+	code { font: 12.5px ui-monospace, Consolas, monospace; background: var(--card2); padding: 1px 5px; border-radius: 4px; }
+	.card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+	.grid { display: grid; gap: 12px; }
+	.cols2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+	.flag { border-left: 5px solid var(--red); }
+	.flag.note { border-left-color: var(--brass); }
+	.flag h3 { margin-bottom: 4px; }
+	.bar { position: static; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 10px 0 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+	@media (min-height: 780px) and (min-width: 700px) { .bar { position: sticky; } }
+	.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+	.chip { display: inline-block; border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; background: var(--card); color: var(--ink); cursor: default; white-space: nowrap; }
+	button.chip, .chip.btn { cursor: pointer; font-family: inherit; }
+	button.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+	.chip.good { border-color: var(--good); color: var(--good); }
+	.chip.bad { border-color: var(--bad); color: var(--bad); }
+	.chip.elite { background: #6a3d8f; color: #fff; border-color: #6a3d8f; }
+	.chip.boss { background: var(--red); color: #fff; border-color: var(--red); }
+	.chip.read-Soft { color: var(--good); border-color: var(--good); }
+	.chip.read-Fair { color: var(--brass); border-color: var(--brass); }
+	.chip.read-Hard { color: var(--red); border-color: var(--red); }
+	.chip.read-Spiky { background: var(--red); color: #fff; border-color: var(--red); }
+	input[type=text], input[type=search] { font: inherit; padding: 5px 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); color: var(--ink); min-width: 190px; }
+	input[type=range] { width: 130px; }
+	label.s { font-size: 13px; color: var(--soft); display: inline-flex; gap: 6px; align-items: center; }
+	.enc { margin: 12px 0; }
+	.enc > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 110px 1fr auto; gap: 6px 12px; align-items: center; padding: 10px 14px; }
+	.enc > summary::-webkit-details-marker { display: none; }
+	.enc[open] > summary { border-bottom: 1px solid var(--rule); }
+	.enc .key { font-weight: 700; color: var(--brass); }
+	.enc .names { font-weight: 700; }
+	.enc .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--soft); grid-column: 2 / 4; }
+	.enc .stats b { color: var(--ink); }
+	.enc .body { padding: 12px 16px 16px; }
+	.enc .tags { grid-column: 1 / 4; display: flex; flex-wrap: wrap; gap: 5px; }
+	.foe { margin: 14px 0 0; padding: 12px; background: var(--card2); border-radius: 8px; }
+	.foe h3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+	.foe .meta { font-size: 13px; color: var(--soft); }
+	table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+	th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+	th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); background: transparent; }
+	td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+	tr.trig td { color: var(--soft); font-style: italic; }
+	.a-ATK { color: var(--red); font-weight: 700; } .a-BLK { color: var(--blue); font-weight: 700; } .a-HEAL { color: var(--green); font-weight: 700; }
+	.a-DRAIN { color: #7a5aa8; font-weight: 700; } .a-DEBUFF, .a-BUFF, .a-SUMMON, .a-MIMIC { color: var(--brass); font-weight: 700; }
+	.tbl-wrap { overflow-x: auto; }
+	.matrix td, .matrix th { text-align: center; }
+	.matrix td:first-child, .matrix th:first-child { text-align: left; }
+	.sort th { cursor: pointer; }
+	.hide { display: none !important; }
+	footer { margin-top: 40px; color: var(--soft); font-size: 13px; }
+	.pill-num { font-variant-numeric: tabular-nums; }
+	.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 14px; }
+	.kv dt { color: var(--soft); } .kv dd { margin: 0; }
+	@media (max-width: 640px) { .enc > summary { grid-template-columns: 1fr; } .enc .stats, .enc .tags { grid-column: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<h1>Encounter guide</h1>
+	<p class="lead">Every enemy, every encounter and every boss in the game as it stands on <code>dev</code> (<span id="build"></span>): health, block, passives, full move tables with the numbers the game really uses, which fights come when, and my read on which build types do well or badly against each one. The numbers come straight from the code. The reads (the "good against", "bad against" and "how to handle it" text) are my analysis, not measured in play: that is what you are here to sense-check.</p>
+
+	<h2 id="flags">Read this first</h2>
+	<div class="grid cols2" id="flags-list"></div>
+
+	<h2 id="when">When you meet what</h2>
+	<div class="grid cols2" id="when-list"></div>
+
+	<h2 id="encounters">Encounters</h2>
+	<div class="bar">
+		<div class="row">
+			<span id="chapter-chips" class="row"></span>
+			<span id="kind-chips" class="row"></span>
+			<input type="search" id="q" placeholder="Search enemies, moves, passives...">
+		</div>
+		<div class="row" style="margin-top:8px">
+			<span class="small">Archetype:</span><span id="arch-chips" class="row"></span>
+			<select id="arch-mode" class="chip" style="padding:3px 6px"><option value="good">good against</option><option value="bad">bad against</option></select>
+		</div>
+		<div class="row" style="margin-top:8px">
+			<label class="s">Your damage per turn <input type="range" id="dpt" min="4" max="60" value="16"> <b id="dpt-v">16</b></label>
+			<label class="s">Your block per turn <input type="range" id="bpt" min="0" max="40" value="6"> <b id="bpt-v">6</b></label>
+			<span class="small">Turns to kill and damage taken are rough: they ignore enemy block, healing and enemies dying early.</span>
+			<button class="chip btn" id="expand">Open all</button>
+			<button class="chip btn" id="theme">Dark / light</button>
+		</div>
+	</div>
+	<div id="enc-list"></div>
+
+	<h2 id="coverage">Coverage by archetype</h2>
+	<p class="lead">How many encounters in each chapter I read as good or bad for each archetype (from the tags on the cards). A build wants a lot of green and little red in the chapter it is in.</p>
+	<div class="card tbl-wrap"><table class="matrix" id="matrix"></table></div>
+
+	<h2 id="enemies">All enemies</h2>
+	<p class="lead">Click a column to sort. "Avg per turn" is the mean over its move table (weighted by weight where it has them); "Best hit" is its biggest single move's average. Numbers include the +20% attack boost.</p>
+	<div class="card tbl-wrap"><table class="sort" id="enemy-table"></table></div>
+
+	<h2 id="status">Statuses and enemy words</h2>
+	<div class="card"><dl class="kv" id="glossary"></dl></div>
+
+	<h2 id="arch">The seven archetypes</h2>
+	<div class="grid cols2" id="arch-list"></div>
+
+	<footer id="foot"></footer>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const NOTES = /*NOTES*/null;
+const FLAGS = /*FLAGS*/null;
+const WHEN = /*WHEN*/null;
+const GLOSSARY = /*GLOSSARY*/null;
+const BUILD = /*BUILD*/null;
+
+const byName = Object.fromEntries(DATA.enemies.map(e => [e.name, e]));
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const f1 = n => (Math.round(n * 10) / 10).toString();
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const STATUS = { debuff_bind: 'Bind', debuff_rot: 'Rot', debuff_mock: 'Mock', debuff_barnacle_bind: 'Barnacle Bind', debuff_stunned: 'Stunned', a2_debuff_kelp: 'Kelp (2 Seaweed)', a3c_debuff_cinder: 'Cinder (2 Embers)', a3c_debuff_bargain: 'Bargain', a3c_debuff_brine: 'Brine (Seaweed)', buff_might: 'Might', buff_balance: 'Balance', buff_spines: 'Spines', buff_shiny_scales: 'Shiny Scales', a2_buff_urchin_spines: 'Barbs' };
+const ARCH = NOTES.archetypes;
+const ARCH_KEYS = Object.keys(ARCH);
+
+$('#build').textContent = BUILD;
+$('#foot').innerHTML = 'Generated ' + BUILD + '. Source: <code>scripts/scEnemies</code>, <code>scActTwo</code>, <code>scActThree*</code>, <code>scMap</code> (encounters) and my own analysis. If a move table here disagrees with the game, the code wins: tell me.';
+
+function timing(m) {
+	if (m.timing === 'first') return 'after slot 1';
+	if (m.timing === 'last') return 'after your last slot';
+	if (typeof m.timing === 'number') return 'after slot ' + m.timing;
+	return 'rolled';
+}
+function moveCell(m) {
+	const t = m.action_type;
+	if (t === 'DRAIN') return 'drains ' + m.dice_value + ' ink';
+	if (t === 'NONE') return m.dice_amount === 0 ? 'nothing' : 'prepares';
+	if (t === 'EXIT') return 'leaves the fight';
+	if (t === 'SUMMON') return 'summons ' + (m.summon || 'help');
+	if (t === 'BUFF' || t === 'DEBUFF') {
+		const s = STATUS[m.debuff] || m.debuff || '';
+		const amt = (m.amount && m.amount !== 1) ? ' ' + (m.amount > 0 ? '+' : '') + m.amount : '';
+		const who = t === 'DEBUFF' ? 'on you' : (m.target === 'other' ? 'to an ally' : 'to itself');
+		return s + amt + ' ' + who + (m.duration === -1 ? ', permanent' : '');
+	}
+	const dice = m.dice_amount + 'd' + m.dice_value + (m.bonus ? (m.bonus > 0 ? '+' : '') + m.bonus : '');
+	const range = m.min !== undefined ? m.min + '-' + m.max + ' (avg ' + f1(m.avg) + ')' : '';
+	let extra = '';
+	if (t.includes('ATK') && m.dice_amount > 1) extra = ' <span class="small">' + m.dice_amount + ' hits, one at a time</span>';
+	if (t === 'MIMIC') extra = ' <span class="small">copies your last action</span>';
+	if (m.base_bonus !== m.bonus && t.includes('ATK')) extra += ' <span class="small">(base +' + m.base_bonus + ')</span>';
+	return '<b>' + dice + '</b> = ' + range + extra;
+}
+function moveRows(e, moves, order) {
+	const weights = moves.filter(m => !m.use_trigger && (m.weight || 0) > 0 && order === 'weighted');
+	const tot = weights.reduce((a, m) => a + m.weight, 0) || 1;
+	let rows = '';
+	moves.forEach((m, i) => {
+		const trig = m.use_trigger ? (m.use_trigger === 'FIRST' ? 'turn 1 only' : m.use_trigger.replace('HEALTH ', 'at ') + '% health') : '';
+		let freq = '';
+		if (trig) freq = trig;
+		else if (order === 'weighted') freq = Math.round(100 * (m.weight || 0) / tot) + '%';
+		else if (order === 'ordered') freq = 'in order (' + (i + 1) + ')';
+		else freq = 'random';
+		rows += '<tr class="' + (trig ? 'trig' : '') + '"><td>' + esc(m.move_name) + (m.mist ? ' <span class="small">(Mist)</span>' : '') + '</td><td class="a-' + m.action_type.split('/')[0] + '">' + m.action_type.replace('MIMIC', 'ECHO') + '</td><td>' + moveCell(m) + '</td><td>' + timing(m) + '</td><td>' + freq + '</td></tr>';
+	});
+	return '<div class="tbl-wrap"><table><tr><th>Move</th><th>Type</th><th>What it does</th><th>Happens</th><th>How often</th></tr>' + rows + '</table></div>';
+}
+function foeHTML(e) {
+	const n = NOTES.enemies[e.name] || {};
+	const orderTxt = { weighted: 'picks by weight', pseudo_random: 'random (never the same move four times in a row)', ordered: 'fixed order' }[e.order] || e.order;
+	let h = '<div class="foe"><h3>' + esc(e.name) + ' <span class="chip ' + (e.cls === 'elite' ? 'elite' : e.cls === 'boss' ? 'boss' : '') + '">' + e.cls + '</span><span class="meta">frame ' + e.frame + ' &middot; <b>' + e.hp + '</b> health' + (e.startBlock ? ' &middot; starts with <b>' + e.startBlock + '</b> block' : '') + ' &middot; ' + orderTxt + ' &middot; gives ' + e.bounty + ' gold</span></h3>';
+	if (n.role) h += '<p style="margin:6px 0">' + esc(n.role) + '</p>';
+	if (e.passive) h += '<p style="margin:6px 0"><b>Passive, ' + esc(e.passive.name) + ':</b> ' + esc(e.passive.desc) + '</p>';
+	if (e.phases) {
+		e.phases.forEach(p => { h += '<h3 style="margin-top:12px">' + esc(p.title) + ' <span class="meta">' + p.hp + ' health &middot; ' + ({ weighted: 'picks by weight', ordered: 'fixed order' }[p.order]) + '</span></h3><p class="small" style="margin:2px 0 6px">' + esc(p.note) + '</p>' + moveRows(e, p.moves, p.order); });
+	} else h += moveRows(e, e.moves, e.order);
+	if (e.turn.atk || e.turn.blk) h += '<p class="small" style="margin:8px 0 0">Average per turn: ' + (e.turn.atk ? '<b>' + f1(e.turn.atk) + '</b> damage ' : '') + (e.turn.blk ? '<b>' + f1(e.turn.blk) + '</b> block ' : '') + (e.turn.heal ? '<b>' + f1(e.turn.heal) + '</b> heal ' : '') + (e.turn.drain ? '<b>' + f1(e.turn.drain) + '</b> ink drained ' : '') + '(before Might and Balance).</p>';
+	if (n.tip) h += '<p style="margin:8px 0 0"><b>Handling it:</b> ' + esc(n.tip) + '</p>';
+	const g = (n.good || []).map(a => '<span class="chip good">' + ARCH[a][0] + '</span>').join(' '), b = (n.bad || []).map(a => '<span class="chip bad">' + ARCH[a][0] + '</span>').join(' ');
+	if (g || b) h += '<p style="margin:8px 0 0">' + (g ? 'Good against it: ' + g + ' ' : '') + (b ? ' Bad against it: ' + b : '') + '</p>';
+	return h + '</div>';
+}
+function peakOf(e) { return Math.max(0, ...(e.phases ? e.phases[0].moves : e.moves).filter(m => (m.action_type || '').includes('ATK') && !m.use_trigger).map(m => m.avg || 0)); }
+function maxOf(e) { return Math.max(0, ...(e.phases ? e.phases[0].moves : e.moves).filter(m => (m.action_type || '').includes('ATK')).map(m => m.max || 0)); }
+
+const encs = DATA.encounters.map(x => {
+	const es = x.enemies.map(n => byName[n]);
+	return { ...x, es, peak: es.reduce((a, e) => a + peakOf(e), 0), notes: NOTES.encounters[x.key] || {} };
+});
+const order = { early: 0, combat: 1, alignment: 2, elite: 3, boss: 4 };
+encs.sort((a, b) => a.chapter - b.chapter || order[a.kind] - order[b.kind] || a.key.localeCompare(b.key, undefined, { numeric: true }));
+const state = { chapter: 0, kinds: new Set(['early', 'combat', 'alignment', 'elite', 'boss']), arch: null, mode: 'good', q: '' };
+
+function title(x) {
+	const counts = {};
+	x.enemies.forEach(n => counts[n] = (counts[n] || 0) + 1);
+	return Object.entries(counts).map(([n, c]) => (c > 1 ? c + ' x ' : '') + n).join(' + ');
+}
+function encHTML(x) {
+	const dpt = +$('#dpt').value, bpt = +$('#bpt').value;
+	const turns = Math.max(1, Math.ceil((x.hp + x.es.reduce((a, e) => a + e.startBlock, 0)) / dpt));
+	const taken = Math.max(0, Math.round(turns * Math.max(0, x.atk - bpt) * 0.65));
+	const d = el('details', 'card enc');
+	d.dataset.key = x.key;
+	const kindLabel = { early: 'Early fight', combat: 'Fight', elite: 'Elite', boss: 'Boss', alignment: 'Crossroads' }[x.kind];
+	d.innerHTML = '<summary><span class="key">' + esc(x.key) + '</span><span class="names">' + esc(title(x)) + '</span><span><span class="chip read-' + (x.notes.read || 'Fair') + '" title="My estimate">' + (x.notes.read || '?') + '</span></span>' +
+		'<span class="stats"><span>' + kindLabel + '</span><span><b>' + x.hp + '</b> health total</span><span><b>' + f1(x.atk) + '</b> damage/turn avg</span><span><b>' + Math.round(x.peak) + '</b> best-hit sum</span><span><b>' + f1(x.blk) + '</b> block/turn</span><span class="est">~<b>' + turns + '</b> turns at ' + dpt + ' dmg, ~<b>' + taken + '</b> damage taken</span></span>' +
+		'<span class="tags">' + (x.notes.good || []).map(a => '<span class="chip good">+ ' + ARCH[a][0] + '</span>').join('') + (x.notes.bad || []).map(a => '<span class="chip bad">- ' + ARCH[a][0] + '</span>').join('') + '</span></summary>' +
+		'<div class="body"><p style="margin:0 0 6px"><b>How to handle it:</b> ' + esc(x.notes.tip || '') + '</p>' + (x.key === 'Elite 3' ? bosunCalc() : '') + x.es.filter((e, i, a) => a.indexOf(e) === i).map(foeHTML).join('') + '</div>';
+	return d;
+}
+function bosunCalc() {
+	const e = byName['The Bosun'];
+	const pin = e.moves.find(m => m.move_name === 'Belaying Pin'), lash = e.moves.find(m => m.move_name === 'Lash');
+	let rows = '';
+	[2, 4, 6, 8, 11].forEach(m => { rows += '<tr><td>' + m + '</td><td class="n">' + f1(pin.avg + pin.dice_amount * m) + ' (max ' + (pin.max + pin.dice_amount * m) + ')</td><td class="n">' + f1(lash.avg + lash.dice_amount * m) + ' (max ' + (lash.max + lash.dice_amount * m) + ')</td></tr>'; });
+	return '<div class="foe"><h3>How fast the Bosun scales</h3><p class="small" style="margin:4px 0">Might applies to every die of every hit. He starts with +2 (Bellow) and gains +1 for each Block die you play, permanently. With a typical 2 to 3 Block dice a turn he is at about +4 by turn 1, +7 by turn 2 and +10 by turn 3.</p><div class="tbl-wrap"><table><tr><th>His Might</th><th class="n">Belaying Pin (2 dice)</th><th class="n">Lash (3 dice)</th></tr>' + rows + '</table></div></div>';
+}
+function render() {
+	const list = $('#enc-list'); list.innerHTML = '';
+	const q = state.q.toLowerCase();
+	let n = 0;
+	encs.forEach(x => {
+		if (state.chapter && x.chapter !== state.chapter) return;
+		if (!state.kinds.has(x.kind)) return;
+		if (state.arch) { const arr = (state.mode === 'good' ? x.notes.good : x.notes.bad) || []; if (!arr.includes(state.arch)) return; }
+		if (q) {
+			const hay = (x.key + ' ' + title(x) + ' ' + (x.notes.tip || '') + ' ' + x.es.map(e => e.name + ' ' + (e.passive ? e.passive.name + ' ' + e.passive.desc : '') + ' ' + (NOTES.enemies[e.name] ? NOTES.enemies[e.name].role : '') + ' ' + [].concat(e.moves, ...(e.phases || []).map(p => p.moves)).map(m => m.move_name).join(' ')).join(' ')).toLowerCase();
+			if (!hay.includes(q)) return;
+		}
+		list.appendChild(encHTML(x)); n++;
+	});
+	if (!n) list.appendChild(el('p', 'small', 'Nothing matches.'));
+}
+
+// controls
+const chRow = $('#chapter-chips');
+[['All', 0], ['Chapter 1: Act 1', 1], ['Chapter 2: the Smugglers\' Reach', 2], ['Chapter 3: the Edge of the Map', 3]].forEach(([t, v]) => {
+	const b = el('button', 'chip btn' + (v === 0 ? ' on' : ''), t); b.onclick = () => { state.chapter = v; [...chRow.children].forEach(c => c.classList.toggle('on', c === b)); render(); }; chRow.appendChild(b);
+});
+const kRow = $('#kind-chips');
+[['Early', 'early'], ['Fights', 'combat'], ['Crossroads', 'alignment'], ['Elites', 'elite'], ['Bosses', 'boss']].forEach(([t, v]) => {
+	const b = el('button', 'chip btn on', t); b.onclick = () => { state.kinds.has(v) ? state.kinds.delete(v) : state.kinds.add(v); b.classList.toggle('on'); render(); }; kRow.appendChild(b);
+});
+const aRow = $('#arch-chips');
+ARCH_KEYS.forEach(k => { const b = el('button', 'chip btn', ARCH[k][0]); b.onclick = () => { state.arch = state.arch === k ? null : k; [...aRow.children].forEach(c => c.classList.toggle('on', c === b && state.arch === k)); render(); }; aRow.appendChild(b); });
+$('#arch-mode').onchange = e => { state.mode = e.target.value; render(); };
+$('#q').oninput = e => { state.q = e.target.value; render(); };
+['dpt', 'bpt'].forEach(id => $('#' + id).oninput = () => { $('#' + id + '-v').textContent = $('#' + id).value; const open = new Set([...document.querySelectorAll('.enc[open]')].map(d => d.dataset.key)); render(); document.querySelectorAll('.enc').forEach(d => { if (open.has(d.dataset.key)) d.open = true; }); });
+let allOpen = false;
+$('#expand').onclick = () => { allOpen = !allOpen; document.querySelectorAll('.enc').forEach(d => d.open = allOpen); $('#expand').textContent = allOpen ? 'Close all' : 'Open all'; };
+$('#theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+
+// flags, when, glossary, archetypes
+FLAGS.forEach(f => { $('#flags-list').appendChild(el('div', 'card flag' + (f.level === 'note' ? ' note' : ''), '<h3>' + esc(f.title) + '</h3><div>' + f.html + '</div>')); });
+WHEN.forEach(w => { $('#when-list').appendChild(el('div', 'card', '<h3>' + esc(w.title) + '</h3><div>' + w.html + '</div>')); });
+GLOSSARY.forEach(([k, v]) => { $('#glossary').appendChild(el('dt', '', esc(k))); $('#glossary').appendChild(el('dd', '', v)); });
+ARCH_KEYS.forEach(k => $('#arch-list').appendChild(el('div', 'card', '<h3>' + ARCH[k][0] + '</h3><p style="margin:4px 0 0">' + esc(ARCH[k][1]) + '</p>')));
+
+// coverage matrix
+(function () {
+	const t = $('#matrix');
+	let h = '<tr><th>Archetype</th>' + [1, 2, 3].map(c => '<th>Ch ' + c + ' good</th><th>Ch ' + c + ' bad</th>').join('') + '</tr>';
+	ARCH_KEYS.forEach(k => {
+		h += '<tr><td>' + ARCH[k][0] + '</td>';
+		[1, 2, 3].forEach(c => {
+			const xs = encs.filter(x => x.chapter === c && x.key !== 'Early 4');
+			const g = xs.filter(x => (x.notes.good || []).includes(k)).length, b = xs.filter(x => (x.notes.bad || []).includes(k)).length;
+			h += '<td style="color:var(--good)">' + g + '</td><td style="color:var(--bad)">' + b + '</td>';
+		});
+		h += '</tr>';
+	});
+	const tot = [1, 2, 3].map(c => encs.filter(x => x.chapter === c && x.key !== 'Early 4').length);
+	h += '<tr><td class="small">Encounters in the chapter</td>' + tot.map(n => '<td colspan="2" class="small">' + n + '</td>').join('') + '</tr>';
+	t.innerHTML = h;
+})();
+
+// enemy table
+(function () {
+	const rows = DATA.enemies.map(e => {
+		const inEnc = encs.filter(x => x.enemies.includes(e.name)).map(x => x.key);
+		return { name: e.name, frame: e.frame, act: e.act, cls: e.cls, hp: e.phases ? e.phases.reduce((a, p) => a + p.hp, 0) : e.hp, block: e.startBlock, avg: e.turn.atk, best: peakOf(e), max: maxOf(e), blk: e.turn.blk, drain: e.turn.drain, passive: e.passive ? e.passive.name : '', inEnc: inEnc.join(', ') };
+	});
+	const cols = [['frame', 'Frame', 'n'], ['name', 'Enemy'], ['act', 'Act', 'n'], ['cls', 'Class'], ['hp', 'Health', 'n'], ['block', 'Start block', 'n'], ['avg', 'Avg per turn', 'n'], ['best', 'Best hit', 'n'], ['max', 'Max roll', 'n'], ['blk', 'Block/turn', 'n'], ['passive', 'Passive'], ['inEnc', 'Appears in']];
+	let sortKey = 'frame', dir = 1;
+	function draw() {
+		rows.sort((a, b) => (typeof a[sortKey] === 'number' ? a[sortKey] - b[sortKey] : String(a[sortKey]).localeCompare(String(b[sortKey]))) * dir);
+		$('#enemy-table').innerHTML = '<tr>' + cols.map(c => '<th class="' + (c[2] || '') + '" data-k="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (dir > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '</tr>' +
+			rows.map(r => '<tr>' + cols.map(c => '<td class="' + (c[2] || '') + '">' + (typeof r[c[0]] === 'number' && c[0] !== 'frame' && c[0] !== 'act' ? f1(r[c[0]]) : esc(r[c[0]])) + '</td>').join('') + '</tr>').join('');
+		document.querySelectorAll('#enemy-table th').forEach(th => th.onclick = () => { const k = th.dataset.k; if (sortKey === k) dir = -dir; else { sortKey = k; dir = 1; } draw(); });
+	}
+	draw();
+})();
+
+render();
+</script>
+</body>
+</html>
