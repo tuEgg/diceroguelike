@@ -407,7 +407,7 @@ function generate_dice_bag() {
 	// Tidepusher die
 	global.die_tidepusher = make_die_struct(
 	    1, 6, "BLK", "BLK", "", "Tidepusher die",
-	    "Overboard. This turn, heal 1 each time your Block fully stops a hit.",
+	    "This turn, heal 1 each time your Block fully stops a hit.",
 		"rare",
 		90,
 	    [
@@ -421,7 +421,6 @@ function generate_dice_bag() {
 	        }
 	    ]
 	);
-	global.die_tidepusher.keywords = ["Overboard"];
 	ds_list_add(global.master_dice_list, clone_die(global.die_tidepusher, ""));
 	
 	// Bulwark die
@@ -1407,17 +1406,28 @@ function generate_dice_bag() {
 	ds_list_add(global.master_dice_list, clone_die(global.die_ballast, ""));
 
 	// The Twofold d4s, one per action (Jared, 2026-12-02): they place like any die and, in a slot set to another action, also do their own
-	// there (process_action twice in oCombat Step; the types never join the slot's, slot_recompute_types)
+	// (process_action twice in oCombat Step). No heal one (the Poultice die, removed 2026-12-03).
 	var _twofold = [
 		{ type: "ATK", name: "Riposte die", text: "Twofold. Deals damage." },
 		{ type: "BLK", name: "Parry die", text: "Twofold. Gains block." },
-		{ type: "HEAL", name: "Poultice die", text: "Twofold. Heals." },
 		{ type: "INTEL", name: "Spyglass die", text: "Twofold. Provides ink." },
 	];
 	for (var _tf = 0; _tf < array_length(_twofold); _tf++) {
 		var _tfd = make_die_struct(1, 4, _twofold[_tf].type, _twofold[_tf].type, "", _twofold[_tf].name, _twofold[_tf].text, "uncommon", 60);
 		_tfd.keywords = ["Twofold"];
 		ds_list_add(global.master_dice_list, clone_die(_tfd, ""));
+	}
+
+	// Overboard d12s (Jared, 2026-12-03): one big roll, then gone for the fight. No other effect.
+	var _overboard_d12 = [
+		{ type: "ATK", name: "Powder Keg die", text: "Overboard. Deals damage." },
+		{ type: "BLK", name: "Lifeboat die", text: "Overboard. Gains block." },
+		{ type: "INTEL", name: "Bottled Chart die", text: "Overboard. Provides ink." },
+	];
+	for (var _ob = 0; _ob < array_length(_overboard_d12); _ob++) {
+		var _obd = make_die_struct(1, 12, _overboard_d12[_ob].type, _overboard_d12[_ob].type, "", _overboard_d12[_ob].name, _overboard_d12[_ob].text, "uncommon", 60);
+		_obd.keywords = ["Overboard"];
+		ds_list_add(global.master_dice_list, clone_die(_obd, ""));
 	}
 	
 	// Add to bag - STARTING DICE SET HERE

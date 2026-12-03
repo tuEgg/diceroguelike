@@ -1695,6 +1695,7 @@ function array_to_ds_list(_arr) {
 
 function deserialise_die(_data) {
     var _base = get_die_by_name(_data.dice_name);
+    if (_base == undefined) return undefined; // a die that has since been removed from the game (Poultice, 2026-12-03)
     var _die = clone_die(_base, "");
     
     // Apply any run-specific modifications

@@ -207,7 +207,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 1,
 		name: "Bilge-Purge Flask",
-		description: "Switch off a slot this turn. Gain 2 plays.",
+		description: "Disable a slot this turn. Gain 2 plays.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
