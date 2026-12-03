@@ -3179,7 +3179,9 @@ function combat_reroll_die(_inst) {
 	var _was = die_face_total(_inst.struct);
 	var _blind = die_is_hidden(_inst.struct); // Mist: the new number isn't shown either
 	combat_seed_next();
-	die_roll_faces(_inst.struct);
+	die_roll_faces(_inst.struct, true);
+	balance_add("rerolls", 1);
+	balance_add("reroll_gain", die_face_total(_inst.struct) - _was);
 	float_text(_inst.x, _inst.y - 70, _blind ? "Rerolled" : string(_was) + " to " + string(die_face_total(_inst.struct)), c_white); // what changed (Jared, 2026-11-22)
 	trigger_die_effects_single(_inst.struct, "on_die_inked", { _die_struct: _inst.struct, redrawn: false });
 	_inst.roll_anim = 18; // it tumbles in place, then lands on the new roll

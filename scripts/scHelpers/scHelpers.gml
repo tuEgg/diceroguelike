@@ -2222,10 +2222,12 @@ function balance_fight_start() {
 
 /// @func balance_turn_start()
 /// @desc oCombat START_TURN. dealt: to enemy health; soaked: your damage their block stopped; block: block you gained;
-///       blocked: hits your block stopped; taken: health you lost; healed: health you gained.
+///       blocked: hits your block stopped; taken: health you lost; healed: health you gained. rolls / rolled / expected
+///       (F444): dice faces rolled as dealt, their total, and what those dice average (die_roll_faces); rerolls /
+///       reroll_gain: ink rerolls and what they added (combat_reroll_die).
 function balance_turn_start() {
 	if (!DEBUG_TOOLS || !instance_exists(oRunManager) || oRunManager.balance_fight == undefined) return;
-	array_push(oRunManager.balance_fight.turns, { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0 });
+	array_push(oRunManager.balance_fight.turns, { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0, rolls: 0, rolled: 0, expected: 0, rerolls: 0, reroll_gain: 0 });
 }
 
 /// @func balance_add(_key, _amount)
@@ -2234,6 +2236,7 @@ function balance_add(_key, _amount) {
 	var _turns = oRunManager.balance_fight.turns;
 	if (array_length(_turns) == 0) balance_turn_start();
 	var _turn = _turns[array_length(_turns) - 1];
+	if (!variable_struct_exists(_turn, _key)) _turn[$ _key] = 0; // a turn saved before the roll fields existed
 	_turn[$ _key] += _amount;
 }
 
@@ -2264,9 +2267,12 @@ function balance_summary() {
 	var _lines = [], _fight_lines = [];
 	if (!instance_exists(oRunManager)) return { chapters: _lines, fights: _fight_lines };
 	var _fights = oRunManager.balance_log.fights;
-	var _keys = ["dealt", "soaked", "block", "blocked", "taken", "healed"];
+	var _keys = ["dealt", "soaked", "block", "blocked", "taken", "healed", "rolls", "rolled", "expected", "rerolls", "reroll_gain"];
+	var _get = function(_turn, _k) { return variable_struct_exists(_turn, _k) ? _turn[$ _k] : 0; }; // older logs lack the roll fields
+	// rolls as a share of their average: 100% is even luck
+	var _luck = function(_rolled, _expected) { return (_expected > 0) ? string(round(100 * _rolled / _expected)) + "%" : "-"; };
 	for (var c = 1; c <= CHAPTER_COUNT; c++) {
-		var _sum = { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0 };
+		var _sum = { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0, rolls: 0, rolled: 0, expected: 0, rerolls: 0, reroll_gain: 0 };
 		var _n_fights = 0, _n_turns = 0;
 		for (var f = 0; f < array_length(_fights); f++) {
 			var _fi = _fights[f];
@@ -2274,7 +2280,7 @@ function balance_summary() {
 			_n_fights++;
 			for (var t = 0; t < array_length(_fi.turns); t++) {
 				_n_turns++;
-				for (var k = 0; k < array_length(_keys); k++) _sum[$ _keys[k]] += _fi.turns[t][$ _keys[k]];
+				for (var k = 0; k < array_length(_keys); k++) _sum[$ _keys[k]] += _get(_fi.turns[t], _keys[k]);
 			}
 		}
 		if (_n_turns == 0) continue;
@@ -2282,16 +2288,22 @@ function balance_summary() {
 		array_push(_lines, "Chapter " + string(c) + ": " + string(_n_fights) + " fights, " + string(_n_turns) + " turns. Per turn: "
 			+ _avg(_sum.dealt, _n_turns) + " dealt (+" + _avg(_sum.soaked, _n_turns) + " into block), "
 			+ _avg(_sum.block, _n_turns) + " block (" + _avg(_sum.blocked, _n_turns) + " used), "
-			+ _avg(_sum.taken, _n_turns) + " taken, " + _avg(_sum.healed, _n_turns) + " healed");
+			+ _avg(_sum.taken, _n_turns) + " taken, " + _avg(_sum.healed, _n_turns) + " healed. Rolls: "
+			+ string(_sum.rolls) + " dice at " + _luck(_sum.rolled, _sum.expected) + " of average, "
+			+ string(_sum.rerolls) + " rerolls (" + (_sum.reroll_gain >= 0 ? "+" : "") + string(_sum.reroll_gain) + ")");
 	}
 	for (var f = 0; f < array_length(_fights); f++) {
 		var _fi = _fights[f];
-		var _dealt = 0, _taken = 0;
-		for (var t = 0; t < array_length(_fi.turns); t++) { _dealt += _fi.turns[t].dealt; _taken += _fi.turns[t].taken; }
+		var _dealt = 0, _taken = 0, _rolled = 0, _expected = 0;
+		for (var t = 0; t < array_length(_fi.turns); t++) {
+			_dealt += _fi.turns[t].dealt; _taken += _fi.turns[t].taken;
+			_rolled += _get(_fi.turns[t], "rolled"); _expected += _get(_fi.turns[t], "expected");
+		}
 		var _names = "";
 		for (var i = 0; i < array_length(_fi.enemies); i++) _names += (i > 0 ? ", " : "") + _fi.enemies[i];
 		array_push(_fight_lines, "Ch" + string(_fi.chapter) + " " + _fi.node + " " + _fi.result + " in " + string(array_length(_fi.turns)) + " turns: "
-			+ _names + ". Dealt " + string(_dealt) + ", took " + string(_taken) + ", HP " + string(_fi.hp_start) + " to " + string(_fi.hp_end));
+			+ _names + ". Dealt " + string(_dealt) + ", took " + string(_taken) + ", HP " + string(_fi.hp_start) + " to " + string(_fi.hp_end)
+			+ ", rolls " + _luck(_rolled, _expected));
 	}
 	return { chapters: _lines, fights: _fight_lines };
 }

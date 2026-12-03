@@ -129,7 +129,7 @@ function deal_single_die( _can_discard_this_turn = true) {
 /// @desc Rolled dice: rolls a die when it's dealt and keeps the result on it (faces, one per die in a "2d4").
 ///       Uses its range and weighting as it is in hand. A die that rolls twice (Accurate) does it now and keeps the
 ///       higher (faces_twice). process_action resolves these faces instead of rolling again.
-function die_roll_faces(_die) {
+function die_roll_faces(_die, _reroll = false) {
 	var _out = get_dice_output(_die, -1, -1, true, "player", true);
 	var _min = _out.min_roll, _max = _out.max_roll;
 	var _dist = [];
@@ -146,8 +146,16 @@ function die_roll_faces(_die) {
 		}
 		array_push(_die.faces, _face);
 	}
+	// balance log (F444): how the roll compares with what this die averages. Ink rerolls are logged by
+	// combat_reroll_die, and a forced face is control, not luck, so neither counts here.
+	var _forced = variable_struct_exists(_die, "forced_roll") && _die.forced_roll != -1;
+	if (!_reroll && !_forced && _min < _max) {
+		balance_add("rolls", array_length(_die.faces));
+		balance_add("rolled", die_face_total(_die));
+		balance_add("expected", array_length(_die.faces) * die_face_expected(_dist, _weight, _min, _max, _out.roll_twice));
+	}
 	// a forced face (Balancing Compass: "its max next time") lands now, as it's dealt
-	if (variable_struct_exists(_die, "forced_roll") && _die.forced_roll != -1) {
+	if (_forced) {
 		for (var f = 0; f < array_length(_die.faces); f++) _die.faces[f] = clamp(_die.forced_roll, _min, _max);
 		_die.forced_roll = -1;
 	}
@@ -156,6 +164,19 @@ function die_roll_faces(_die) {
 		if (_min < _max && die_face_total(_die) <= _min) oCombat.min_rolls_this_turn++; // Undertow die (F242)
 		combat_trigger_effects("on_die_rolled", { _die_struct: _die, face: die_face_total(_die), min_roll: _min, max_roll: _max });
 	}
+}
+
+/// @func die_face_expected(_dist, _weight, _min, _max, _twice)
+/// @desc The average face of one roll: weighted by _dist (every face even if _weight is 0), the higher of two if _twice.
+function die_face_expected(_dist, _weight, _min, _max, _twice) {
+	var _n = _max - _min + 1, _exp = 0, _below = 0;
+	for (var i = 0; i < _n; i++) {
+		var _p = (_weight > 0) ? ((i < array_length(_dist) ? _dist[i] : 0) / _weight) : (1 / _n);
+		var _upto = _below + _p;
+		_exp += (_min + i) * (_twice ? (_upto * _upto - _below * _below) : _p);
+		_below = _upto;
+	}
+	return _exp;
 }
 
 /// @func die_effect_popup(_die, _text, _col)

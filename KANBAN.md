@@ -39,6 +39,7 @@
 | 78: Intent pulse, treasure on the draft, die tip above, early exit, small fixes (2026-12-03) | F410-F417 | `dev` | **Not yet compiled or play-tested.** |
 | 85: Barnacle Titan, Barnacles cycle; Spiked Hull 2 (2026-12-03) | F439, F440 | `dev` | **Not yet compiled or play-tested.** |
 | 86: Titan opens on the big Barrage; Conch shell 1; Kraken 2d3+3 (2026-12-03) | F441, F442, F443 | `dev` | **Not yet compiled or play-tested.** |
+| 87: Balance log tracks luck (2026-12-03) | F444 | `dev` | **Not yet compiled or play-tested.** |
 | 84: Chapter 1 enemy pass 2: Titan, Captain, Flutter (2026-12-03) | F430, F437, F438 | `dev` | **Not yet compiled or play-tested.** |
 | 83: Chapter 1 enemy pass 1 (2026-12-03) | F432-F436 | `dev` | **Not yet compiled or play-tested.** Seagull 9, Baby Kraken 35, Thug, Pufferfish, Brawler, Elizabeak and Bill. |
 | 82: Dice and potion text: Overboard d12s, no Poultice, Tidepusher, Bilge-Purge (2026-12-03) | F427-F429 | `dev` | **Not yet compiled or play-tested.** |
@@ -450,6 +451,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - F428 (2026-12-03) The Poultice die (Twofold heal) is gone. A save holding one loads without it. Tidepusher loses Overboard (it stays in the bag all fight).
 - F429 (2026-12-03) Bilge-Purge Flask reads "Disable a slot this turn. Gain 2 plays."
 - F430 (2026-12-03) Barnacle Titan: 90 health (was 125), a fixed cycle shown two ahead: Harden Shell (Block and Attack 2d6+2), Crushing Slam, Barnacle Bind. The turn after Bind (one play fewer) his shell is Cracked: every hit on him deals 2 more. Was random moves, attacking one turn in three, 15 turns in the first log. Test: F1 > Chapter > boss; the next two moves show on his tag; after Bind, hits show +2.
+- F444 (2026-12-03) Balance log tracks luck: each dealt roll against what that die averages (weighting and roll-twice included), as a % where 100% is even, plus ink rerolls and what they added. Shown per chapter and per fight in F1 > Balance and in tools/balance/summarise.js, which also gives a % per run. Test: play a fight from a GameMaker run; F1 > Balance shows "Rolls: N dice at X% of average, N rerolls (+N)"; reroll a die and the reroll count goes up.
 - F443 (2026-12-03) Baby Kraken's Tentacle Whip is 2d3+3 (was 2d2+2): it never hurt in two runs. Test: fight a Baby Kraken; the intent reads 2d3+3 before the +20%.
 - F442 (2026-12-03) Giant Conch's shell blocks 1 per hit (was 2) and breaks after 15 health lost (was 20): small-dice decks did 3 to 5 a turn into it. Test: fight the Conch; a 4 does 3; the shell counter starts at 15 and it stuns when it reaches 0.
 - F441 (2026-12-03) Barnacle Titan opens on the 3d4 Barrage (starts with 2 Barnacles, so 3 after it), then Wall, then Bind, then the 1d4 and 2d4 Barrages. 110 health (was 80: died in 4 turns to a strong deck). Test: F1 > Chapter > boss; his Barnacles show 3 on turn 1, Wall is 6d4+4 on turn 2, Bind on turn 3 drops them to 0.

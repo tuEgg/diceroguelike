@@ -4,7 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const KEYS = ['dealt', 'soaked', 'block', 'blocked', 'taken', 'healed'];
+const KEYS = ['dealt', 'soaked', 'block', 'blocked', 'taken', 'healed', 'rolls', 'rolled', 'expected', 'rerolls', 'reroll_gain'];
+// rolls as a share of what those dice average: 100% is even luck (F444; older logs have no roll fields)
+const luck = (rolled, expected) => expected > 0 ? Math.round(100 * rolled / expected) + '%' : '-';
 const defaultDir = path.join(process.env.LOCALAPPDATA || '', 'Tides_of_Fortune');
 const args = process.argv.slice(2);
 const targets = args.length ? args : [defaultDir];
@@ -26,7 +28,7 @@ function averages(fights) {
 	for (const f of fights) for (const t of f.turns) { turns++; for (const k of KEYS) sum[k] += t[k] || 0; }
 	if (!turns) return null;
 	const a = Object.fromEntries(KEYS.map(k => [k, sum[k] / turns]));
-	return `${fights.length} fights, ${turns} turns (${fmt(turns / fights.length)} a fight). Per turn: ${fmt(a.dealt)} dealt (+${fmt(a.soaked)} into block), ${fmt(a.block)} block (${fmt(a.blocked)} used), ${fmt(a.taken)} taken, ${fmt(a.healed)} healed`;
+	return `${fights.length} fights, ${turns} turns (${fmt(turns / fights.length)} a fight). Per turn: ${fmt(a.dealt)} dealt (+${fmt(a.soaked)} into block), ${fmt(a.block)} block (${fmt(a.blocked)} used), ${fmt(a.taken)} taken, ${fmt(a.healed)} healed. Rolls: ${sum.rolls} dice at ${luck(sum.rolled, sum.expected)} of average, ${sum.rerolls} rerolls (${sum.reroll_gain >= 0 ? '+' : ''}${sum.reroll_gain})`;
 }
 
 const all = [];
@@ -45,6 +47,15 @@ for (let c = 1; c <= 3; c++) {
 }
 console.log('\nEvery fight:');
 for (const f of all) {
-	const dealt = f.turns.reduce((s, t) => s + t.dealt, 0), taken = f.turns.reduce((s, t) => s + t.taken, 0);
-	console.log(`  ${f.run} Ch${f.chapter} ${f.node.padEnd(5)} ${f.result.padEnd(4)} ${String(f.turns.length).padStart(2)} turns  dealt ${String(dealt).padStart(4)}  took ${String(taken).padStart(3)}  HP ${f.hp_start}->${f.hp_end}/${f.hp_max}  ${f.enemies.join(', ')}`);
+	const tot = k => f.turns.reduce((s, t) => s + (t[k] || 0), 0);
+	const dealt = tot('dealt'), taken = tot('taken');
+	console.log(`  ${f.run} Ch${f.chapter} ${f.node.padEnd(5)} ${f.result.padEnd(4)} ${String(f.turns.length).padStart(2)} turns  dealt ${String(dealt).padStart(4)}  took ${String(taken).padStart(3)}  HP ${f.hp_start}->${f.hp_end}/${f.hp_max}  rolls ${luck(tot('rolled'), tot('expected')).padStart(4)}  ${f.enemies.join(', ')}`);
+}
+
+// luck per run: did one run roll high and another low?
+console.log('\nRolls per run:');
+for (const r of runs) {
+	let rolls = 0, rolled = 0, expected = 0;
+	for (const f of r.log.fights) for (const t of f.turns) { rolls += t.rolls || 0; rolled += t.rolled || 0; expected += t.expected || 0; }
+	console.log(`  ${r.log.id}  ${rolls} dice at ${luck(rolled, expected)} of average`);
 }
