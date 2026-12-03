@@ -204,31 +204,9 @@ function enemy_hp_threshold(_trigger) {
 /// scActTwo and scActThree; this holds only the Act 1 additions. Icons reuse the sDebuffIcon frames until there is art.
 function define_enemy_rules() {
 	// The Bosun and Brawler (Act 1): Block dice make them stronger. A tax, not a lock: nothing stops you blocking.
+	// once a turn: counting every Block die let the Bosun reach +10 Might by turn 3 (F422)
 	passive_grudge = {
 		_id: "grudge",
-		name: "Grudge",
-		duration: 1,
-		amount: 0,
-		desc: "Gains 1 Might each time you play a Block die.",
-		icon_index: 3,
-		debuff: false,
-		color: make_colour_rgb(220, 120, 40),
-		stackable: false,
-		remove_next_turn: false,
-		removal_event: "on_round_end",
-		effects: [
-			{
-				trigger: "on_dice_played_to_slot",
-				modify: function(_ctx) {
-					if (!is_struct(_ctx.owner) || _ctx._d_struct.action_type != "BLK") return;
-					enemy_give_might(_ctx.owner, 1);
-				}
-			}
-		]
-	};
-	// the Brawler's small version: once a turn
-	passive_grudge_small = {
-		_id: "grudge_small",
 		name: "Grudge",
 		duration: 1,
 		amount: 0,
