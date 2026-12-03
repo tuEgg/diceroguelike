@@ -91,7 +91,7 @@ global.keywords = {
 
     "Twofold": {
         colour: make_color_rgb(200, 120, 60),
-        desc: "Fits any slot and adds its action to it. In a slot doing another action, it does both.",
+        desc: "In a slot doing another action, it does both.",
 		index: 11, // drawn in code (draw_keyword_icon)
 		icon_on: ["hand", "slot"]
     },

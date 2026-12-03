@@ -1406,7 +1406,7 @@ function generate_dice_bag() {
 	);
 	ds_list_add(global.master_dice_list, clone_die(global.die_ballast, ""));
 
-	// The Twofold d4s, one per action (Jared, 2026-12-02): they fit any slot that has a type and also do their own action
+	// The Twofold d4s, one per action (Jared, 2026-12-02): they place like any die and, in a slot set to another action, also do their own
 	// there (process_action twice in oCombat Step; the types never join the slot's, slot_recompute_types)
 	var _twofold = [
 		{ type: "ATK", name: "Riposte die", text: "Twofold. Deals damage." },

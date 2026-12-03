@@ -648,8 +648,7 @@ function slot_placement_check(_die_struct, _slot, _slot_i) {
 	for (var n = 0; n < array_length(_die_types); n++) {
 		if (string_pos(_die_types[n], _slot.possible_type)) _matches = true;
 	}
-	// a Twofold die fits any slot that has a type: its own action happens as well as the slot's (Jared, 2026-12-02)
-	if (!_die_neutral && !_slot_empty && !_slot_all && die_has_keyword(_die_struct, "Twofold")) _matches = true;
+	// (a Twofold die follows the same placing rules as any die: Jared, 2026-12-03)
 
 	// an Exclusive die always takes the whole slot: whatever is in it is ejected, as its keyword says. (A slot built by
 	// sacrificing neutral dice has no type yet but does hold dice, so "claim" alone left them in.)
