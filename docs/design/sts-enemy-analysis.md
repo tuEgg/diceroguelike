@@ -173,7 +173,7 @@ Move notation: `2d6+4` = `dice_amount 2, dice_value 6, bonus 4`. Text in quotes 
 
 ### Act 1: the scaling elite Jared asked for
 
-**The Bosun** (elite, HP 66). Gremlin Nob, translated.
+**The Bosun** (elite, HP 66). Gremlin Nob, translated. *Changed 2026-12-03 (F422): Grudge is once a turn and Bellow is +1; the per-die version reached +10 Might by turn 3.*
 - Passive **Grudge**: "Gains 1 Might whenever you play a Block die." Permanent Might stacks (`duration: -1`). Builders count as played (F238), so a Block die that builds a slot counts too.
 - Turn 1 **Bellow** (`use_trigger: FIRST`): BUFF itself 2 permanent Might and nothing else. This is Nob's free turn: it tells the player "hit me now".
 - **Belaying Pin** `2d6+4` ATK (weight 45). **Lash** `3d4+2` ATK, `timing: last` (weight 35). **Brace** `2d4+4` BLK (weight 20), so it isn't a pure race.

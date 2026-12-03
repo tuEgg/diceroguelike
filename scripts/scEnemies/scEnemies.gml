@@ -181,7 +181,7 @@ function define_enemies() {
 	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Haymaker", weight: 60 },
 	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 2, move_name: "Guard", weight: 40 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 15, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge_small), c_white, 1));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 15, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge), c_white, 1));
 
 	// Elite that disrupts intel, echoes attacks, and has 3 protective layers that block damage. Each hit loses 2 damage (1 on the last layer); a layer breaks at 8/10/12 total damage.
 	// (F20) its only move used to be Command, an ally buff, though it always fights alone: now it hums to blot your
@@ -196,9 +196,9 @@ function define_enemies() {
 	var giant_conch = enemy_create("Giant Conch", 16, 1, 55, 50, 0, giant_conch_moves, "weighted", true, passive_conch_layers);
 	ds_list_add(global.enemy_list, enemy_look(giant_conch, c_white, 1));
 
-	// The scaling elite for Act 1: every Block die you play makes him hit harder. Race him, or take a hit instead of a small block.
+	// The scaling elite for Act 1: blocking makes him hit harder (once a turn). Race him, or take a hit instead of a small block.
 	var bosun_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Bellow", timing: "first", debuff: buff_might, amount: 2, duration: -1, weight: 0, use_trigger: "FIRST" },
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Bellow", timing: "first", debuff: buff_might, amount: 1, duration: -1, weight: 0, use_trigger: "FIRST" },
 	    { dice_amount: 2, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Belaying Pin", weight: 45 },
 	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 2, move_name: "Lash", timing: "last", weight: 35 },
 	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Brace", weight: 20 },
