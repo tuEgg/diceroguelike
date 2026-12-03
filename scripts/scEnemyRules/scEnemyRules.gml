@@ -402,7 +402,7 @@ function define_enemy_rules() {
 		_id: "titan_barnacles",
 		name: "Barnacles",
 		duration: 1,
-		amount: 0,
+		amount: 2, // he opens on the big Barrage, which adds the third
 		desc: "Each Barnacle adds a die to his attacks and two to his Wall. With none, every hit on him deals 2 more.",
 		icon_index: 8,
 		debuff: false,

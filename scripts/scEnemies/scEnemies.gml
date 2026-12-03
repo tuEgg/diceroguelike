@@ -61,7 +61,7 @@ function define_enemies() {
 
 	// Basic enemy that has attack, defend and a disabling debuff
 	var baby_kraken_moves = [
-	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: 2, move_name: "Tentacle Whip" },
+	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 3, move_name: "Tentacle Whip" }, // was 2d2+2: harmless at 35 health (2026-12-03)
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 0, move_name: "Coil", timing: "first" },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Bind", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 	];
@@ -184,7 +184,7 @@ function define_enemies() {
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 15, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge), c_white, 1));
 
-	// Elite that disrupts intel, echoes attacks, and has 3 protective layers that block damage. Each hit loses 2 damage (1 on the last layer); a layer breaks at 8/10/12 total damage.
+	// Elite that disrupts intel, echoes attacks, and has a shell: each hit loses 1 damage until it breaks after 15 health lost (passive_conch_layers).
 	// (F20) its only move used to be Command, an ally buff, though it always fights alone: now it hums to blot your
 	// insight, echoes your last action back at you, slams and shelters behind its layers
 	var giant_conch_moves = [
@@ -206,17 +206,18 @@ function define_enemies() {
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 17, 1, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), c_white, 1));
 
-	// Barnacles (Jared, 2026-12-03): a five-turn cycle, not shown ahead (learn it). Bind sheds every Barnacle (bare: hits on him deal 2
-	// more), then three Barrages gain one each and roll a d4 per Barnacle, then the Wall blocks 2d4 a Barnacle.
-	// passive_titan_barnacles in scEnemyRules; stacks_clear / stacks_add / dice_per_stack in oCombat Step.
+	// Barnacles (Jared, 2026-12-03): a five-turn cycle, not shown ahead (learn it). He opens with 2 Barnacles on the big
+	// Barrage (3d4), then the Wall (2d4 a Barnacle), then Bind sheds them all (bare: hits on him deal 2 more), then the
+	// Barrages build back up: 1d4, 2d4, 3d4. passive_titan_barnacles in scEnemyRules; stacks_clear / stacks_add /
+	// dice_per_stack in oCombat Step. 110 health (80 died in 4 turns to a strong deck).
 	var titan_moves = [
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
+	    { dice_amount: 6, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Barnacle Wall", timing: "first", stacks_id: "titan_barnacles", dice_per_stack: 2 },
 	    { dice_amount: 1, dice_value: 6, action_type: "DEBUFF", bonus_amount: 0, move_name: "Barnacle Bind", timing: "last", debuff: debuff_barnacle_bind, amount: 1, duration: 1, stacks_id: "titan_barnacles", stacks_clear: true },
 	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Barnacle Barrage", timing: "last", stacks_id: "titan_barnacles", stacks_add: 1, dice_per_stack: 1 },
-	    { dice_amount: 6, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Barnacle Wall", timing: "first", stacks_id: "titan_barnacles", dice_per_stack: 2 },
 	];
-	var titan = enemy_create("Barnacle Titan", 18, 1, 80, 151, 0, titan_moves, "ordered", false, passive_titan_barnacles);
+	var titan = enemy_create("Barnacle Titan", 18, 1, 110, 151, 0, titan_moves, "ordered", false, passive_titan_barnacles);
 	ds_list_add(global.enemy_list, enemy_look(titan, c_white, 1));
 
 	// -------------------------------

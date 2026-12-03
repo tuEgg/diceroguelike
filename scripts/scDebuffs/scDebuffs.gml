@@ -405,14 +405,14 @@ function define_buffs_and_debuffs() {
 	    ]
 	};
 	
-	// the Giant Conch's shell (Jared, 2026-11-28): one layer. It blocks 2 damage from every hit and breaks once the Conch has
-	// lost 20 health, stunning it. Then it stays broken. A permanent buff is never removed by the usual countdown, so it deletes itself.
+	// the Giant Conch's shell (Jared, 2026-11-28): one layer. It blocks 1 damage from every hit and breaks once the Conch has
+	// lost 15 health, stunning it (was 2 and 20 until 2026-12-03: small-dice decks did 3 to 5 a turn). Then it stays broken. A permanent buff is never removed by the usual countdown, so it deletes itself.
 	passive_conch_layers = {
 		_id: "conch_layers",
 		name: "Conch Shell",
 	    duration: 1,
-		amount: 20,
-	    desc: "Blocks 2 damage from each hit. Breaks after it loses 20 health, stunning it for a turn and giving it +1 Might and Balance.",
+		amount: 15,
+	    desc: "Blocks 1 damage from each hit. Breaks after it loses 15 health, stunning it for a turn and giving it +1 Might and Balance.",
 	    icon_index: 15,
 		debuff: false,
 		color: make_colour_rgb(60, 180, 240),
@@ -424,14 +424,14 @@ function define_buffs_and_debuffs() {
 				trigger: "before_enemy_take_damage",
 	            modify: function(_ctx) {
 					if (variable_struct_exists(_ctx.debuff.state, "broken") && _ctx.debuff.state.broken) return; // waiting to stun, no longer blocks
-						_ctx.amount = max(0, _ctx.amount - 2);
+						_ctx.amount = max(0, _ctx.amount - 1);
 				}
 	        },
 			{
 	            trigger: "on_enemy_take_damage",
 	            modify: function(_ctx) {
 					if (variable_struct_exists(_ctx.debuff.state, "broken") && _ctx.debuff.state.broken) return;
-					// only health actually lost counts towards the 20
+					// only health actually lost counts towards the 15
 					_ctx.debuff.amount -= _ctx.amount;
 					if (_ctx.debuff.amount <= 0) {
 						// the player always gets a free turn (Jared, 2026-12-02): the stun covers the move at the end of its next turn.
