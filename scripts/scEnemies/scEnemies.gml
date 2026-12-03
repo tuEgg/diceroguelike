@@ -65,7 +65,7 @@ function define_enemies() {
 	    { dice_amount: 3, dice_value: 2, action_type: "BLK", bonus_amount: 0, move_name: "Coil", timing: "first" },
 	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Bind", timing: "last", debuff: debuff_bind, amount: 1, duration: 1 },
 	];
-	var baby_kraken = enemy_create("Baby Kraken", 2, 1, 28, 16, 0, baby_kraken_moves, "pseudo_random");
+	var baby_kraken = enemy_create("Baby Kraken", 2, 1, 35, 16, 0, baby_kraken_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, baby_kraken);
 
 	// Moderate enemy that builds up block over time, doesn't lose it between turns.
@@ -77,13 +77,14 @@ function define_enemies() {
 	var turtle = enemy_create("Turtle", 3, 1, 16, 18, 32, turtle_moves, "pseudo_random", false, passive_turtle_shell);
 	ds_list_add(global.enemy_list, turtle);
 
-	// Moderate enemy with a first turn buff!
+	// Grows a Spine with every hit that gets through (stung back for 1). Eject Spines (1d2 a Spine) once it has 3, always at 5
+	// (Jared, 2026-12-03; passive_puffer_spines in scEnemyRules). It starts with 1.
 	var pufferfish_moves = [
-	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Eject Spines", weight: 50 }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Inflate Spines", timing: "first", weight: 0, use_trigger: "FIRST", debuff: buff_spines, amount: 1, duration: -1 }, // Mock
-	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }  // Duck
+	    { dice_amount: 3, dice_value: 4, action_type: "ATK", bonus_amount: 6, move_name: "Puff Charge", weight: 50 },
+	    { dice_amount: 3, dice_value: 2, action_type: "ATK", bonus_amount: 0, move_name: "Eject Spines", timing: "last", weight: 50, stacks_id: "puffer_spines", stacks_min: 3, stacks_force: 5, dice_per_stack: true },
+	    { dice_amount: 2, dice_value: 4, action_type: "BLK", bonus_amount: 2, move_name: "Roll", weight: 50 }
 	];
-	var pufferfish = enemy_create("Pufferfish", 4, 1, 28, 17, 0, pufferfish_moves, "weighted");
+	var pufferfish = enemy_create("Pufferfish", 4, 1, 38, 17, 0, pufferfish_moves, "weighted", false, passive_puffer_spines);
 	ds_list_add(global.enemy_list, pufferfish);
 
 	// Elite that buffs others and summons minions to the fight.
@@ -111,7 +112,7 @@ function define_enemies() {
 	    { dice_amount: 2, dice_value: 2, action_type: "ATK", bonus_amount: -1, move_name: "Peck", timing: "first" },
 	    { dice_amount: 1, dice_value: 2, action_type: "BLK", bonus_amount: 2, move_name: "Evade" },
 	];
-	var seagull = enemy_create("Seagull", 7, 1, 6, 8, 0, seagull_moves, "pseudo_random");
+	var seagull = enemy_create("Seagull", 7, 1, 9, 8, 0, seagull_moves, "pseudo_random");
 	ds_list_add(global.enemy_list, enemy_look(seagull, c_white, 1));
 
 	// Basic enemy that has attack and defend.
@@ -125,7 +126,7 @@ function define_enemies() {
 	// Moderate enemy that has a debuff
 	var thug_moves = [
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 5, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Mock", timing: "last", debuff: debuff_mock, amount: 1, duration: 1 }, // Mock
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Mock", timing: "last", debuff: debuff_mock, amount: 1, duration: 1, no_repeat: true }, // never twice in a row (Jared, 2026-12-03)
 	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
 	];
 	var thug = enemy_create("Thug", 9, 1, 28, 17, 0, thug_moves, "pseudo_random");
@@ -133,20 +134,20 @@ function define_enemies() {
 
 	// Comes in a pair with Bill, has a debuff, and a passive.
 	var elizabeak_moves = [
-	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Flutter", timing: "last", debuff: buff_might, amount: -1, duration: 1, weight: 30},
+	    { dice_amount: 1, dice_value: 1, action_type: "DEBUFF", bonus_amount: 0, move_name: "Flutter", timing: "last", debuff: debuff_flutter, amount: 1, duration: 1, weight: 30}, // your Might goes to Bill
 	    { dice_amount: 2, dice_value: 2, action_type: "BLK/ATK", bonus_amount: 3, move_name: "Flap", weight: 70 },
 	    { dice_amount: 2, dice_value: 2, action_type: "HEAL", bonus_amount: 3, move_name: "Rest", timing: "last", use_trigger: "HEALTH 50", weight: 0 },
 	];
-	var elizabeak = enemy_create("Elizabeak", 10, 1, 12, 8, 0, elizabeak_moves, "weighted", false, passive_heartache);
+	var elizabeak = enemy_create("Elizabeak", 10, 1, 20, 8, 0, elizabeak_moves, "weighted", false, passive_heartache);
 	ds_list_add(global.enemy_list, enemy_look(elizabeak, c_white, 1));
 
 	// Comes in a pair with Elizabeak, has a buff, and a passive.
 	var bill_moves = [
 	    { dice_amount: 2, dice_value: 3, action_type: "ATK", bonus_amount: 2, move_name: "Heavy Swing", timing: "last" }, // Heavy Swing
-	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Sharpen Cutlass", timing: "first", debuff: buff_might, amount: 1, duration: -1 }, // Mock
+	    { dice_amount: 1, dice_value: 1, action_type: "BUFF", bonus_amount: 0, move_name: "Shield Wing", timing: "first", debuff: buff_barrier, amount: 1, duration: -1 }, // a Barrier on him and Elizabeak
 	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Parry" }  // Duck
 	];
-	var bill = enemy_create("Bill", 11, 1, 16, 17, 0, bill_moves, "pseudo_random", false, passive_heartache);
+	var bill = enemy_create("Bill", 11, 1, 32, 17, 0, bill_moves, "pseudo_random", false, passive_heartache);
 	ds_list_add(global.enemy_list, enemy_look(bill, c_white, 1));
 
 	// Moderate enemy that aims, fires, reloads on a cycle.
@@ -178,7 +179,7 @@ function define_enemies() {
 
 	// Teaches Grudge cheaply before the Bosun tests it (docs/design/sts-enemy-analysis.md).
 	var brawler_moves = [
-	    { dice_amount: 1, dice_value: 6, action_type: "ATK", bonus_amount: 4, move_name: "Haymaker", weight: 60 },
+	    { dice_amount: 1, dice_value: 4, action_type: "ATK", bonus_amount: 10, move_name: "Haymaker", weight: 60 },
 	    { dice_amount: 2, dice_value: 3, action_type: "BLK", bonus_amount: 2, move_name: "Guard", weight: 40 },
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("Brawler", 15, 1, 26, 16, 0, brawler_moves, "weighted", false, passive_grudge), c_white, 1));

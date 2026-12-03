@@ -54,7 +54,7 @@ switch (state) {
 			
 			// pick this turn's move by the enemy's move_order (triggers below can override it)
 			var _prev_move = enemy.move_number;
-			enemy.move_number = enemy_pick_move_index(enemy);
+			enemy.move_number = enemy_pick_allowed_move_index(enemy); // skips moves it can't use yet or just used (enemy_move_allowed)
 			
 			var _intent_move = enemy_data.moves[| enemy.move_number];
 			
@@ -84,6 +84,13 @@ switch (state) {
 				}
 			}
 			
+			// a move forced by stacks (the Pufferfish ejects at 5 Spines: stacks_force)
+			if (!_forced) {
+				for (var i = 0; i < ds_list_size(enemy_data.moves); i++) {
+					var _move = enemy_data.moves[| i];
+					if (variable_struct_exists(_move, "stacks_force") && enemy_stacks(enemy, _move.stacks_id) >= _move.stacks_force) { _intent_move = _move; _forced = true; break; }
+				}
+			}
 			if (_forced && enemy_data.move_order == "ordered") enemy.move_number = _prev_move; // the cycle did not advance
 			// the other HEALTH n triggers, after the rest so a FIRST or PRIORITY move wins without using the trigger up
 			if (!_forced) {
@@ -99,6 +106,8 @@ switch (state) {
 				}
 			}
 			
+			// a die for every stack (Eject Spines: 1d2 a Spine), counted now
+			if (variable_struct_exists(_intent_move, "dice_per_stack")) _intent_move.dice_amount = max(1, enemy_stacks(enemy, _intent_move.stacks_id));
 			// sets the move and rolls its dice now, so intel can reveal the exact result
 			enemy_set_intent(enemy, _intent_move);
 			// and where in your queue it happens (the timeline, F193); each enemy keeps a letter and colour all fight

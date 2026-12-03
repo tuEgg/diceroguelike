@@ -40,6 +40,65 @@ function enemy_buff_remove(_enemy, _inst) {
 	if (_at != -1) ds_list_delete(_enemy.debuffs, _at);
 }
 
+/// @func enemy_stacks(_enemy, _id)
+/// @desc The amount on an enemy's buff (its stacks), 0 if it has none.
+function enemy_stacks(_enemy, _id) {
+	var _inst = enemy_buff_find(_enemy, _id);
+	return (_inst == undefined) ? 0 : _inst.amount;
+}
+
+/// @func enemy_move_allowed(_enemy, _move)
+/// @desc Can the picker give this move this turn? A move with `stacks_id` and `stacks_min` needs that many stacks of the
+///       buff (the Pufferfish's Eject Spines); a `no_repeat` move is never used twice in a row (the Thug's Mock).
+function enemy_move_allowed(_enemy, _move) {
+	if (variable_struct_exists(_move, "stacks_min") && enemy_stacks(_enemy, _move.stacks_id) < _move.stacks_min) return false;
+	if (variable_struct_exists(_move, "no_repeat") && _move.no_repeat) {
+		var _n = ds_list_size(_enemy.move_history);
+		if (_n > 0 && is_struct(_enemy.move_history[| _n - 1]) && _enemy.move_history[| _n - 1].move_name == _move.move_name) return false;
+	}
+	return true;
+}
+
+/// @func enemy_pick_allowed_move_index(_enemy)
+/// @desc enemy_pick_move_index, picking again while the move isn't allowed (enemy_move_allowed). Falls back to the first
+///       allowed move with weight and no trigger.
+function enemy_pick_allowed_move_index(_enemy) {
+	var _moves = _enemy.data.moves;
+	var _index = enemy_pick_move_index(_enemy);
+	if (enemy_move_allowed(_enemy, _moves[| _index])) return _index;
+	repeat (12) {
+		_index = enemy_pick_move_index(_enemy);
+		if (enemy_move_allowed(_enemy, _moves[| _index])) return _index;
+	}
+	for (var i = 0; i < ds_list_size(_moves); i++) {
+		var _m = _moves[| i];
+		if (variable_struct_exists(_m, "use_trigger")) continue;
+		if (variable_struct_exists(_m, "weight") && _m.weight <= 0) continue;
+		if (enemy_move_allowed(_enemy, _m)) return i;
+	}
+	return _index;
+}
+
+/// @func enemy_flutter_steal(_enemy)
+/// @desc Elizabeak's Flutter: all your Might goes to Bill (to Elizabeak if Bill is down).
+function enemy_flutter_steal(_enemy) {
+	var _at = -1;
+	for (var i = 0; i < ds_list_size(global.player_debuffs); i++) {
+		if (global.player_debuffs[| i].template._id == "might") { _at = i; break; }
+	}
+	if (_at == -1) return;
+	var _n = global.player_debuffs[| _at].amount;
+	if (_n <= 0) return;
+	ds_list_delete(global.player_debuffs, _at);
+	var _to = _enemy;
+	for (var i = 0; i < ds_list_size(oCombat.room_enemies); i++) {
+		var _e = oCombat.room_enemies[| i];
+		if (!_e.dead && _e.data.name == "Bill") { _to = _e; break; }
+	}
+	enemy_give_might(_to, _n);
+	float_text(_to.pos_x, _to.pos_y - 160, "+" + string(_n) + " Might", c_white);
+}
+
 /// @func enemy_damage_player(_enemy, _amount)
 /// @desc A flat hit on the player from an enemy, through process_action (so block counts and the hit shows).
 function enemy_damage_player(_enemy, _amount) {
@@ -235,5 +294,105 @@ function define_enemy_rules() {
 			}
 		]
 	};
-	array_push(global.status_glossary, passive_grudge);
+	// The Pufferfish (Jared, 2026-12-03): every hit that gets through adds a Spine and is stung back for 1. At 3 Spines it
+	// can Eject them (1d2 a Spine, enemy_move_allowed); at 5 it must (the trigger loop in oCombat Step). Ejecting empties them.
+	passive_puffer_spines = {
+		_id: "puffer_spines",
+		name: "Spines",
+		duration: 1,
+		amount: 1,
+		desc: "Gains a Spine each time it takes damage, and deals 1 back. Ejects them at 3 or more, always at 5.",
+		icon_index: 7,
+		debuff: false,
+		color: make_colour_rgb(100, 60, 0),
+		stackable: false,
+		remove_next_turn: false,
+		removal_event: "on_round_end",
+		show_amount: true,
+		amount_label: "Spines",
+		effects: [
+			{
+				trigger: "on_enemy_take_damage",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target) return;
+					var _owner = _ctx.owner;
+					_ctx.debuff.amount += 1;
+					with (oCombat) process_action("player", 0, 1, 0, _owner, -1, "ATK");
+				}
+			},
+			{
+				trigger: "on_enemy_turn_end",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target) return;
+					if (_ctx.target.intent.move.move_name == "Eject Spines") _ctx.debuff.amount = 0;
+				}
+			}
+		]
+	};
+
+	// Elizabeak's Flutter: the carrier on your side; when her move lands, your Might goes to Bill
+	debuff_flutter = {
+		_id: "flutter",
+		name: "Flutter",
+		duration: 1,
+		amount: 1,
+		desc: "Takes your Might and gives it to Bill.",
+		icon_index: 3,
+		debuff: true,
+		color: make_colour_rgb(200, 120, 200),
+		stackable: false,
+		remove_next_turn: true,
+		removal_event: "on_round_end",
+		effects: [
+			{
+				trigger: "on_enemy_turn_end",
+				modify: function(_ctx) {
+					if (!is_string(_ctx.owner) || !is_struct(_ctx.target) || !variable_struct_exists(_ctx.target, "intent")) return;
+					var _m = _ctx.target.intent.move;
+					if (!variable_struct_exists(_m, "debuff") || !is_struct(_m.debuff) || _m.debuff._id != "flutter") return;
+					enemy_flutter_steal(_ctx.target);
+				}
+			}
+		]
+	};
+
+	// Bill's Barrier: stops the next hit whole, then is gone. Bill's move gives it to every ally too.
+	buff_barrier = {
+		_id: "barrier",
+		name: "Barrier",
+		duration: 1,
+		amount: 1,
+		desc: "Stops the next hit.",
+		icon_index: 8,
+		debuff: false,
+		color: make_colour_rgb(150, 200, 255),
+		stackable: false,
+		remove_next_turn: false,
+		removal_event: "on_round_end",
+		effects: [
+			{
+				trigger: "before_enemy_take_damage",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target || _ctx.amount <= 0) return;
+					_ctx.amount = 0;
+					float_text(_ctx.owner.pos_x, _ctx.owner.pos_y - 160, "Barrier", c_white);
+					enemy_buff_remove(_ctx.owner, _ctx.debuff);
+				}
+			},
+			{
+				trigger: "on_enemy_turn_end",
+				modify: function(_ctx) {
+					if (!is_struct(_ctx.owner) || _ctx.owner != _ctx.target) return;
+					var _m = _ctx.target.intent.move;
+					if (!variable_struct_exists(_m, "debuff") || !is_struct(_m.debuff) || _m.debuff._id != "barrier") return;
+					for (var i = 0; i < ds_list_size(oCombat.room_enemies); i++) {
+						var _e = oCombat.room_enemies[| i];
+						if (_e == _ctx.owner || _e.dead || enemy_buff_find(_e, "barrier") != undefined) continue;
+						apply_buff(_e, oRunManager.buff_barrier, 1, 1, false, { source: _ctx.owner, index: -1 }, true);
+					}
+				}
+			}
+		]
+	};
+	array_push(global.status_glossary, passive_grudge, passive_puffer_spines, debuff_flutter, buff_barrier);
 }
