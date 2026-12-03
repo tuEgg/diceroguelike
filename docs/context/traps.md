@@ -11,7 +11,7 @@ Each one cost a round of fixes. One line for what happened, one for the rule. Ad
 - **A summoned enemy must set `turn_done = true`**, or it acts as an uncounted extra turn.
 - **A debuff meant to repeat per turn goes on `on_enemy_turn_end`** (through `a2_move_landed`), not on the move, or repeated applications add nothing.
 - **`on_enemy_take_damage` fires before HP is reduced**; the amount is health lost after block. Anything reading current HP there sees the old value.
-- **Stun can leave state stale** (Conch kept a stale stun until it set `state.broken`). When a buff can be stunned or removed mid-effect, check what its state says afterwards.
+- **Stun can leave state stale** (Conch kept a stale stun until it set `state.broken`). When a buff can be stunned or removed mid-effect, check what its state says afterwards. Stun only through `enemy_stun`, never `apply_buff(debuff_stunned)` directly: it carries the stun into the next turn and never stuns an enemy that has already acted.
 - **A phase table must repeat the attack boost** (`enemy_apply_attack_boost`) or phase 2 hits 20% softer than phase 1.
 - **Edit scripts through exact-anchor Node scripts when a file has CRLF.** Multi-line regex edits missed on line endings and indentation. Keep each file's line endings.
 - **Never put backticks and quotes in a bash heredoc to write a doc.** It corrupts the text. Write the file with the Write tool.

@@ -434,12 +434,10 @@ function define_buffs_and_debuffs() {
 					// only health actually lost counts towards the 15
 					_ctx.debuff.amount -= _ctx.amount;
 					if (_ctx.debuff.amount <= 0) {
-						// the player always gets a free turn (Jared, 2026-12-02): the stun covers the move at the end of its next turn.
-						// It already acted this turn: a stun now would leave a stale Stunned move in its pool (it only clears when the
-						// enemy next acts), so the shell stays on, no longer blocking, and the stun lands at the start of its next turn.
-						// It hasn't acted yet: it is stunned now too, and again at the start of the next turn (two moves lost)
+						// enemy_stun gives the player a whole free turn (now if it hasn't acted, and all of its next turn). The
+						// shell stays on, no longer blocking, until the next turn starts, where it gives Might and Balance
 						_ctx.debuff.state.broken = true;
-						if (!_ctx.target.turn_done) apply_buff(_ctx.target, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
+						enemy_stun(_ctx.target);
 					}
 				}
 	        },
@@ -449,7 +447,6 @@ function define_buffs_and_debuffs() {
 					if (!is_struct(_ctx.owner)) return;
 					if (!variable_struct_exists(_ctx.debuff.state, "broken") || !_ctx.debuff.state.broken) return;
 					enemy_buff_remove(_ctx.owner, _ctx.debuff);
-					apply_buff(_ctx.owner, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
 					// the broken shell leaves it angrier: +1 Might and +1 Balance for the rest of the fight
 					apply_buff(_ctx.owner, oRunManager.buff_might, 1, 1, false, { source: _ctx.owner, index: -1 }, true);
 					apply_buff(_ctx.owner, oRunManager.buff_balance, 1, 1, false, { source: _ctx.owner, index: -1 }, true);

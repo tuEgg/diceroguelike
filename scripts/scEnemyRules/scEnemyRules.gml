@@ -13,8 +13,18 @@ function enemy_look(_enemy, _tint, _size, _act = undefined) {
 }
 
 /// @func enemy_stun(_enemy)
-/// @desc Stun an enemy for its next turn (the same call the Giant Conch makes).
+/// @desc Every stun goes through here. A stun always gives you a whole free turn (Jared, 2026-12-03): during your turn it
+///       stuns the enemy now if it hasn't acted, and again for the whole of its next turn (stun_next, applied in oCombat
+///       START_TURN before on_turn_start). One that already acted isn't stunned now: its "Stunned" move only clears when
+///       it acts, so it would stay in the pool.
 function enemy_stun(_enemy) {
+	if (_enemy.dead) return;
+	var _turn_start = instance_exists(oCombat) && oCombat.state == CombatState.START_TURN;
+	if (!_turn_start) {
+		_enemy.stun_next = true;
+		if (_enemy.turn_done) return;
+	}
+	if (enemy_buff_find(_enemy, "stunned") != undefined) return;
 	apply_buff(_enemy, oRunManager.debuff_stunned, 1, 1, oRunManager.debuff_stunned.remove_next_turn, { source: "player", index: -1 }, false);
 }
 

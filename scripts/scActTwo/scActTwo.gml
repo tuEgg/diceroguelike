@@ -2,11 +2,9 @@
 // Rules are buff templates (a2_ prefix) on oRunManager, given to an enemy as its passive or applied by a move.
 
 /// @func a2_stun_safe(_e)
-/// @desc Stun an enemy for the turn it is in. A stun only clears itself when the enemy then acts, so one that has already
-///       acted this turn is never stunned (its "Stunned" move would stay in the pool). Returns true if it is stunned now.
+/// @desc Stun an enemy (enemy_stun: now if it hasn't acted, and all of its next turn). Returns false only if it is dead.
 function a2_stun_safe(_e) {
-	if (_e.dead || _e.turn_done) return false;
-	if (enemy_buff_find(_e, "stunned") != undefined) return true;
+	if (_e.dead) return false;
 	enemy_stun(_e);
 	return true;
 }
@@ -36,12 +34,12 @@ function a2_clam_pay(_owner, _inst) {
 }
 
 /// @func a2_aloft_ground(_e, _inst)
-/// @desc Aloft: the fourth hit of a turn brings it down. It is stunned (next turn if it already acted) and takes full damage
-///       for the rest of the turn.
+/// @desc Aloft: the third hit of a turn brings it down. It is stunned (enemy_stun: a whole turn) and takes full damage until
+///       that stunned turn is over.
 function a2_aloft_ground(_e, _inst) {
 	_inst.state.grounded = true;
 	float_text(_e.pos_x, _e.pos_y - 160, "Grounded", c_white);
-	if (!a2_stun_safe(_e)) _inst.state.stun_next = true;
+	a2_stun_safe(_e);
 }
 
 /// @func a2_impound_pick()
@@ -210,13 +208,14 @@ function define_act_two_rules() {
 		]
 	};
 
-	// Albatross: half damage from each hit, and four hits in one turn bring it down. The white number is hits left.
+	// Albatross: half damage from each hit, and three hits in one turn bring it down (was four until 2026-12-03). The white
+	// number is hits left.
 	a2_passive_aloft = {
 		_id: "a2_aloft",
 		name: "Aloft",
 		duration: 1,
-		amount: 4,
-		desc: "Takes half damage from each hit. Four hits in a turn knock it down.",
+		amount: 3,
+		desc: "Takes half damage from each hit. Three hits in a turn ground it: stunned for a turn and taking full damage.",
 		icon_index: 12,
 		debuff: false,
 		color: make_colour_rgb(170, 210, 235),
@@ -236,17 +235,17 @@ function define_act_two_rules() {
 				}
 			},
 			{
-				// a knock-down that came after it had acted is stunned at the start of the next turn; the hit count and
-				// the grounded state reset every turn, so the hits must land within one turn
+				// the hit count resets every turn, so the hits must land within one turn. Grounded, it stays down through
+				// its stunned turn (the stun is already on: START_TURN applies stun_next first) and flies again after
 				trigger: "on_turn_start",
 				modify: function(_ctx) {
 					if (!is_struct(_ctx.owner)) return;
-					if (a2_state_flag(_ctx.debuff.state, "stun_next")) {
-						_ctx.debuff.state.stun_next = false;
-						a2_stun_safe(_ctx.owner);
+					if (a2_state_flag(_ctx.debuff.state, "grounded") && enemy_buff_find(_ctx.owner, "stunned") != undefined) {
+						_ctx.debuff.amount = 0;
+						return;
 					}
 					_ctx.debuff.state.grounded = false;
-					_ctx.debuff.amount = 4;
+					_ctx.debuff.amount = 3;
 				}
 			}
 		]
@@ -483,15 +482,7 @@ function define_act_two_rules() {
 					if (_left <= 0 || _left > _o.max_hp / 2) return;
 					_ctx.debuff.state.done = true;
 					float_text(_o.pos_x, _o.pos_y - 160, "Rattled", c_white);
-					if (!a2_stun_safe(_o)) _ctx.debuff.state.stun_next = true; // it already acted: stunned as next turn starts
-				}
-			},
-			{
-				trigger: "on_turn_start",
-				modify: function(_ctx) {
-					if (!is_struct(_ctx.owner) || !a2_state_flag(_ctx.debuff.state, "stun_next")) return;
-					_ctx.debuff.state.stun_next = false;
-					a2_stun_safe(_ctx.owner);
+					a2_stun_safe(_o);
 				}
 			}
 		]

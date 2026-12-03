@@ -156,6 +156,14 @@ switch (state) {
 			turn_count: turn_count,
 		};
 		
+		// a stun from last turn covers this whole turn too (enemy_stun); before on_turn_start, so rules see it (Aloft)
+		for (var e = 0; e < ds_list_size(room_enemies); e++) {
+			var _se = room_enemies[| e];
+			if (_se.dead || !variable_struct_exists(_se, "stun_next") || !_se.stun_next) continue;
+			_se.stun_next = false;
+			enemy_stun(_se);
+		}
+
 		dice_hidden = false; // Mist (an enemy rule sets it again in on_turn_start)
 		combat_trigger_effects("on_turn_start", turn_start_data);
 		// Balance earned last turn (Balanced die rolled its max)
