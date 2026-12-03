@@ -436,6 +436,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - F362 F1 > O on the map shows world_state, boss_preview, book_open_scale, pages_alpha, chapter_end_alpha, new_run_offering, ui_layer: for the chapter-start soft-lock.
 - F424 (2026-12-03) Reward pages never move on by themselves: Next or Exit only. (A pick could land after you had already pressed Next and close the page after it.) Test: take a die and press Next at once; the next page stays open.
 - F425 (2026-12-03) Corsair's Gambit: 1 play per enemy, no minimum of 2. Test: use it against one enemy; you gain 1 play.
+- F431 (2026-12-03) Encounter guide sliders start at 9 damage and 5 block a turn: Jared's first chapter 1 balance log (9 fights, 53 turns: 9.2 to health, 5.3 block, 2.6 taken). Chapters 2 and 3 still need real numbers.
 - F427 (2026-12-03) Three Overboard d12s, no other effect, uncommon, 60 gold: Powder Keg (Attack), Lifeboat (Block), Bottled Chart (Ink). Test: F1 > Dice gives each; it rolls 1 to 12 and is gone for the fight after its slot acts.
 - F428 (2026-12-03) The Poultice die (Twofold heal) is gone. A save holding one loads without it. Tidepusher loses Overboard (it stays in the bag all fight).
 - F429 (2026-12-03) Bilge-Purge Flask reads "Disable a slot this turn. Gain 2 plays."
