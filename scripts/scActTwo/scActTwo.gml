@@ -507,7 +507,7 @@ function define_act_two_enemies() {
 	    { dice_amount: 2, dice_value: 4, action_type: "ATK", bonus_amount: 3, move_name: "Dive", timing: "last", weight: 60 },
 	    { dice_amount: 1, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Ride the Wind", weight: 40 },
 	];
-	ds_list_add(global.enemy_list, enemy_look(enemy_create("Albatross", 30, 1, 48, 17, 0, albatross_moves, "weighted", false, a2_passive_aloft), c_white, 1, 2));
+	ds_list_add(global.enemy_list, enemy_look(enemy_create("Albatross", 30, 1, 38, 17, 0, albatross_moves, "weighted", false, a2_passive_aloft), c_white, 1, 2));
 
 	// Eats your ink: Block for every ink you hold when it acts.
 	var ink_eater_moves = [
