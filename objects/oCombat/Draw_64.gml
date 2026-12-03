@@ -1369,7 +1369,6 @@ if (show_rewards) {
 		reward_back_hover = lerp(reward_back_hover, (_back_hover && !instance_exists(oDiceParticle)) ? 1.2 : 1.0, 0.2);
 		if (_back_hover && mouse_check_button_pressed(mb_left) && instance_number(oDiceParticle) == 0) {
 			rewards_stage--;
-			reward_auto_t = 0;
 			for (var s = 0; s < ds_list_size(reward_scale); s++) reward_scale[| s] = 0.1;
 		}
 	}
@@ -1377,18 +1376,11 @@ if (show_rewards) {
 	// Update animation
 	reward_next_hover = lerp(reward_next_hover, next_hover ? 1.2 : 1.0, 0.2);
 	
-	// a die or keepsake taken: the page moves on by itself once it has flown to the bag (playtest, Jared 2026-11-22)
-	var _stage_kind = reward_list[| rewards_stage - 1];
-	// (the items page too, once every pick is made: on the last page that ends the rewards and the room, Jared 2026-11-24)
-	var _taken_here = (_stage_kind == "dice" && rewards_dice_taken) || (_stage_kind == "keepsakes" && rewards_keepsake_taken) || (_stage_kind == "consumables" && rewards_consumables_second_taken);
-	reward_auto_t = (_taken_here && rewards_stage == rewards_max_stage) ? reward_auto_t + 1 : 0; // not on a page you went back to
-	var _auto_next = reward_auto_t > game_get_speed(gamespeed_fps) * 0.5;
-	if ((next_hover && mouse_check_button_pressed(mb_left)) || _auto_next) {
-		reward_auto_t = 0;
+	// pages never move on by themselves (Jared, 2026-12-03: a late pick could close the page after the one it was made on)
+	if (next_hover && mouse_check_button_pressed(mb_left)) {
 		if (rewards_stage < ds_list_size(reward_list)) {
 			// (skipping a dice or keepsake page no longer counts as taking it: Back brings it back, and you can still pick, Jared 2026-12-03)
 			rewards_stage++;
-			rewards_max_stage = max(rewards_max_stage, rewards_stage);
 
 			for (var s = 0; s < ds_list_size(reward_scale); s++) {
 				reward_scale[| s] = 0.1;

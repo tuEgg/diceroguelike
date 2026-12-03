@@ -290,7 +290,7 @@ function define_items() {
 		sprite: sConsumables,
 		index: 3,
 		name: "Corsair's Gambit",
-		description: "Gain 1 play per enemy this turn, minimum 2.",
+		description: "Gain 1 play per enemy this turn.",
 		type: "consumable",
 		dragging: false,
 		distribution: "",
@@ -311,8 +311,8 @@ function define_items() {
 				return dice_exist;
 			},
 			modify: function(_context) {
-				// select a random die in play and upgrade it
-				oCombat.dice_allowed_this_turn_bonus += max(2, ds_list_size(oCombat.room_enemies)); // F24: at least 2
+				// one play per enemy (the F24 minimum of 2 is gone, Jared 2026-12-03)
+				oCombat.dice_allowed_this_turn_bonus += ds_list_size(oCombat.room_enemies);
 				oCombat.dice_played_scale = 1.5;
 				particle_emit( device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), "burst", c_teal);
 				// when we eventually have multiple enemies, use a loop

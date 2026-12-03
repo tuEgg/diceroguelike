@@ -1658,8 +1658,8 @@ function eject_dice_in_slot(_slot, _slot_pos, _all) {
 	
 	for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
 		var die = _slot.dice_list[| d];
-		if (die_has_keyword(die, "Twofold") && _slot.possible_type != "" && _slot.possible_type != "None") continue; // it acts beside the slot's type, never changes it
-				
+		// (a Twofold die adds its type like any die, so the slot can be switched to it: Jared, 2026-12-03)
+
 		// only add new unique types
 		var parts = string_split(die.possible_type, " ");
 		var total = array_length(parts);
@@ -2848,15 +2848,11 @@ function slot_recompute_types(_slot) {
 	var _def = variable_struct_exists(_slot, "defined_type") ? _slot.defined_type : "None";
 	var _types = [];
 	if (_def != "None" && _def != "") _types = string_split(_def, " ");
-	// a Twofold die never adds its type to a slot that has one (it does its own action on the side); alone it does
-	for (var _pass = 0; _pass < 2; _pass++) {
-		if (_pass == 1 && array_length(_types) > 0) break;
-		for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
-			if (die_has_keyword(_slot.dice_list[| d], "Twofold") != (_pass == 1)) continue;
-			var _parts = string_split(_slot.dice_list[| d].possible_type, " ");
-			for (var p = 0; p < array_length(_parts); p++) {
-				if (_parts[p] != "None" && _parts[p] != "" && !array_contains(_types, _parts[p])) array_push(_types, _parts[p]);
-			}
+	// every die adds its types, Twofold too, so the slot can be switched to a Twofold die's action (Jared, 2026-12-03)
+	for (var d = 0; d < ds_list_size(_slot.dice_list); d++) {
+		var _parts = string_split(_slot.dice_list[| d].possible_type, " ");
+		for (var p = 0; p < array_length(_parts); p++) {
+			if (_parts[p] != "None" && _parts[p] != "" && !array_contains(_types, _parts[p])) array_push(_types, _parts[p]);
 		}
 	}
 	if (array_length(_types) == 0) {
