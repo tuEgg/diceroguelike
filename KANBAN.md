@@ -40,6 +40,7 @@
 | 85: Barnacle Titan, Barnacles cycle; Spiked Hull 2 (2026-12-03) | F439, F440 | `dev` | **Not yet compiled or play-tested.** |
 | 86: Titan opens on the big Barrage; Conch shell 1; Kraken 2d3+3 (2026-12-03) | F441, F442, F443 | `dev` | **Not yet compiled or play-tested.** |
 | 87: Balance log tracks luck (2026-12-03) | F444 | `dev` | **Not yet compiled or play-tested.** |
+| 88: Debug: start at Chapter 2 or 3 with loot; ` opens the menu (2026-12-03) | F445 | `dev` | **Not yet compiled or play-tested.** |
 | 84: Chapter 1 enemy pass 2: Titan, Captain, Flutter (2026-12-03) | F430, F437, F438 | `dev` | **Not yet compiled or play-tested.** |
 | 83: Chapter 1 enemy pass 1 (2026-12-03) | F432-F436 | `dev` | **Not yet compiled or play-tested.** Seagull 9, Baby Kraken 35, Thug, Pufferfish, Brawler, Elizabeak and Bill. |
 | 82: Dice and potion text: Overboard d12s, no Poultice, Tidepusher, Bilge-Purge (2026-12-03) | F427-F429 | `dev` | **Not yet compiled or play-tested.** |
@@ -451,6 +452,7 @@ Pulled from the GDD's 0.1 goals plus the playtest notes. To be cut down in discu
 - F428 (2026-12-03) The Poultice die (Twofold heal) is gone. A save holding one loads without it. Tidepusher loses Overboard (it stays in the bag all fight).
 - F429 (2026-12-03) Bilge-Purge Flask reads "Disable a slot this turn. Gain 2 plays."
 - F430 (2026-12-03) Barnacle Titan: 90 health (was 125), a fixed cycle shown two ahead: Harden Shell (Block and Attack 2d6+2), Crushing Slam, Barnacle Bind. The turn after Bind (one play fewer) his shell is Cracked: every hit on him deals 2 more. Was random moves, attacking one turn in three, 15 turns in the first log. Test: F1 > Chapter > boss; the next two moves show on his tag; after Bind, hits show +2.
+- F445 (2026-12-03) Debug menu: ` opens and closes it as well as F1. Chapter tab: "Chapter 2 + loot" / "Chapter 3 + loot" jump forward after adding, per chapter skipped, 7 random dice (1 rare), 1 basic die thrown out, 2 dice a size up, 5 keepsakes (1 boss), an item and 80 gold, all from the game's reward pools. Test: new run, on the map press ` > Chapter > Chapter 3 + loot; the bag has about 14 more dice, 10 more keepsakes, the quartermaster's offer shows, then the chapter 3 boss page.
 - F444 (2026-12-03) Balance log tracks luck: each dealt roll against what that die averages (weighting and roll-twice included), as a % where 100% is even, plus ink rerolls and what they added. Shown per chapter and per fight in F1 > Balance and in tools/balance/summarise.js, which also gives a % per run. Test: play a fight from a GameMaker run; F1 > Balance shows "Rolls: N dice at X% of average, N rerolls (+N)"; reroll a die and the reroll count goes up.
 - F443 (2026-12-03) Baby Kraken's Tentacle Whip is 2d3+3 (was 2d2+2): it never hurt in two runs. Test: fight a Baby Kraken; the intent reads 2d3+3 before the +20%.
 - F442 (2026-12-03) Giant Conch's shell blocks 1 per hit (was 2) and breaks after 15 health lost (was 20): small-dice decks did 3 to 5 a turn into it. Test: fight the Conch; a 4 does 3; the shell counter starts at 15 and it stuns when it reaches 0.

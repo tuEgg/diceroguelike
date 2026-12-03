@@ -140,7 +140,10 @@ function debug_menu_step() {
 
 	var dbg = global.dbg;
 
-	if (keyboard_check_pressed(vk_f1)) {
+	// F1, or ` (read as the typed character, so it's the key left of 1 on UK and US keyboards alike)
+	var _backtick = keyboard_check_pressed(vk_anykey) && keyboard_lastchar == "`";
+	if (_backtick) keyboard_lastchar = "";
+	if (keyboard_check_pressed(vk_f1) || _backtick) {
 		if (dbg.open) debug_menu_close(); else debug_menu_open();
 	}
 
@@ -333,6 +336,73 @@ function debug_goto_chapter(_target) {
 	// the quartermaster's offer is a popup that start_new_chapter raised, and closing the menu reset the layer
 	if (variable_instance_exists(oRunManager, "new_run_offering") && oRunManager.new_run_offering) global.ui_layer = UI_LAYER.POPUP;
 	debug_say("Chapter " + string(oWorldManager.chapter));
+}
+
+/// @func debug_chapter_loot()
+/// @desc Roughly what a chapter of play leaves you with, from the game's own reward pools, mostly at random (F445).
+///       Numbers from the play-test logs (2026-12-03: about 11 dice and 5 keepsakes over chapter 1): 7 dice (one rare,
+///       the boss's), 1 basic die thrown out, 2 dice a size up, 4 keepsakes and a boss keepsake, an item, 80 gold.
+///       The quartermaster's die comes from start_new_chapter itself. Returns what it gave, as text.
+function debug_chapter_loot() {
+	var _list = ds_list_create();
+	var _dice = 0, _keeps = 0, _items = 0, _ups = 0, _thrown = "";
+	generate_dice_rewards(_list, global.master_dice_list, 6, "all", "all", rmMap);
+	generate_dice_rewards(_list, global.master_dice_list, 1, "rare", "all", rmMap);
+	for (var i = 0; i < ds_list_size(_list); i++) { ds_list_add(global.dice_bag, clone_die(_list[| i], "")); _dice++; }
+	ds_list_clear(_list);
+
+	// a workbench visit: one basic die thrown out, two dice a size up (never a coin or past a d12)
+	var _basic = [];
+	for (var i = 0; i < ds_list_size(global.dice_bag); i++) {
+		var _n = global.dice_bag[| i].name;
+		if (_n == "Attack" || _n == "Block" || _n == "Ink" || _n == "Generic die") array_push(_basic, i);
+	}
+	if (array_length(_basic) > 0 && ds_list_size(global.dice_bag) > 8) {
+		var _at = _basic[irandom(array_length(_basic) - 1)];
+		_thrown = global.dice_bag[| _at].name;
+		ds_list_delete(global.dice_bag, _at);
+	}
+	repeat (2) {
+		var _can = [];
+		for (var i = 0; i < ds_list_size(global.dice_bag); i++) {
+			var _v = global.dice_bag[| i].dice_value;
+			if (_v > 2 && _v < 12) array_push(_can, global.dice_bag[| i]);
+		}
+		if (array_length(_can) == 0) break;
+		var _d = _can[irandom(array_length(_can) - 1)];
+		_d.dice_value += 2;
+		die_size_changed(_d);
+		_ups++;
+	}
+
+	generate_keepsake_rewards(_list, global.rollable_keepsake_list, 4);
+	for (var i = 0; i < ds_list_size(_list); i++) { gain_keepsake(_list[| i]); _keeps++; }
+	ds_list_clear(_list);
+	generate_keepsake_rewards(_list, global.boss_keepsake_list, 1);
+	for (var i = 0; i < ds_list_size(_list); i++) { gain_keepsake(_list[| i]); _keeps++; }
+	ds_list_clear(_list);
+
+	if (get_first_free_item_slot() != -1) {
+		generate_item_rewards(_list, global.master_item_list, 1, "none", "all", rmMap);
+		for (var i = 0; i < ds_list_size(_list); i++) { gain_item(_list[| i]); _items++; }
+	}
+	ds_list_destroy(_list);
+
+	oRunManager.credits += 80;
+	return "+" + string(_dice) + " dice, " + string(_ups) + " upgraded" + ((_thrown != "") ? ", " + _thrown + " thrown out" : "")
+		+ ", +" + string(_keeps) + " keepsakes, +" + string(_items) + " item, +80 gold";
+}
+
+/// @func debug_start_at_chapter(_target)
+/// @desc Jump forward like debug_goto_chapter, first adding a chapter's worth of loot for each chapter skipped (F445).
+function debug_start_at_chapter(_target) {
+	if (!debug_in_run()) exit;
+	if (room != rmMap) { debug_say("Go to the map first"); exit; }
+	if (_target > CHAPTER_COUNT || oWorldManager.chapter >= _target) { debug_say("Only forward, to a later chapter"); exit; }
+	var _said = "";
+	repeat (_target - oWorldManager.chapter) _said = debug_chapter_loot();
+	debug_goto_chapter(_target);
+	debug_say("Chapter " + string(_target) + ". Per chapter skipped: " + _said);
 }
 
 /// A value as short text for the overlay.
@@ -641,7 +711,7 @@ function debug_menu_draw() {
 			yy += row_h * 1.5;
 
 			var keys = [
-				["F1 / Escape",	"Open and close this menu"],
+				["F1 / ` / Escape",	"Open and close this menu"],
 				["F2 / F3 / F4", "Game speed x1 / x2 / x4"],
 				["Space",		"Kill all enemies and finish the fight"],
 				["Backspace",	"An enemy hits you for 20"],
@@ -874,6 +944,17 @@ function debug_menu_draw() {
 			for (var i = 2; i <= CHAPTER_COUNT; i++) {
 				if (debug_button(cx + half_w * (i - 2), yy, half_w, row_h, "Chapter " + string(i), oWorldManager.chapter == i, room == rmMap && oWorldManager.chapter < i)) {
 					debug_goto_chapter(i);
+				}
+			}
+			yy += row_h * 1.5;
+
+			debug_label(cx, yy + 6, "Start at, with loot for each chapter skipped:");
+			yy += row_h;
+			debug_label(cx, yy + 6, "7 dice (1 rare), 1 basic die out, 2 dice a size up, 5 keepsakes (1 boss), 1 item, 80 gold", c_silver);
+			yy += row_h;
+			for (var i = 2; i <= CHAPTER_COUNT; i++) {
+				if (debug_button(cx + half_w * (i - 2), yy, half_w, row_h, "Chapter " + string(i) + " + loot", false, room == rmMap && oWorldManager.chapter < i)) {
+					debug_start_at_chapter(i);
 				}
 			}
 			yy += row_h * 1.5;
