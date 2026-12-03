@@ -1064,13 +1064,13 @@ function define_keepsakes() {
 	ks_spiked_hull = {
 	    _id: "spiked_hull",
 	    name: "Spiked Hull",
-	    desc: "When your Block fully stops an enemy's hit, deal 3 damage to it.",
+	    desc: "When your Block fully stops an enemy's hit, deal 2 damage to it.",
 		sub_image: 48,
 		state: { busy: false },
 	    trigger: function(event, data) {
 			if (event == "on_hit_fully_blocked" && is_struct(data.enemy) && !data.enemy.dead && !self.state.busy) {
 				self.state.busy = true; // its own hit can't set off another (an enemy with Spines hits back, you block it...)
-				with (oCombat) process_action(data.enemy, 0, 3, 0, "player", -1, "ATK", undefined, undefined, 0);
+				with (oCombat) process_action(data.enemy, 0, 2, 0, "player", -1, "ATK", undefined, undefined, 0); // 2, was 3: multi-dice attacks hit one die at a time (2026-12-03)
 				self.state.busy = false;
 				trigger_keepsake_visual();
 			}

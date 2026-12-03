@@ -206,7 +206,7 @@ function define_enemies() {
 	];
 	ds_list_add(global.enemy_list, enemy_look(enemy_create("The Bosun", 17, 1, 66, 45, 0, bosun_moves, "weighted", true, passive_grudge), c_white, 1));
 
-	// Barnacles (Jared, 2026-12-03): a five-turn cycle, shown two ahead. Bind sheds every Barnacle (bare: hits on him deal 2
+	// Barnacles (Jared, 2026-12-03): a five-turn cycle, not shown ahead (learn it). Bind sheds every Barnacle (bare: hits on him deal 2
 	// more), then three Barrages gain one each and roll a d4 per Barnacle, then the Wall blocks 2d4 a Barnacle.
 	// passive_titan_barnacles in scEnemyRules; stacks_clear / stacks_add / dice_per_stack in oCombat Step.
 	var titan_moves = [
@@ -217,7 +217,6 @@ function define_enemies() {
 	    { dice_amount: 6, dice_value: 4, action_type: "BLK", bonus_amount: 4, move_name: "Barnacle Wall", timing: "first", stacks_id: "titan_barnacles", dice_per_stack: 2 },
 	];
 	var titan = enemy_create("Barnacle Titan", 18, 1, 80, 151, 0, titan_moves, "ordered", false, passive_titan_barnacles);
-	titan.show_next = 2;
 	ds_list_add(global.enemy_list, enemy_look(titan, c_white, 1));
 
 	// -------------------------------
