@@ -285,6 +285,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 	            if (_target.block_amount > 0) {
 	                block_used = clamp(final_damage, 0, _target.block_amount);
 	                _target.block_amount -= block_used;
+					balance_add("soaked", block_used);
 	                final_damage -= block_used;
 	
 	                var num = spawn_floating_number(_target, block_used, -1, global.color_block, -1, -1, _dice_list_index);
@@ -310,6 +311,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 					_target.hit_t = current_time; // a white flash (oCombat Draw GUI)
 					if (final_damage >= 8) screen_shake(min(10, 2 + final_damage * 0.4)); // a big hit lands
 					run_stat_add("damage_dealt", final_damage);
+					balance_add("dealt", final_damage);
 					run_stat_max("biggest_hit", final_damage);
 	            }
 
@@ -372,6 +374,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 	            if (player_block_amount > 0) {
 	                block_used = clamp(final_damage, 0, player_block_amount);
 	                player_block_amount -= block_used;
+					balance_add("blocked", block_used);
 	                final_damage -= block_used;
 
 	                var num = spawn_floating_number("player", block_used, -1, global.color_block, -1, -1, _dice_list_index);
@@ -391,6 +394,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 					player_hit_t = current_time; // a white flash on your ship
 					screen_shake(clamp(2 + final_damage * 0.5, 3, 12)); // you feel every hit, more the bigger it is
 					run_stat_add("damage_taken", final_damage);
+					balance_add("taken", final_damage);
 					combat_trigger_effects("on_player_damaged", { enemy: _source, amount: final_damage }); // health lost to an enemy hit (enemy rules, scEnemyRules)
 				
 	            }
@@ -425,6 +429,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 				
 	        } else if (_target == "player") {
 	            player_block_amount += amount;
+				balance_add("block", amount);
 				
 				var ctx = {
 					block_gained: amount,
@@ -464,6 +469,7 @@ function process_action(_target, _dice_amount, _dice_value, _bonus_amount, _sour
 					particle_emit(_source.pos_x, _source.pos_y, "burst", c_lime);
 				}
 	        } else if (_target == "player") {
+				balance_add("healed", min(amount, global.player_max_hp - global.player_hp));
 	            global.player_hp = min(global.player_max_hp, global.player_hp + amount);
 				if (room == rmCombat) {
 					particle_emit(global.player_x, global.player_y, "burst", c_lime);
@@ -1337,6 +1343,7 @@ function win_fight() {
 		run_stat_add("fights_won", 1);
 		if (oWorldManager.current_node_type == NODE_TYPE.ELITE) run_stat_add("elites_won", 1);
 		if (oWorldManager.current_node_type == NODE_TYPE.BOSS) run_stat_add("bosses_won", 1);
+		balance_fight_end("won"); // F423 testing only
 
 		// pop up rewards screen - dice reward - offered 3 dice, choose 1 to keep and credits
 		reward_dice_options = ds_list_create();
@@ -1486,6 +1493,7 @@ function discard_dice_in_play(_all = false) {
 					global.player_hp = max(0, global.player_hp - 3);
 					spawn_floating_number("player", 3, -1, c_red, -1, -1, 0);
 					run_stat_add("damage_taken", 3);
+					balance_add("taken", 3);
 				}
 			}
 

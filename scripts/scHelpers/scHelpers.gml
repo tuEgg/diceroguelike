@@ -1914,6 +1914,7 @@ function lose_run() {
 			for (var i = 0; i < array_length(_names); i++) _cause += ((i == 0) ? "" : (i == array_length(_names) - 1 ? " and " : ", ")) + _names[i];
 		}
 	}
+	balance_fight_end("lost"); // testing only (F423)
 	run_end(false, _cause); // deletes the save and shows the summary
 }
 
@@ -2163,6 +2164,148 @@ function run_stat_add(_key, _amount) {
 function run_stat_max(_key, _value) {
 	if (!instance_exists(oRunManager) || oRunManager.run_over != undefined) return;
 	oRunManager.run_stats[$ _key] = max(oRunManager.run_stats[$ _key], _value);
+}
+
+// =====================================================================
+// BALANCE LOG (F423, testing only): what you deal, block and take each turn of every fight, for tuning the enemies.
+// oRunManager.balance_log is saved with the run; balance_log_write puts it in the save folder after every fight
+// (balance_<run>.json, read by tools/balance/summarise.js). F1 > Balance shows the averages and copies them.
+// Everything here does nothing outside DEBUG_TOOLS.
+// =====================================================================
+
+/// @func balance_log_new()
+function balance_log_new() {
+	var _t = date_current_datetime();
+	var _two = function(_n) { return (_n < 10 ? "0" : "") + string(_n); };
+	var _id = string(date_get_year(_t)) + _two(date_get_month(_t)) + _two(date_get_day(_t)) + "-" + _two(date_get_hour(_t)) + _two(date_get_minute(_t)) + _two(date_get_second(_t));
+	return { id: _id, game_version: GAME_VERSION, fights: [] };
+}
+
+/// @func balance_fight_start()
+/// @desc oCombat Create, once the enemies are in. A fight started from the debug menu is node "debug" (not counted in
+///       the averages).
+function balance_fight_start() {
+	if (!DEBUG_TOOLS || !instance_exists(oRunManager) || !instance_exists(oWorldManager)) return;
+	var _node = "fight";
+	if (oWorldManager.current_node == undefined) _node = "debug";
+	else if (oWorldManager.current_node_type == NODE_TYPE.ELITE) _node = "elite";
+	else if (oWorldManager.current_node_type == NODE_TYPE.BOSS) _node = "boss";
+	var _enemies = [];
+	for (var i = 0; i < ds_list_size(oCombat.room_enemies); i++) {
+		var _e = oCombat.room_enemies[| i];
+		if (is_struct(_e) && is_struct(_e.data)) array_push(_enemies, _e.data.name);
+	}
+	var _bag = [];
+	if (ds_safe_exists(global.dice_bag, ds_type_list)) {
+		for (var i = 0; i < ds_list_size(global.dice_bag); i++) array_push(_bag, global.dice_bag[| i].name);
+	}
+	var _keepsakes = [];
+	if (ds_safe_exists(oRunManager.keepsakes, ds_type_list)) {
+		for (var i = 0; i < ds_list_size(oRunManager.keepsakes); i++) array_push(_keepsakes, oRunManager.keepsakes[| i].name);
+	}
+	var _fight = {
+		chapter: oWorldManager.chapter,
+		node: _node,
+		enemies: _enemies,
+		hp_start: global.player_hp,
+		hp_max: global.player_max_hp,
+		hp_end: global.player_hp,
+		result: "left",		// "won" / "lost" once it ends; "left" if you quit it from the debug menu
+		bag: _bag,
+		keepsakes: _keepsakes,
+		turns: [],
+	};
+	array_push(oRunManager.balance_log.fights, _fight);
+	oRunManager.balance_fight = _fight;
+}
+
+/// @func balance_turn_start()
+/// @desc oCombat START_TURN. dealt: to enemy health; soaked: your damage their block stopped; block: block you gained;
+///       blocked: hits your block stopped; taken: health you lost; healed: health you gained.
+function balance_turn_start() {
+	if (!DEBUG_TOOLS || !instance_exists(oRunManager) || oRunManager.balance_fight == undefined) return;
+	array_push(oRunManager.balance_fight.turns, { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0 });
+}
+
+/// @func balance_add(_key, _amount)
+function balance_add(_key, _amount) {
+	if (!DEBUG_TOOLS || room != rmCombat || !instance_exists(oRunManager) || oRunManager.balance_fight == undefined) return;
+	var _turns = oRunManager.balance_fight.turns;
+	if (array_length(_turns) == 0) balance_turn_start();
+	var _turn = _turns[array_length(_turns) - 1];
+	_turn[$ _key] += _amount;
+}
+
+/// @func balance_fight_end(_result)
+/// @desc win_fight ("won") and lose_run ("lost"). Writes the log file.
+function balance_fight_end(_result) {
+	if (!DEBUG_TOOLS || !instance_exists(oRunManager) || oRunManager.balance_fight == undefined) return;
+	oRunManager.balance_fight.result = _result;
+	oRunManager.balance_fight.hp_end = global.player_hp;
+	oRunManager.balance_fight = undefined;
+	balance_log_write();
+}
+
+/// @func balance_log_write()
+/// @desc Desktop only: the web build has no folder to read it from.
+function balance_log_write() {
+	if (!DEBUG_TOOLS || !instance_exists(oRunManager) || os_browser != browser_not_a_browser) return;
+	var _file = file_text_open_write("balance_" + oRunManager.balance_log.id + ".json");
+	if (_file < 0) return;
+	file_text_write_string(_file, json_stringify(oRunManager.balance_log));
+	file_text_close(_file);
+}
+
+/// @func balance_summary()
+/// @desc { chapters, fights }: a line per chapter (fights, turns, per-turn averages; map fights only) and a line per
+///       fight, oldest first.
+function balance_summary() {
+	var _lines = [], _fight_lines = [];
+	if (!instance_exists(oRunManager)) return { chapters: _lines, fights: _fight_lines };
+	var _fights = oRunManager.balance_log.fights;
+	var _keys = ["dealt", "soaked", "block", "blocked", "taken", "healed"];
+	for (var c = 1; c <= CHAPTER_COUNT; c++) {
+		var _sum = { dealt: 0, soaked: 0, block: 0, blocked: 0, taken: 0, healed: 0 };
+		var _n_fights = 0, _n_turns = 0;
+		for (var f = 0; f < array_length(_fights); f++) {
+			var _fi = _fights[f];
+			if (_fi.chapter != c || _fi.node == "debug") continue;
+			_n_fights++;
+			for (var t = 0; t < array_length(_fi.turns); t++) {
+				_n_turns++;
+				for (var k = 0; k < array_length(_keys); k++) _sum[$ _keys[k]] += _fi.turns[t][$ _keys[k]];
+			}
+		}
+		if (_n_turns == 0) continue;
+		var _avg = function(_v, _n) { return string_format(_v / _n, 0, 1); };
+		array_push(_lines, "Chapter " + string(c) + ": " + string(_n_fights) + " fights, " + string(_n_turns) + " turns. Per turn: "
+			+ _avg(_sum.dealt, _n_turns) + " dealt (+" + _avg(_sum.soaked, _n_turns) + " into block), "
+			+ _avg(_sum.block, _n_turns) + " block (" + _avg(_sum.blocked, _n_turns) + " used), "
+			+ _avg(_sum.taken, _n_turns) + " taken, " + _avg(_sum.healed, _n_turns) + " healed");
+	}
+	for (var f = 0; f < array_length(_fights); f++) {
+		var _fi = _fights[f];
+		var _dealt = 0, _taken = 0;
+		for (var t = 0; t < array_length(_fi.turns); t++) { _dealt += _fi.turns[t].dealt; _taken += _fi.turns[t].taken; }
+		var _names = "";
+		for (var i = 0; i < array_length(_fi.enemies); i++) _names += (i > 0 ? ", " : "") + _fi.enemies[i];
+		array_push(_fight_lines, "Ch" + string(_fi.chapter) + " " + _fi.node + " " + _fi.result + " in " + string(array_length(_fi.turns)) + " turns: "
+			+ _names + ". Dealt " + string(_dealt) + ", took " + string(_taken) + ", HP " + string(_fi.hp_start) + " to " + string(_fi.hp_end));
+	}
+	return { chapters: _lines, fights: _fight_lines };
+}
+
+/// @func balance_summary_text()
+/// @desc The summary as text, for the clipboard.
+function balance_summary_text() {
+	var _s = balance_summary();
+	var _out = "Tides of Fortune " + GAME_VERSION + ", run " + oRunManager.balance_log.id + "
+";
+	for (var i = 0; i < array_length(_s.chapters); i++) _out += _s.chapters[i] + "
+";
+	for (var i = 0; i < array_length(_s.fights); i++) _out += _s.fights[i] + "
+";
+	return _out;
 }
 
 /// @func run_end(_won, _cause)

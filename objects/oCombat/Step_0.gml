@@ -29,6 +29,7 @@ dice_delay = dice_delay_base * combat_delay_scale();
 switch (state) {
     case CombatState.START_TURN:
 		turn_count++;
+		balance_turn_start(); // F423 testing only
 		combat_seed_next(); // this turn's enemy moves roll from here
 		player_turn_done = false;
 		intel_rewrite_used = false;

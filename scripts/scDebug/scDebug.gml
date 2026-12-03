@@ -24,7 +24,7 @@ function debug_menu_init() {
 		scroll: 0,
 		prev_ui_layer: UI_LAYER.BASE,
 
-		tabs: ["Run", "Fight", "Chapter", "Combat", "Dice", "Keepsakes", "Items", "Events", "Rooms", "Hotkeys"],
+		tabs: ["Run", "Fight", "Chapter", "Combat", "Dice", "Keepsakes", "Items", "Events", "Rooms", "Balance", "Hotkeys"],
 
 		// Fight builder
 		enemy_names: ["Deckhand", "Baby Kraken", "Seagull", "Thug", "Pirate Ruffian", "Parrot", "Peg-leg", "Elizabeak", "Bill",
@@ -663,6 +663,45 @@ function debug_menu_draw() {
 				debug_label(cx, yy, keys[k][0], c_aqua);
 				debug_label(cx + third_w, yy, keys[k][1]);
 				yy += row_h;
+			}
+		break;
+
+		// -------------------------------------------------------------
+		// F423: your per-turn numbers this run, for tuning the enemies (scHelpers BALANCE LOG)
+		case "Balance":
+			if (!in_run) {
+				debug_label(cx, cy, "Start a run first.");
+				break;
+			}
+			var yy = cy;
+			if (debug_button(cx, yy, half_w, row_h, "Copy summary")) {
+				clipboard_set_text(balance_summary_text());
+				debug_say("Summary copied");
+			}
+			if (debug_button(cx + half_w, yy, half_w, row_h, "Copy full log (JSON)")) {
+				clipboard_set_text(json_stringify(oRunManager.balance_log));
+				debug_say("Full log copied");
+			}
+			yy += row_h * 1.5;
+			draw_set_color(c_silver);
+			var _where = "Written after every fight: " + game_save_id + "balance_" + oRunManager.balance_log.id + ".json";
+			draw_text_ext(cx, yy, _where, -1, cw);
+			yy += string_height_ext(_where, -1, cw) + 10;
+			var _sum = balance_summary();
+			if (array_length(_sum.fights) == 0) debug_label(cx, yy, "No fights logged yet.");
+			draw_set_color(c_white);
+			for (var i = 0; i < array_length(_sum.chapters); i++) {
+				draw_text_ext(cx, yy, _sum.chapters[i], -1, cw);
+				yy += string_height_ext(_sum.chapters[i], -1, cw) + 6;
+			}
+			yy += 10;
+			// newest fight first, as many as fit
+			draw_set_color(c_aqua);
+			for (var i = array_length(_sum.fights) - 1; i >= 0; i--) {
+				var _h = string_height_ext(_sum.fights[i], -1, cw);
+				if (yy + _h > cy + ch) break;
+				draw_text_ext(cx, yy, _sum.fights[i], -1, cw);
+				yy += _h + 4;
 			}
 		break;
 

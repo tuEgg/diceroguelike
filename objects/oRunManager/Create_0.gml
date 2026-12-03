@@ -309,6 +309,8 @@ new_run_offering = false;
 
 // F05/F35: stats for the end-of-voyage summary (saved with the run), the pause menu, and the summary itself
 run_stats = run_stats_new();
+balance_log = balance_log_new(); // F423 testing only: per-turn numbers for every fight (scHelpers BALANCE LOG)
+balance_fight = undefined; // the fight being logged
 run_over = undefined; // { won, cause, alpha, btn_scale } once the voyage has ended (run_end)
 paused = false;
 pre_pause_ui_layer = UI_LAYER.BASE;

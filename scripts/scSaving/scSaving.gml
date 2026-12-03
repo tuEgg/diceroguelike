@@ -143,6 +143,7 @@ function save_game(_slot) {
 		shop_keepsakes: _shop_keepsakes,
 		tool_pool: _tool_pool,
 		run_stats: oRunManager.run_stats, // F05 end-of-voyage summary
+		balance_log: oRunManager.balance_log, // F423 testing only
     };
 
 	var _json = json_stringify(_save);
@@ -359,6 +360,10 @@ function load_game(_slot) {
 		for (var i = 0; i < ds_list_size(oRunManager.tools); i++) if (oRunManager.tools[| i].name == "The Bin") _bin_known = true;
 		if (!_bin_known) ds_list_add(global.master_tool_list, oRunManager.tool_bin);
 	}
+
+	// F423 the balance log (testing only; older saves start a new one)
+	if (variable_struct_exists(_save, "balance_log") && is_struct(_save.balance_log) && variable_struct_exists(_save.balance_log, "fights")) oRunManager.balance_log = _save.balance_log;
+	oRunManager.balance_fight = undefined;
 
 	// the end-of-voyage summary stats (older saves start from zero)
 	if (variable_struct_exists(_save, "run_stats") && is_struct(_save.run_stats)) {

@@ -255,3 +255,4 @@ all_enemies_spared = true; // used for alignment fights, if this remains true at
 spare_kill_alpha = 0;
 insight_panel_open = false; // the insight eye is hovered: oRunManager draws the panel over the tutorial notes
 
+balance_fight_start(); // F423 testing only: log this fight turn by turn
