@@ -75,3 +75,7 @@ builds/
 art/inbox/
 
 tools/guide/out/
+
+# recorded footage and video edits (OBS recordings, Premiere projects, auto-saves, previews): big, and not part of the game
+videos/
+*.mkv
