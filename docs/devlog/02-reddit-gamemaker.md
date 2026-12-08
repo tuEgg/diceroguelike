@@ -18,10 +18,10 @@ Ink dice fill your inkwell, and now you spend it with a quill. Press Tab and the
 
 * Rewrite enemy intents (change them from one move to another)
 * Reveal their exact attack/block/buff/debuff values (normally they just show ranges)
-* Reorder when an enemy's move happens in your action queue
+* Move when an enemy acts in your action queue
 * Reroll or redraw a die
 
 
-The thing I like most is that it's the same job Intel was trying to do - information and more control - but it now sits on top of your turn instead of competing with your attacks and blocks for a die. And it's the theme doing the work, not a tooltip.
+What I like is it's doing the same job Intel was trying to do - information and control - but you don't have to give up an attack or a block to get it.
 
 I guess the point I'm making here is that if anyone is stuck with a mechanic or feature of their game that isn't quite feeling right, I strongly suggest you go back to the game design doc, or whatever your "north star" is for what your game is about. Sometimes that will have the answer :)
