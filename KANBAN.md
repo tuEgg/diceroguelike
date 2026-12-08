@@ -42,7 +42,7 @@
 | 87: Balance log tracks luck (2026-12-03) | F444 | `dev` | **Not yet compiled or play-tested.** |
 | 88: Debug: start at Chapter 2 or 3 with loot; ` opens the menu (2026-12-03) | F445 | `dev` | **Not yet compiled or play-tested.** |
 | 89: Every stun is a whole free turn; Aloft 3 hits, stays down while stunned; Albatross 38 health (2026-12-03) | F446, F447, F448 | `dev` | **Not yet compiled or play-tested.** |
-| 90: Ink notes say what happened; arrows on a movable intent (2026-12-08) | F449, F450 | `dev` | **Not yet compiled or play-tested.** F449: in the ink view, a reroll says "Rerolled to 2", a reveal "Exact values revealed", a moved intent "Enemy intent moved". F450: hover (or drag) an enemy marker you can afford to move and a dark ink arrow nudges out on each side of it. |
+| 90: Ink notes say what happened; arrows on a movable intent (2026-12-08) | F449, F450 | `dev` | **Not yet compiled or play-tested.** F449: in the ink view, a reroll says "Rerolled to 2", a reveal "Exact values revealed", a moved intent "Enemy intent moved", a rewritten one "Enemy intent rewritten". F450: hover (or drag) an enemy marker you can afford to move and a dark ink arrow nudges out on each side of it. |
 | 84: Chapter 1 enemy pass 2: Titan, Captain, Flutter (2026-12-03) | F430, F437, F438 | `dev` | **Not yet compiled or play-tested.** |
 | 83: Chapter 1 enemy pass 1 (2026-12-03) | F432-F436 | `dev` | **Not yet compiled or play-tested.** Seagull 9, Baby Kraken 35, Thug, Pufferfish, Brawler, Elizabeak and Bill. |
 | 82: Dice and potion text: Overboard d12s, no Poultice, Tidepusher, Bilge-Purge (2026-12-03) | F427-F429 | `dev` | **Not yet compiled or play-tested.** |

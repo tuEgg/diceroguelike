@@ -3641,11 +3641,10 @@ function combat_insight_view_draw() {
 			}
 			if (_can_rewrite) {
 				if (_do_rewrite) {
-					var _was = string(_en.intent.move.move_name);
 					if (combat_insight_spend(INSIGHT_COST_QUILL) && enemy_rewrite_intent(_en)) {
 						_en.intent.scale = _en.intent.start_scale * 1.4;
 						add_feed_entry("You rewrote " + string(_en.data.name) + "'s intent: " + string(_en.intent.move.move_name));
-						float_text(_ir.x, _ir.y - _ir.h / 2 - 20, _was + " to " + string(_en.intent.move.move_name), c_white); // what changed
+						float_text(_ir.x, _ir.y - _ir.h / 2 - 20, "Enemy intent rewritten", c_white); // what changed (Jared, 2026-12-08)
 					}
 				}
 			}
