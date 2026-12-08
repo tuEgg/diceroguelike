@@ -472,7 +472,7 @@ function intent_hover_text(_enemy, _intel_level) {
 	if (_text == "") _text = "Does something unusual";
 	if (string_char_at(_text, string_length(_text)) != ".") _text += ".";
 	if (intent_is_halved(_enemy)) _text += " Halved by your quill.";
-	if (intent_has_numbers(_move) && _intel_level < INTEL_LEGIBLE) _text += " Exact number: " + string(combat_reveal_cost()) + " ink.";
+	if (intent_has_numbers(_move) && _intel_level < INTEL_LEGIBLE) _text += " Spend " + string(combat_reveal_cost()) + " ink to reveal the exact amount.";
 	return _text;
 }
 

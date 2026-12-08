@@ -4268,7 +4268,9 @@ function combat_timeline_draw(_ink = false) {
 				if (_movable) {
 					quill_over = true;
 					ink_preview = INK_COST_MOVE;
-					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(_en.data.name) + ": " + string(_en.intent.move.move_name), _tip + "\nDrag it to another slot.", undefined, 0, undefined, INK_COST_MOVE, "ink");
+					// the tip sits clear of the arrows either side (Jared, 2026-12-08)
+					if (variable_global_exists("hover_rect") && is_struct(global.hover_rect)) { global.hover_rect.x1 -= 26; global.hover_rect.x2 += 26; }
+					queue_tooltip(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), string(_en.data.name) + ": " + string(_en.intent.move.move_name), "Spend " + string(INK_COST_MOVE) + " ink to drag it after a different slot.", undefined, 0, undefined, INK_COST_MOVE, "ink");
 					if (mouse_check_button_pressed(mb_left)) {
 						if (_can) ink_drag_enemy = _en;
 						else throw_error("Not enough ink", "This costs " + string(INK_COST_MOVE) + " ink.");
