@@ -3182,7 +3182,7 @@ function combat_reroll_die(_inst) {
 	die_roll_faces(_inst.struct, true);
 	balance_add("rerolls", 1);
 	balance_add("reroll_gain", die_face_total(_inst.struct) - _was);
-	float_text(_inst.x, _inst.y - 70, _blind ? "Rerolled" : string(_was) + " to " + string(die_face_total(_inst.struct)), c_white); // what changed (Jared, 2026-11-22)
+	float_text(_inst.x, _inst.y - 70, _blind ? "Rerolled" : "Rerolled to " + string(die_face_total(_inst.struct)), c_white); // what changed (Jared, 2026-12-08)
 	trigger_die_effects_single(_inst.struct, "on_die_inked", { _die_struct: _inst.struct, redrawn: false });
 	_inst.roll_anim = 18; // it tumbles in place, then lands on the new roll
 	particle_emit(_inst.x, _inst.y, "burst", get_dice_color(_inst.struct.possible_type), 20);
@@ -3637,7 +3637,7 @@ function combat_insight_view_draw() {
 			if (_do_reveal) {
 				combat_reveal_enemy(_en);
 				_en.intent.scale = _en.intent.start_scale * 1.4; // pop, so the change is noticed
-				float_text(_ir.x, _ir.y - _ir.h / 2 - 20, "Exact: " + intent_number_text(_en, INTEL_LEGIBLE), c_white);
+				float_text(_ir.x, _ir.y - _ir.h / 2 - 20, "Exact values revealed", c_white);
 			}
 			if (_can_rewrite) {
 				if (_do_rewrite) {
@@ -4095,8 +4095,8 @@ function combat_point_x(_k) {
 ///       move's icon and number, a line down to the gap. With four places always in view every marker sits at its own
 ///       gap, and a move that comes last sits at the end of the track, past every place (Jared, 2026-11-23); a point
 ///       past the last place in view would show there, its notch reading "N+". Moves in one gap stack. Done moves dim; a dead or
-///       Stunned enemy's greys. Hover a marker for what and when. _ink (the ink view): arrows either side of each
-///       marker move it a slot earlier or later for INK_COST_MOVE.
+///       Stunned enemy's greys. Hover a marker for what and when. _ink (the ink view): drag a marker to another gap
+///       for INK_COST_MOVE; hovered or held, an arrow shows either side of it.
 function combat_timeline_draw(_ink = false) {
 	with (oCombat) {
 		if (!variable_instance_exists(id, "aq_step")) return;
@@ -4257,6 +4257,13 @@ function combat_timeline_draw(_ink = false) {
 			}
 			draw_set_alpha(1);
 			var _mhov = !_dragging && (ink_drag_enemy == undefined || !_ink) && mouse_hovering(_gx, _my, _w, 34, true, _movable ? soSlotHover : noone, noone, true, _layer);
+			// hovered or held: an ink arrow either side, nudging outward, so it reads as something that slides (Jared, 2026-12-08)
+			if (_can && (_mhov || _dragging)) {
+				var _ax = _w / 2 + 12 + 3 * (0.5 + 0.5 * sin(current_time / 140));
+				draw_set_color(make_color_rgb(42, 32, 26));
+				draw_triangle(_gx - _ax - 10, _my, _gx - _ax, _my - 8, _gx - _ax, _my + 8, false);
+				draw_triangle(_gx + _ax + 10, _my, _gx + _ax, _my - 8, _gx + _ax, _my + 8, false);
+			}
 			if (_mhov) {
 				var _tip = intent_hover_text(_en, enemy_intent_revealed(_en) ? INTEL_LEGIBLE : INTEL_FADED) + "\n" + enemy_point_text(_en);
 				if (_movable) {
@@ -4274,7 +4281,7 @@ function combat_timeline_draw(_ink = false) {
 				ink_drag_enemy = undefined;
 				if (_k != _eff && combat_insight_spend(INK_COST_MOVE)) {
 					_en.intent.after_slot = _k;
-					float_text(combat_point_x(_k), _my - 30, enemy_point_text(_en), c_white); // what changed
+					float_text(combat_point_x(_k), _my - 30, "Enemy intent moved", c_white); // what changed
 				}
 			}
 		}
